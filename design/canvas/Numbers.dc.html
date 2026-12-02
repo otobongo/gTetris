@@ -119,9 +119,6 @@
 </div>
 </sc-if>
 
-<sc-if value="{{offerNote}}" hint-placeholder-val="{{ false }}">
-<p data-board-note="true" aria-hidden="true" style="position: absolute; top: 2px; left: 0; right: 0; margin: 0; text-align: center; font-size: 11px; font-weight: 800; line-height: 16px; color: #ffc21a;">Board note. Ages 3 to 4: one chime and this ring for the first 2 s</p>
-</sc-if>
 
 <sc-if value="{{cardOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; background: rgba(10,6,30,0.65); display: grid; place-items: center; padding: 16px;">
@@ -518,7 +515,6 @@ class Component extends DCLogic {
       showOffer: playing && s.offer,
       // Ages 3 to 4 (decision 8): a static 4px --bw-accent ring for the offer's first 2 s.
       offerRing: s.offerCue ? '4px solid #ffc21a' : 'none',
-      offerNote: playing && s.offer && s.offerCue,
       swap: function () {
         var cs = self.st();
         if (cs.moment !== 'play') return;

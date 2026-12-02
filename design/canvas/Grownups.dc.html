@@ -25,18 +25,6 @@
 <span></span>
 </div>
 
-<sc-if value="{{holdLock}}" hint-placeholder-val="{{ false }}">
-<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding-bottom: 60px;">
-<div style="font-size: 22px; font-weight: 800;">This area is for grown-ups</div>
-<div style="font-size: 16px; font-weight: 600; color: #c9c2ff; max-width: 280px;">Press and hold the button for 2 seconds to open settings.</div>
-<button onPointerDown="{{holdStart}}" onPointerUp="{{holdEnd}}" onPointerLeave="{{holdEnd}}" onPointerCancel="{{holdEnd}}" aria-label="Press and hold to open settings" style="border: 0; cursor: pointer; width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center; touch-action: none; background: conic-gradient(#ffc21a {{holddeg}}deg, #30257a 0deg); box-shadow: 0 6px 0 #241a63;">
-<span style="width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #5444b8, #3a2d8f);">
-<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
-</span>
-</button>
-</div>
-</sc-if>
-
 <sc-if value="{{pinGate}}" hint-placeholder-val="{{ false }}">
 <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding-bottom: 60px;">
 <div style="font-size: 22px; font-weight: 800; text-align: center;">This area is for grown-ups</div>
@@ -61,7 +49,8 @@ That PIN is not right.
 </div>
 </sc-if>
 
-<sc-if value="{{sumGate}}" hint-placeholder-val="{{ false }}">
+<!-- The grown-up check (decision 14): the sum when no family PIN is set (gate sum, the default), the PIN when one is (gate pin). Forgot the PIN shows a new sum, then the 10 second hold. -->
+<sc-if value="{{sumGate}}" hint-placeholder-val="{{ true }}">
 <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding-bottom: 60px;">
 <div style="font-size: 22px; font-weight: 800; text-align: center;">This area is for grown-ups</div>
 <section aria-labelledby="gu-sum-h" style="padding: 14px; border-radius: 20px; background: #30257a; display: flex; flex-direction: column; gap: 10px;">
@@ -74,7 +63,8 @@ That answer doesn't match. Try this new sum.
 </sc-if>
 <p aria-hidden="true" style="margin: 0; font-size: 26px; font-weight: 800; line-height: 1.1;">{{sumText}}</p>
 <label for="gu-sum" style="font-size: 14px; font-weight: 800; color: #c9c2ff; margin-bottom: -4px;">Answer</label>
-<input id="gu-sum" name="gate-answer" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="3" value="{{sumAnswer}}" onChange="{{setSum}}" onKeyDown="{{sumKey}}" aria-label="{{sumSpoken}}" style="width: 160px; height: 48px; box-sizing: border-box; font-family: inherit; font-size: 18px; font-weight: 700; padding: 10px 14px; border-radius: 14px; border: 0; background: #1d1550; color: #ffffff;">
+<input id="gu-sum" name="gate-answer" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="3" value="{{sumAnswer}}" onChange="{{setSum}}" onKeyDown="{{sumKey}}" aria-label="{{sumSpoken}}" aria-invalid="{{sumWrongAttr}}" aria-describedby="{{sumDescribedBy}}" style="width: 160px; height: 48px; box-sizing: border-box; font-family: inherit; font-size: 18px; font-weight: 700; padding: 10px 14px; border-radius: 14px; border: 0; background: #1d1550; color: #ffffff; {{sumRing}}">
+<p id="gu-sum-hint" role="status" style="margin: 0; font-size: 15px; font-weight: 800; line-height: 1.3; {{sumHintStyle}}">{{sumHint}}</p>
 <div style="display: flex; gap: 8px;">
 <button onClick="{{cancelGate}}" style="flex: 1; min-height: 44px; border: 0; cursor: pointer; font-family: inherit; color: #ffffff; font-size: 16px; font-weight: 800; padding: 10px; border-radius: 14px; background: #4b3eaa;">Cancel</button>
 <button onClick="{{checkSum}}" style="flex: 2; min-height: 44px; border: 0; cursor: pointer; font-family: inherit; color: #063510; font-size: 16px; font-weight: 800; padding: 10px; border-radius: 14px; background: linear-gradient(180deg, #5fe06e, #1fb53c); box-shadow: 0 4px 0 #0f7a26;">Check</button>
@@ -109,12 +99,22 @@ Hold to clear the PIN
 <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
 <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px;">
 
-<sc-if value="{{guest}}" hint-placeholder-val="{{ false }}">
+<!-- account guest (the default) is the app while accounts are off: Apple, Google and Facebook answer here with the coming-soon note; nothing signs in. -->
+<sc-if value="{{guest}}" hint-placeholder-val="{{ true }}">
 <div style="padding: 14px; border-radius: 20px; background: #30257a; display: flex; flex-direction: column; gap: 10px;">
 <div style="display: flex; flex-direction: column; gap: 2px;">
 <div style="font-size: 18px; font-weight: 800; line-height: 1.15;">Save your progress</div>
 <div style="font-size: 14px; font-weight: 700; color: #c9c2ff; line-height: 1.3;">Right now, progress is saved on this device only. Sign in to keep every child's stars and levels on all your family's devices.</div>
 </div>
+<sc-if value="{{acctNotice}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 20px; background: #1d1550;">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9c2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5"></path><path d="M12 16.5h.01"></path></svg>
+<span style="display: flex; flex-direction: column; line-height: 1.3;">
+<span style="font-size: 16px; font-weight: 800;">Family accounts are coming soon.</span>
+<span style="font-size: 15px; font-weight: 700; color: #c9c2ff;">Playing doesn't need an account. Stars, levels and stickers stay on this device.</span>
+</span>
+</div>
+</sc-if>
 <button onClick="{{signInApple}}" style="border: 0; cursor: pointer; font-family: inherit; height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 17px; font-weight: 800; border-radius: 14px; background: #ffffff; color: #17171d;">
 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000000" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"></path></svg>
 Continue with Apple
@@ -131,7 +131,7 @@ Continue with Facebook
 </div>
 </sc-if>
 
-<sc-if value="{{signedIn}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{signedIn}}" hint-placeholder-val="{{ false }}">
 <div style="padding: 12px 14px; border-radius: 20px; background: #30257a; display: flex; flex-direction: column; gap: 10px;">
 <div style="display: flex; align-items: center; gap: 12px;">
 <span style="width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; font-weight: 800; background: #14c8c0;">S</span>
@@ -339,7 +339,7 @@ Add a child
 </div>
 
 <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 12px;">
-<sc-if value="{{signedIn}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{signedIn}}" hint-placeholder-val="{{ false }}">
 <button style="border: 0; cursor: pointer; font-family: inherit; color: #c9c2ff; font-size: 15px; font-weight: 800; padding: 10px 22px; border-radius: 14px; background: #30257a;">Sign out of this device</button>
 </sc-if>
 <nav aria-label="Help and legal" style="display: flex; justify-content: center; gap: 4px; flex-wrap: wrap;">
@@ -347,12 +347,10 @@ Add a child
 <a href="{{termsHref}}" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 12px; color: #c9c2ff; font-size: 15px; font-weight: 800; text-decoration: underline;">Terms</a>
 <a href="{{privacyHref}}" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 12px; color: #c9c2ff; font-size: 15px; font-weight: 800; text-decoration: underline;">Privacy</a>
 </nav>
-<sc-if value="{{signedIn}}" hint-placeholder-val="{{ true }}">
 <button onClick="{{askDelete}}" style="border: 0; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 12px; background: transparent; color: #ff9fd4; font-size: 15px; font-weight: 800;">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
 Delete my account
 </button>
-</sc-if>
 </div>
 
 </div>
@@ -378,17 +376,18 @@ Delete my account
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","tablet"],"default":"phone"},"account":{"editor":"enum","options":["signedIn","guest"],"default":"signedIn"},"gate":{"editor":"enum","options":["hold","open","pin","pinLocked","forgot","clearHold"],"default":"hold"},"pin":{"editor":"enum","options":["off","form","on","cleared","noCrypto"],"default":"off"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","tablet"],"default":"phone"},"account":{"editor":"enum","options":["guest","signedIn"],"default":"guest"},"gate":{"editor":"enum","options":["sum","open","pin","pinLocked","forgot","clearHold"],"default":"sum"},"pin":{"editor":"enum","options":["off","form","on","cleared","noCrypto"],"default":"off"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = {
-      unlocked: false, hold: 0, kid: 0, adding: false, newName: '', newAge: 6,
+      unlocked: false, kid: 0, adding: false, newName: '', newAge: 6,
       confirm: null, toast: '', syncing: false, syncedAgo: '2 min ago',
-      acct: null, acctProp: null,
+      // acctNotice: the coming-soon note in the guest card after a provider tap (the app's useAuthNotice).
+      acct: null, acctProp: null, acctNotice: false,
       // Decision 14, the family PIN. The sample PIN is 2580. gate and pin follow their props until the board is used.
       gate: null, gateProp: null, pin: null, pinProp: null,
-      pinWrong: false, fails: 0, lockEnd: 0, sumAsk: 0, sumAnswer: '', sumWrong: false,
+      pinWrong: false, fails: 0, lockEnd: 0, sumAsk: 0, sumAnswer: '', sumWrong: false, sumEmpty: false,
       clearMs: 0, clearHeld: false, clearLetGo: false, cleared: false, clearedOn: '', formErr: '',
       // Decision 15: the Name field's draft; null shows the selected child's saved name.
       draft: null,
@@ -400,12 +399,13 @@ class Component extends DCLogic {
       ]
     };
   }
-  componentWillUnmount() { clearInterval(this.holdT); clearTimeout(this.toastT); clearTimeout(this.syncT); clearInterval(this.lockT); clearInterval(this.clearT); clearTimeout(this.passT); }
+  componentWillUnmount() { clearTimeout(this.toastT); clearTimeout(this.syncT); clearInterval(this.lockT); clearInterval(this.clearT); clearTimeout(this.passT); }
   reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   focusId(id) { setTimeout(function () { try { var el = document.getElementById(id); if (el) el.focus(); } catch (e) {} }, 0); }
   readField(id) { try { var el = document.getElementById(id); var v = el ? String(el.value || '') : ''; if (el) el.value = ''; return v; } catch (e) { return ''; } }
   // The gate on the board: the prop's moment until the board is used.
-  propGate() { var g = this.props.gate; return ['open', 'pin', 'pinLocked', 'forgot', 'clearHold'].indexOf(g) >= 0 ? g : 'hold'; }
+  // sum is the default: the app's GrownUpCheck asks the sum when no family PIN is set.
+  propGate() { var g = this.props.gate; return ['open', 'pin', 'pinLocked', 'forgot', 'clearHold'].indexOf(g) >= 0 ? g : 'sum'; }
   gateNow() { var s = this.state; return s.gate && s.gateProp === this.propGate() ? s.gate : this.propGate(); }
   setGate(g, extra) { this.setState(Object.assign({ gate: g, gateProp: this.propGate() }, extra || {})); }
   propPin() { var p = this.props.pin; return ['form', 'on', 'cleared', 'noCrypto'].indexOf(p) >= 0 ? p : this.propGate() === 'pin' || this.propGate() === 'pinLocked' ? 'on' : 'off'; }
@@ -430,8 +430,8 @@ class Component extends DCLogic {
       self.setState({ tick: Date.now() });
     }, 1000);
   }
-  // Sample sums for Forgot the PIN: the first is 23 + 19; a wrong answer moves on.
-  sums() { return [[23, 19, 'twenty-three plus nineteen'], [31, 14, 'thirty-one plus fourteen'], [17, 26, 'seventeen plus twenty-six']]; }
+  // Sample sums for the sum check and Forgot the PIN: the first is 23 + 19; a wrong answer moves on.
+  sums() { return [[23, 19], [31, 14], [17, 26]]; }
   // The app keeps an age band, never an exact age.
   bandLabel(age) { return age <= 4 ? '3 to 4' : age <= 6 ? '5 to 6' : age <= 8 ? '7 to 8' : '9 to 10'; }
   factor(age) { return age <= 4 ? 0 : age <= 6 ? 2 : age <= 8 ? 1.5 : 1; }
@@ -487,15 +487,14 @@ class Component extends DCLogic {
     var skillNames = ['Planning (Brick Escape)', 'Shapes and space (Brick Drop)', 'Letters and spelling', 'Colors and shapes', 'Numbers and math'];
     var skillColors = ['#5fe06e', '#c79bff', '#ffab5e', '#ff9fd4', '#6aeee4'];
     var swatch = ['#2f8cff', '#ff7a1a', '#ff5fb4', '#14c8c0', '#9b4dff', '#1fb53c'];
-    var propAcct = this.props.account === 'guest' ? 'guest' : 'signedIn';
+    var propAcct = this.props.account === 'signedIn' ? 'signedIn' : 'guest';
     var acct = s.acct && s.acctProp === propAcct ? s.acct : propAcct;
     var guest = acct === 'guest';
-    var signInWith = function (name) {
-      return function () {
-        self.setState({ acct: 'signedIn', acctProp: propAcct });
-        self.showToast('Signed in with ' + name + '. Progress now syncs to all your devices.');
-      };
+    // Accounts are off (ACCOUNTS_ACTIVE false): every provider answers with the coming-soon note in this card, no toast.
+    var signInWith = function () {
+      return function () { self.setState({ acctNotice: true }); };
     };
+    var hub = tablet ? 'HubTablet.dc.html' : 'Hub.dc.html';
     // Decision 20: Music and Notifications are hidden until those features exist; their values stay in state.sound.
     var toggleRows = [
       { key: 'sounds', label: 'Sounds', note: 'Taps and brick sounds', icon: 'M11 5L6 9H2v6h4l5 4V5z M15.5 8.5a5 5 0 0 1 0 7 M19 5a10 10 0 0 1 0 14' },
@@ -523,9 +522,14 @@ class Component extends DCLogic {
     var checkSum = function () {
       var v = String(self.state.sumAnswer || '').trim();
       var cur = self.sums()[self.state.sumAsk % self.sums().length];
-      if (v === '') return;
-      if (/^[0-9]+$/.test(v) && parseInt(v, 10) === cur[0] + cur[1]) { self.setGate('clearHold', { sumAnswer: '', sumWrong: false, clearMs: 0, cleared: false }); self.focusId('gu-clear-btn'); return; }
-      self.setState({ sumAnswer: '', sumWrong: true, sumAsk: self.state.sumAsk + 1 });
+      // The app's checkGateAnswer: nothing typed is neither right nor wrong, and keeps the same sum.
+      if (v === '') { self.setState({ sumAnswer: '', sumWrong: false, sumEmpty: true }); self.focusId('gu-sum'); return; }
+      if (/^[0-9]{1,3}$/.test(v) && parseInt(v, 10) === cur[0] + cur[1]) {
+        if (self.gateNow() === 'forgot') { self.setGate('clearHold', { sumAnswer: '', sumWrong: false, sumEmpty: false, clearMs: 0, cleared: false }); self.focusId('gu-clear-btn'); return; }
+        self.setState({ unlocked: true, sumAnswer: '', sumWrong: false, sumEmpty: false });
+        return;
+      }
+      self.setState({ sumAnswer: '', sumWrong: true, sumEmpty: false, sumAsk: self.state.sumAsk + 1 });
       self.focusId('gu-sum');
     };
     // Forgot the PIN: held for 10 s without letting go; letting go early starts again.
@@ -566,6 +570,7 @@ class Component extends DCLogic {
       termsHref: tablet ? 'HelpTablet.dc.html' : 'HelpDoc.dc.html',
       privacyHref: tablet ? 'HelpTablet.dc.html' : 'HelpDoc.dc.html',
       guest: guest, signedIn: !guest,
+      acctNotice: guest && !!s.acctNotice,
       signInApple: signInWith('Apple'),
       signInGoogle: signInWith('Google'),
       signInFacebook: signInWith('Facebook'),
@@ -582,9 +587,9 @@ class Component extends DCLogic {
           }
         };
       }),
-      holdLock: !s.unlocked && gate === 'hold', open: s.unlocked || gate === 'open',
+      open: s.unlocked || gate === 'open',
       pinGate: !s.unlocked && (gate === 'pin' || gate === 'pinLocked'),
-      sumGate: !s.unlocked && gate === 'forgot',
+      sumGate: !s.unlocked && (gate === 'sum' || gate === 'forgot'),
       clearGate: !s.unlocked && gate === 'clearHold',
       pinWrong: s.pinWrong && !locked,
       pinWrongAttr: s.pinWrong && !locked ? 'true' : 'false',
@@ -595,15 +600,23 @@ class Component extends DCLogic {
       pinLine: locked ? 'Too many tries. Try again in ' + lockS + (lockS === 1 ? ' second.' : ' seconds.') : s.pinEmpty ? 'Type the PIN, then tap Check.' : '',
       pinKey: function (e) { if (e && e.key === 'Enter') checkPin(); },
       checkPin: checkPin,
-      cancelGate: function () { clearInterval(self.clearT); self.setGate('hold', { pinWrong: false, pinEmpty: false, sumWrong: false, sumAnswer: '', clearMs: 0, clearHeld: false, clearLetGo: false }); },
-      forgotPin: function () { self.setGate('forgot', { sumAnswer: '', sumWrong: false, sumAsk: 0 }); self.focusId('gu-sum'); },
+      // Cancel leaves the locked view for home, as the app's GrownUpLock does (go(back), back is home here).
+      cancelGate: function () { clearInterval(self.clearT); self.clearT = null; try { window.location.href = hub; } catch (e) {} },
+      forgotPin: function () { self.setGate('forgot', { sumAnswer: '', sumWrong: false, sumEmpty: false, sumAsk: 0 }); self.focusId('gu-sum'); },
       sumText: 'What is ' + sum[0] + ' + ' + sum[1] + '?',
-      sumSpoken: 'Answer for ' + sum[2],
+      // The app's gateSpoken: "Answer for 23 plus 19".
+      sumSpoken: 'Answer for ' + sum[0] + ' plus ' + sum[1],
       sumAnswer: s.sumAnswer,
       setSum: function (e) { self.setState({ sumAnswer: e.target.value }); },
       sumKey: function (e) { if (e && e.key === 'Enter') checkSum(); },
       checkSum: checkSum,
       sumWrong: s.sumWrong,
+      sumWrongAttr: s.sumWrong ? 'true' : 'false',
+      sumDescribedBy: s.sumWrong ? 'gu-sum-err' : s.sumEmpty ? 'gu-sum-hint' : '',
+      sumRing: s.sumWrong ? 'box-shadow: 0 0 0 2px #ff4d5e;' : '',
+      sumHint: s.sumEmpty ? 'Type the answer, then tap Check.' : '',
+      // Empty, the live region stays on the page but out of the layout (the app's sc-visually-hidden).
+      sumHintStyle: s.sumEmpty ? '' : 'position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;',
       clearRest: Math.round((1 - clearFraction) * 1000) / 10,
       clearMotion: this.reduced() ? '' : 'transition: clip-path 100ms linear;',
       clearLine: s.cleared ? 'PIN cleared. The sum check is back.' : s.clearHeld ? 'Keep holding: ' + Math.ceil((10000 - s.clearMs) / 1000) : s.clearLetGo ? 'Keep holding for 10 seconds.' : '',
@@ -640,16 +653,6 @@ class Component extends DCLogic {
       saveName: saveName,
       nameKey: function (e) { if (e && e.key === 'Enter') { e.preventDefault(); saveName(); } },
       askRemove: function () { self.setState({ confirm: 'remove' }); },
-      holddeg: Math.round(s.hold * 3.6),
-      holdStart: function () {
-        clearInterval(self.holdT);
-        self.holdT = setInterval(function () {
-          var h = self.state.hold + 5;
-          if (h >= 100) { clearInterval(self.holdT); self.setState({ hold: 0, unlocked: true }); }
-          else self.setState({ hold: h });
-        }, 100);
-      },
-      holdEnd: function () { clearInterval(self.holdT); if (!self.state.unlocked) self.setState({ hold: 0 }); },
       syncText: s.syncing ? 'Syncing...' : 'Synced ' + s.syncedAgo + ' · 2 devices',
       syncColor: s.syncing ? '#ffc21a' : '#5fe06e',
       syncNow: function () {
@@ -680,7 +683,7 @@ class Component extends DCLogic {
         var kid = { name: name, age: s.newAge, color: swatch[s.kids.length % swatch.length], mode: s.newAge <= 4 ? 'relaxed' : 'auto', limit: 20, stars: 0, skills: [0, 0, 0, 0, 0], games: self.freshGames() };
         var kids = s.kids.concat([kid]);
         self.setState({ kids: kids, kid: kids.length - 1, adding: false });
-        self.showToast(typed ? name + ' was added. They can now pick their brick on any of your devices.' : name + ' was added. You can change the name under Name.');
+        self.showToast(typed ? name + (guest ? " was added. They can now pick their brick on Who's playing." : ' was added. They can now pick their brick on any of your devices.') : name + ' was added. You can change the name under Name.');
       },
       kidName: k.name,
       // The child's Age row (decision D2): the same four bands and style as Add a child.
@@ -709,19 +712,21 @@ class Component extends DCLogic {
       askResetAll: function () { self.setState({ confirm: 'all' }); },
       askDelete: function () { self.setState({ confirm: 'delete' }); },
       confirming: !!s.confirm,
-      confirmLabel: s.confirm === 'remove' ? 'Remove ' + k.name + ' from this device?' : s.confirm === 'pinOff' ? 'Turn off the PIN?' : s.confirm === 'delete' ? 'Confirm account deletion' : 'Confirm reset',
-      confirmTitle: s.confirm === 'remove' ? 'Remove ' + k.name + ' from this device?' : s.confirm === 'pinOff' ? 'Turn off the PIN?' : s.confirm === 'delete' ? 'Delete your family account?' : s.confirm === 'all' ? "Reset every child's progress?" : 'Reset ' + k.name + "'s progress?",
+      confirmLabel: s.confirm === 'remove' ? 'Remove ' + k.name + ' from this device?' : s.confirm === 'pinOff' ? 'Turn off the PIN?' : s.confirm === 'delete' ? (guest ? 'Delete everything on this device?' : 'Confirm account deletion') : 'Confirm reset',
+      confirmTitle: s.confirm === 'remove' ? 'Remove ' + k.name + ' from this device?' : s.confirm === 'pinOff' ? 'Turn off the PIN?' : s.confirm === 'delete' ? (guest ? 'Delete everything on this device?' : 'Delete your family account?') : s.confirm === 'all' ? "Reset every child's progress?" : 'Reset ' + k.name + "'s progress?",
       confirmBody: s.confirm === 'remove'
         ? "Their stars, levels and stickers go too. This can't be undone."
         : s.confirm === 'pinOff'
         ? 'The sum check comes back.'
+        : s.confirm === 'delete' && guest
+        ? "This removes every child and all their stars, levels and stickers from this device. It can't be undone."
         : s.confirm === 'delete'
         ? "This deletes your family account and every child's stars, levels and stickers on every device. It can't be undone."
         : guest
           ? "Stars, levels and stickers go back to the start on this device. This can't be undone."
           : "Stars, levels and stickers go back to the start on every synced device. This can't be undone.",
-      keepLabel: s.confirm === 'remove' ? 'Keep ' + k.name : s.confirm === 'delete' ? 'Keep my account' : 'Keep it',
-      goLabel: s.confirm === 'remove' ? 'Remove' : s.confirm === 'pinOff' ? 'Turn off' : s.confirm === 'delete' ? 'Delete account' : 'Reset',
+      keepLabel: s.confirm === 'remove' ? 'Keep ' + k.name : s.confirm === 'delete' && !guest ? 'Keep my account' : 'Keep it',
+      goLabel: s.confirm === 'remove' ? 'Remove' : s.confirm === 'pinOff' ? 'Turn off' : s.confirm === 'delete' ? (guest ? 'Delete' : 'Delete account') : 'Reset',
       cancelReset: function () { self.setState({ confirm: null }); },
       doConfirm: function () {
         if (s.confirm === 'remove') {
@@ -736,6 +741,8 @@ class Component extends DCLogic {
           self.setPinState('off', { confirm: null, fails: 0, lockEnd: 0 });
           return;
         }
+        // Accounts off: Delete clears this device and opens the first-run form (the app goes to /players).
+        if (s.confirm === 'delete' && guest) { self.setState({ confirm: null }); try { window.location.href = tablet ? 'MainTablet.dc.html' : 'Main.dc.html'; } catch (e) {} return; }
         if (s.confirm === 'delete') {
           var cleared = s.kids.map(function (c) { return Object.assign({}, c, { stars: 0, skills: [0, 0, 0, 0, 0], games: self.freshGames() }); });
           self.setState({ kids: cleared, confirm: null, acct: 'guest', acctProp: propAcct });

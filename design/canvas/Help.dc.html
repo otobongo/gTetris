@@ -163,7 +163,8 @@ class Component extends DCLogic {
     };
     var finishHold = function () {
       clearInterval(self.holdT);
-      self.setState({ hold: 100, holding: false, status: 'Opening your email app.' });
+      // The app's Help: with no support address set, the hold finishes but opens nothing, and says so.
+      self.setState({ hold: 100, holding: false, status: supportEmail ? 'Opening your email app.' : 'The support email is not set up yet.' });
       if (supportEmail && typeof window !== 'undefined') window.location.href = 'mailto:' + supportEmail;
       clearTimeout(self.statusT);
       self.statusT = setTimeout(function () { self.setState({ hold: 0, status: '' }); }, 2600);

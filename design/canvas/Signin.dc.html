@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
-<style>body{margin:0} button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #ffc21a; outline-offset: 2px; } [data-pw]:focus-within { outline: 3px solid #ffc21a; outline-offset: 2px; } [data-pw] input:focus-visible { outline: none; } [data-press] { transition: transform 100ms cubic-bezier(0.16,1,0.3,1), box-shadow 100ms cubic-bezier(0.16,1,0.3,1); } [data-press="raised"]:active { transform: translateY(3px); box-shadow: 0 2px 0 #241a63 !important; } [data-press="green"]:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f7a26 !important; } [data-press][aria-disabled="true"]:active { transform: none; box-shadow: 0 5px 0 #0f7a26 !important; } @media (prefers-reduced-motion: reduce) { [data-press] { transition: none; } }</style>
+<style>body{margin:0} button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #ffc21a; outline-offset: 2px; } [data-pw]:focus-within { outline: 3px solid #ffc21a; outline-offset: 2px; } [data-pw] input:focus-visible { outline: none; } [data-soon] { border-radius: 20px; } [data-soon]:focus { outline: 3px solid #ffc21a; outline-offset: 1px; } [data-press] { transition: transform 100ms cubic-bezier(0.16,1,0.3,1), box-shadow 100ms cubic-bezier(0.16,1,0.3,1); } [data-press="raised"]:active { transform: translateY(3px); box-shadow: 0 2px 0 #241a63 !important; } [data-press="green"]:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f7a26 !important; } [data-press][aria-disabled="true"]:active { transform: none; box-shadow: 0 5px 0 #0f7a26 !important; } @media (prefers-reduced-motion: reduce) { [data-press] { transition: none; } }</style>
 </helmet>
 <div style="width: {{W}}px; height: {{H}}px; overflow: hidden; background: radial-gradient(120% 80% at 50% 15%, #33278a, #1a1246); font-family: 'Baloo 2', system-ui, sans-serif; color: #ffffff;">
 <div style="zoom: {{Z}}; width: {{IW}}px; height: {{IH}}px; box-sizing: border-box; padding: 24px 20px 22px; display: flex; flex-direction: column; gap: 14px;">
@@ -46,13 +46,16 @@
 <div style="font-size: 15px; font-weight: 700; color: #c9c2ff; line-height: 1.35; margin-top: 4px;">Sign in to your family account. Your children's stars, levels and stickers come with you.</div>
 </div>
 <!-- While family accounts are off, the compact coming-soon notice sits under the heading, before any field (decision 31, 2026-11-16). The other form states only happen once accounts are on, so they do not show it. -->
+<!-- Accounts off (state default): Apple, Google, Facebook and Sign in answer by moving focus to this notice, as the app's pointAtSoon does. Nothing signs in. -->
 <sc-if value="{{showSoon}}" hint-placeholder-val="{{ true }}">
-<div role="status" style="flex-shrink: 0; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 20px; background: #1d1550;">
+<div id="si-soon" data-soon="1" tabindex="-1" onMouseDown="{{noFocus}}" style="flex-shrink: 0;">
+<div role="status" style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 20px; background: #1d1550;">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9c2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5"></path><path d="M12 16.5h.01"></path></svg>
 <span style="display: flex; flex-direction: column; line-height: 1.3;">
 <span style="font-size: 16px; font-weight: 800;">Family accounts are coming soon.</span>
 <span style="font-size: 15px; font-weight: 700; color: #c9c2ff;">Playing doesn't need an account. Stars, levels and stickers stay on this device.</span>
 </span>
+</div>
 </div>
 </sc-if>
 
@@ -136,6 +139,15 @@ Continue with Facebook
 </div>
 <label for="re-email" style="font-size: 14px; font-weight: 800; color: #c9c2ff; line-height: 1.2; margin-bottom: -8px;">Email</label>
 <input id="re-email" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="{{email}}" onChange="{{setEmail}}" placeholder="you@example.com" style="flex-shrink: 0; font-family: inherit; font-size: 18px; font-weight: 700; padding: 10px 14px; border-radius: 14px; border: 0; background: #30257a; color: #ffffff; box-shadow: inset 0 3px 6px rgba(0,0,0,0.35);">
+<sc-if value="{{showResetSoon}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="flex-shrink: 0; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 20px; background: #1d1550;">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9c2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5"></path><path d="M12 16.5h.01"></path></svg>
+<span style="display: flex; flex-direction: column; line-height: 1.3;">
+<span style="font-size: 16px; font-weight: 800;">Family accounts are coming soon.</span>
+<span style="font-size: 15px; font-weight: 700; color: #c9c2ff;">Playing doesn't need an account. Stars, levels and stickers stay on this device.</span>
+</span>
+</div>
+</sc-if>
 <div style="flex-grow: 1;"></div>
 <button onClick="{{sendReset}}" data-press="green" style="flex-shrink: 0; border: 0; cursor: pointer; font-family: inherit; color: #063510; font-size: 20px; font-weight: 800; padding: 14px; border-radius: 18px; background: linear-gradient(180deg, #5fe06e, #1fb53c); box-shadow: 0 5px 0 #0f7a26;">Send reset link</button>
 <button onClick="{{toForm}}" style="flex-shrink: 0; align-self: center; border: 0; cursor: pointer; font-family: inherit; min-height: 44px; padding: 0 12px; border-radius: 12px; background: transparent; color: #c9c2ff; font-size: 17px; font-weight: 800; text-decoration: underline;">Back to sign in</button>
@@ -192,13 +204,20 @@ Continue with Facebook
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","tablet"],"default":"phone"},"from":{"editor":"enum","options":["signup","settings"],"default":"signup"},"state":{"editor":"enum","options":["default","wrongPassword","providerFailed","offline","tooManyTries","reset","resetSent","signedIn","noChildren","merge"],"default":"default"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","tablet"],"default":"phone"},"from":{"editor":"enum","options":["settings","signup","help"],"default":"settings"},"state":{"editor":"enum","options":["default","wrongPassword","providerFailed","offline","tooManyTries","reset","resetSent","signedIn","noChildren","merge"],"default":"default"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = this.fresh(this.lever());
   }
-  componentWillUnmount() { clearTimeout(this.signT); }
+  componentWillUnmount() { clearTimeout(this.signT); clearTimeout(this.soonT); }
+  // The app's pointAtSoon: focus goes to the coming-soon notice and it scrolls into view.
+  pointAtSoon() {
+    clearTimeout(this.soonT);
+    this.soonT = setTimeout(function () {
+      try { var el = document.getElementById('si-soon'); if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } } catch (e) {}
+    }, 0);
+  }
   lever() {
     var ok = ['default', 'wrongPassword', 'providerFailed', 'offline', 'tooManyTries', 'reset', 'resetSent', 'signedIn', 'noChildren', 'merge'];
     var v = this.props && this.props.state;
@@ -211,7 +230,7 @@ class Component extends DCLogic {
       key: lv, view: lv,
       email: filled ? 'sam@example.com' : '',
       pw: filled && lv !== 'reset' && lv !== 'resetSent' ? 'brickhouse' : '',
-      showPw: false, loading: false, provider: 'Apple',
+      showPw: false, loading: false, provider: 'Apple', resetSoon: false,
       family: lv === 'merge' ? ['maya'] : lv === 'noChildren' ? [] : ['maya', 'leo']
     };
   }
@@ -227,7 +246,11 @@ class Component extends DCLogic {
     var s = this.cur();
     var tablet = this.props.device === 'tablet';
     var t = tablet ? 'Tablet' : '';
-    var fromSettings = this.props.from === 'settings';
+    // Back on the form: the app's backTarget(['/signup', '/settings', '/help'], '/settings').
+    var from = this.props.from === 'signup' || this.props.from === 'help' ? this.props.from : 'settings';
+    var backTo = { settings: ['Grownups', 'Back to settings'], signup: ['Signup', 'Back to sign up'], help: ['Help', 'Back to support'] }[from];
+    // State default is the app while accounts are off (ACCOUNTS_ACTIVE false): every answer is the coming-soon note.
+    var off = this.lever() === 'default';
     var people = { maya: { name: 'Maya', color: '#2f8cff' }, leo: { name: 'Leo', color: '#ff7a1a' } };
     var v = s.view;
     var isForm = ['default', 'wrongPassword', 'providerFailed', 'offline', 'tooManyTries'].indexOf(v) >= 0;
@@ -245,14 +268,19 @@ class Component extends DCLogic {
         ? 'Too many tries. Wait [PLACEHOLDER: lockout minutes] minutes, or reset your password.'
         : '';
     var provider = function (name) {
-      return function () { clearTimeout(self.signT); self.patch({ view: 'signedIn', provider: name, loading: false }); };
+      return function () {
+        clearTimeout(self.signT);
+        if (off) { self.pointAtSoon(); return; }
+        self.patch({ view: 'signedIn', provider: name, loading: false });
+      };
     };
     return {
       W: tablet ? 834 : 390, H: tablet ? 1194 : 844, Z: tablet ? 1.4 : 1, IW: tablet ? 596 : 390, IH: tablet ? 853 : 844,
       backLeaves: isForm,
-      backToForm: v === 'reset' || v === 'resetSent',
-      backHref: fromSettings ? 'Grownups' + t + '.dc.html' : 'Signup' + t + '.dc.html',
-      backLabel: fromSettings ? 'Back to settings' : 'Back to sign up',
+      // The app's other views (reset, resetSent and signed in) show Back to sign in, which returns to the form.
+      backToForm: v === 'reset' || v === 'resetSent' || v === 'signedIn' || v === 'noChildren',
+      backHref: backTo[0] + t + '.dc.html',
+      backLabel: backTo[1],
       signupHref: 'Signup' + t + '.dc.html',
       helpHref: 'Help' + t + '.dc.html',
       docHref: 'HelpDoc.dc.html',
@@ -261,7 +289,8 @@ class Component extends DCLogic {
       isResetSent: v === 'resetSent',
       isDone: v === 'signedIn' || v === 'noChildren',
       isMerge: v === 'merge',
-      showSoon: v === 'default',
+      showSoon: off && isForm,
+      noFocus: function (e) { if (e && e.preventDefault) e.preventDefault(); },
       showProviderError: v === 'providerFailed',
       providerName: s.provider,
       showOffline: v === 'offline',
@@ -283,7 +312,7 @@ class Component extends DCLogic {
       pwDescribedBy: fieldError ? 'si-err' : '',
       showFieldError: !!fieldError,
       fieldError: fieldError,
-      toReset: function () { clearTimeout(self.signT); self.patch({ view: 'reset', loading: false }); },
+      toReset: function () { clearTimeout(self.signT); self.patch({ view: 'reset', loading: false, resetSoon: false }); },
       signInLabel: s.loading ? 'Signing in…' : 'Sign in',
       signInDisabled: locked ? 'true' : 'false',
       signInOpacity: locked ? 0.45 : 1,
@@ -291,12 +320,15 @@ class Component extends DCLogic {
       signIn: function () {
         var c = self.cur();
         if (c.view === 'tooManyTries' || c.view === 'offline' || c.loading) return;
+        if (off) { self.pointAtSoon(); return; }
         self.patch({ loading: true });
         clearTimeout(self.signT);
         self.signT = setTimeout(function () { self.patch({ loading: false, view: 'signedIn' }); }, 1200);
       },
-      toForm: function () { self.patch({ view: 'default', loading: false }); },
-      sendReset: function () { self.patch({ view: 'resetSent' }); },
+      toForm: function () { self.patch({ view: 'default', loading: false, resetSoon: false }); },
+      // Accounts off: Send reset link answers with the coming-soon note under the field, as the app's reset view does.
+      sendReset: function () { if (off) { self.patch({ resetSoon: true }); return; } self.patch({ view: 'resetSent' }); },
+      showResetSoon: off && !!s.resetSoon,
       emailOr: (s.email || '').trim() || 'your email address',
       kids: kids,
       hasKids: kids.length > 0,

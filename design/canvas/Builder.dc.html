@@ -107,9 +107,6 @@ Peek
 </div>
 </sc-if>
 
-<sc-if value="{{showCueNote}}" hint-placeholder-val="{{ false }}">
-<p aria-hidden="true" title="Board note" style="position: absolute; left: 16px; right: 16px; bottom: 1px; margin: 0; padding: 0 8px; border-radius: 8px; background: rgba(10,6,30,0.75); font-size: 12px; font-weight: 700; line-height: 16px; color: #ffc21a; text-align: center; white-space: nowrap; overflow: hidden;">Ages 3 to 4: one chime and this ring for the first 2 s</p>
-</sc-if>
 
 <sc-if value="{{cardOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; background: rgba(10,6,30,0.65); display: grid; place-items: center; padding: 16px;">
@@ -470,7 +467,6 @@ class Component extends DCLogic {
       showOffer: playing && s.offer,
       // Ages 3 to 4: the offer's first 2 s carry one chime and a static 4px #ffc21a (--bw-accent) ring, nothing moving.
       cueRing: stuckLever ? 'outline: 4px solid #ffc21a; outline-offset: 0;' : '',
-      showCueNote: stuckLever,
       swap: function () {
         var cs = self.st();
         if (cs.moment !== 'play') return;

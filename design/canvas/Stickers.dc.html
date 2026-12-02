@@ -183,17 +183,18 @@ class Component extends DCLogic {
     return 'background: ' + (stud ? studs : '') + base + '; background-size: ' + size + '; box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -3px 0 rgba(0,0,0,0.22);';
   }
   games() {
-    // Where a missing sticker sends the child. Games without their own Levels board link straight into the game (brief 3.6).
+    // Where a missing sticker sends the child: the game itself, as the app's howToGet does (src.route, /game/<id>).
+    // Chapter titles are the app's (src/games/*/meta.ts). Every game is playable today; playable: false draws the coming-soon line.
     return {
-      escape: { name: 'Brick Escape', href: ['Levels.dc.html', 'LevelsTablet.dc.html'], chapters: ['Getting started', 'Think first', 'Icy doors', 'Stone blocks', 'Big bricks'] },
-      drop: { name: 'Brick Drop', href: ['Drop.dc.html', 'DropTablet.dc.html'], chapters: ['Small bricks', 'Four-square bricks', 'Big bricks'] },
-      letters: { name: 'Letter Builder', href: ['LevelsLetters.dc.html', 'LettersTablet.dc.html'], chapters: ['Alphabet Train', 'Big and small', 'First sounds', 'Spell it'] },
-      mixer: { name: 'Color Mixer', href: ['Mixer.dc.html', 'MixerTablet.dc.html'], chapters: ['Chapter 1', 'Chapter 2', 'Chapter 3'] },
-      sorter: { name: 'Shape Sorter', href: ['Sorter.dc.html', 'SorterTablet.dc.html'], chapters: ['Chapter 1', 'Chapter 2', 'Chapter 3'] },
-      pattern: { name: 'Pattern Train', href: ['Pattern.dc.html', 'PatternTablet.dc.html'], chapters: ['Chapter 1', 'Chapter 2', 'Chapter 3'] },
-      numbers: { name: 'Number Line-up', href: ['Numbers.dc.html', 'NumbersTablet.dc.html'], chapters: ['Chapter 1', 'Chapter 2'] },
-      builder: { name: 'Picture Builder', href: ['Builder.dc.html', 'BuilderTablet.dc.html'], chapters: ['Chapter 1', 'Chapter 2', 'Chapter 3'] },
-      math: { name: 'Brick Calculator', href: ['Math.dc.html', 'MathTablet.dc.html'], chapters: ['Chapter 1', 'Chapter 2'] }
+      escape: { name: 'Brick Escape', playable: true, href: ['Escape.dc.html', 'EscapeTablet.dc.html'], chapters: ['Getting started', 'Think first', 'Icy doors', 'Stone blocks', 'Big bricks'] },
+      drop: { name: 'Brick Drop', playable: true, href: ['Drop.dc.html', 'DropTablet.dc.html'], chapters: ['Small bricks', 'Four-square bricks', 'Big bricks'] },
+      letters: { name: 'Letter Builder', playable: true, href: ['Letters.dc.html', 'LettersTablet.dc.html'], chapters: ['Alphabet Train', 'Big and small', 'First sounds', 'Spell it'] },
+      mixer: { name: 'Color Mixer', playable: true, href: ['Mixer.dc.html', 'MixerTablet.dc.html'], chapters: ['Mix two paints', 'Make it lighter', 'All six colors'] },
+      sorter: { name: 'Shape Sorter', playable: true, href: ['Sorter.dc.html', 'SorterTablet.dc.html'], chapters: ['Shapes', 'Shape and color', 'Big boards'] },
+      pattern: { name: 'Pattern Train', playable: true, href: ['Pattern.dc.html', 'PatternTablet.dc.html'], chapters: ['Two-car patterns', 'Three-car patterns', 'Longer patterns'] },
+      numbers: { name: 'Number Line-up', playable: true, href: ['Numbers.dc.html', 'NumbersTablet.dc.html'], chapters: ['Stairs', 'Bigger numbers'] },
+      builder: { name: 'Picture Builder', playable: true, href: ['Builder.dc.html', 'BuilderTablet.dc.html'], chapters: ['Copy it', 'From memory', 'Big pictures'] },
+      math: { name: 'Brick Calculator', playable: true, href: ['Math.dc.html', 'MathTablet.dc.html'], chapters: ['Adding', 'Taking away'] }
     };
   }
   book() {
@@ -301,6 +302,7 @@ class Component extends DCLogic {
     var propTab = p.tab === 'discoveries' ? 'discoveries' : 'games';
     var tab = s.tabProp === propTab && s.tab ? s.tab : propTab;
     var G = this.games();
+    var hub = tablet ? 'HubTablet.dc.html' : 'Hub.dc.html';
     var all = this.book();
 
     var has = function (st) {
@@ -323,6 +325,8 @@ class Component extends DCLogic {
       if (st.page === 'discoveries') return { from: "From Today's discovery", how: 'Discovery stickers are coming soon.', href: '', cta: '', play: false, game: "Today's discovery" };
       var g = G[st.game];
       var chap = g.chapters[st.ch];
+      // The app's howToGet: a game not built yet says so and goes back to the games; a playable one opens the game.
+      if (!g.playable) return { from: 'From ' + g.name, how: g.name + ' is coming soon. Its stickers come with it.', href: hub, cta: 'Back to games', play: false, game: g.name };
       return { from: 'From ' + g.name + ' · ' + chap, how: 'Finish ' + chap + ' in ' + g.name + ' to get this sticker.', href: g.href[t], cta: 'Play ' + g.name, play: true, game: g.name };
     };
 
