@@ -1224,6 +1224,14 @@
       "text": "Board note. Short phone: no fact bar on boards with more than 6 holes; the speaker still reads it (device phoneShort).",
       "fill": "orange",
       "size": "m"
+    },
+    "cueMath": {
+      "x": 1880,
+      "y": 15284,
+      "w": 390,
+      "text": "Board note. Ages 3 to 4: one chime and this ring for the first 2 s, when the New puzzle offer appears.",
+      "fill": "orange",
+      "size": "m"
     }
   },
   "order": [

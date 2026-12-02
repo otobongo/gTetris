@@ -1,6 +1,6 @@
 /** Brick Calculator's design board (design/canvas/Math.dc.html), usability round 2: the board has to show what the
     app does. Its script runs here without the canvas host. Decision 7: the board's speaker says the app's sentences.
-    Decision 8: the New puzzle ring and its note, with the keyboard focus ring still drawn. Decision 19: the sticker on
+    Decision 8: the New puzzle ring, with the keyboard focus ring still drawn; its note lives on the canvas, not in the board. Decision 19: the sticker on
     the level card is the real "Plus sign". Decision 28: the take-away number is blue. */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -19,7 +19,6 @@ interface Vals {
   bColor: string;
   showOffer: boolean;
   offerCue: string;
-  cueNote: boolean;
   showSticker: boolean;
   stickerCells: { style: string }[];
   stickerLine: string;
@@ -125,19 +124,16 @@ describe('the New puzzle ring on the board (decision 8)', () => {
     expect(ring).toBeLessThan(css.indexOf('button:focus-visible'));
   });
 
-  it('rings in the stuck still with its note on the board, and not in play', () => {
+  it('rings in the stuck still, and not in play', () => {
     const stuck = board({ moment: 'stuck' }).b.renderVals();
     expect(stuck.showOffer).toBe(true);
     expect(stuck.offerCue).toBe('on');
-    expect(stuck.cueNote).toBe(true);
     const play = board({ moment: 'play' }).b.renderVals();
     expect(play.offerCue).toBe('off');
-    expect(play.cueNote).toBe(false);
   });
 
-  it('writes the note where the board shows it, not only in the source', () => {
-    const note = /<p data-board-note="true"[^>]*>([^<]*)<\/p>/.exec(html);
-    expect(note?.[1]).toBe('Board note. Ages 3 to 4: one chime and this ring for the first 2 s');
+  it('keeps the design note off the board itself, so nothing on it reads as game text', () => {
+    expect(html).not.toMatch(/data-board-note|Board note\./);
   });
 
   it('rings for 2 s each time the offer appears, while the offer itself stays', () => {
@@ -150,7 +146,6 @@ describe('the New puzzle ring on the board (decision 8)', () => {
     expect(b.renderVals().offerCue).toBe('on');
     vi.advanceTimersByTime(1);
     expect(b.renderVals().offerCue).toBe('off');
-    expect(b.renderVals().cueNote).toBe(false);
     expect(b.renderVals().showOffer).toBe(true);
   });
 
