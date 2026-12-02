@@ -1033,6 +1033,30 @@
       "h": 1194,
       "title": "Review: Settings (tablet)",
       "is_interactive": true
+    },
+    "LettersTrain.dc.html": {
+      "x": 4648,
+      "y": 4800,
+      "w": 390,
+      "h": 844,
+      "title": "Letter Builder: A to J, next letter hidden until a slip (phone)",
+      "is_interactive": true
+    },
+    "LettersJumps.dc.html": {
+      "x": 5118,
+      "y": 4800,
+      "w": 390,
+      "h": 844,
+      "title": "Letter Builder: Jumps, letters with gaps (phone)",
+      "is_interactive": true
+    },
+    "LettersBigJumps.dc.html": {
+      "x": 5588,
+      "y": 4800,
+      "w": 390,
+      "h": 844,
+      "title": "Letter Builder: Big jumps, hint strip (phone)",
+      "is_interactive": true
     }
   },
   "createdOnFiles": {
@@ -1070,7 +1094,7 @@
     },
     "row4": {
       "kind": "title1",
-      "maxW": 4568,
+      "maxW": 5978,
       "text": "4. Letter Builder",
       "w": 240,
       "x": 0,
@@ -1363,7 +1387,10 @@
     "ReviewLevelsTablet.dc.html",
     "ReviewEscapeTablet.dc.html",
     "ReviewLettersTablet.dc.html",
-    "ReviewGrownupsTablet.dc.html"
+    "ReviewGrownupsTablet.dc.html",
+    "LettersTrain.dc.html",
+    "LettersJumps.dc.html",
+    "LettersBigJumps.dc.html"
   ],
   "pages": [],
   "title": "Brickwise Design Direction"

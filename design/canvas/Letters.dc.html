@@ -47,6 +47,13 @@
 </div>
 </div>
 
+<!-- Train levels: the run's name sits in a small pill under the top bar (play test, 2026-12-02), so the card below can show the next letter.
+     Plain text in the board's small-label style at 16px: #c9c2ff on #1d1550, 9.9:1. It is 28px tall and the card under it 158px
+     with no top margin, so the train's top edge stays at 376. -->
+<sc-if value="{{showRunPill}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 4px 14px; border-radius: 999px; background: #1d1550; color: #c9c2ff; font-size: 16px; font-weight: 800; line-height: 20px; font-variant-numeric: tabular-nums;">{{runLabel}}</p>
+</sc-if>
+
 <sc-if value="{{showPlayArea}}" hint-placeholder-val="{{ true }}">
 <div style="width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 14px; box-sizing: border-box; border-radius: 18px; background: #30257a;">
 <span style="width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; background: {{kidcolor}}; color: #ffffff; font-size: 18px; font-weight: 800;">{{kidInitial}}</span>
@@ -185,8 +192,41 @@
 </sc-if>
 </button>
 </sc-if>
+<!-- Train levels: the card shows what goes next (play test, 2026-12-02). Practice: "Next" over the next letter's own brick, the same
+     letter as the yellow-bordered place's ghost. Older runs: the last one or two placed bricks and a "?" place, which turns into the
+     brick, ringed like the hint glow, only after a slip or a hint. Jumps levels: full width, and a hint adds a thin A to Z strip with
+     the run's letters lit. A finished run reads its name and "All in order". The hidden live line names the next letter for VoiceOver. -->
 <sc-if value="{{showLabel}}" hint-placeholder-val="{{ false }}">
-<div style="margin-top: 10px; width: 230px; height: 190px; border-radius: 36px; display: grid; place-items: center; background: linear-gradient(180deg, #4a3ca8, #30257a); box-shadow: inset 0 0 0 4px #5444b8, 0 8px 0 #241a63; font-size: 44px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;">{{runLabel}}</div>
+<div style="position: relative; width: {{cardW}}; height: 158px; box-sizing: border-box; padding: 12px 8px; border-radius: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: {{cardGap}}px; background: linear-gradient(180deg, #4a3ca8, #30257a); box-shadow: inset 0 0 0 4px #5444b8, 0 8px 0 #241a63;">
+<p role="status" style="position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;">{{cardSay}}</p>
+<sc-if value="{{showNextLabel}}" hint-placeholder-val="{{ true }}">
+<span aria-hidden="true" style="font-size: 16px; font-weight: 800; line-height: 20px; color: #c9c2ff;">Next</span>
+</sc-if>
+<sc-if value="{{showStrip}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="display: flex; padding: 3px 0; border-radius: 8px; background: #1d1550;">
+<sc-for list="{{strip}}" as="a" hint-placeholder-count="26">
+<span style="display: grid; place-items: center; height: 22px; border-radius: 4px; font-weight: 800; line-height: 1; {{a.style}}">{{a.ch}}</span>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{showCardRow}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 10px; padding-top: 6px;">
+<sc-for list="{{cardCells}}" as="cc" hint-placeholder-count="3">
+<div style="position: relative; display: grid; place-items: center; box-sizing: border-box; flex-shrink: 0; font-weight: 800; line-height: 1; {{cc.style}}">
+<span style="position: absolute; border-radius: 5px 5px 0 0; {{cc.studl}}"></span>
+<span style="position: absolute; border-radius: 5px 5px 0 0; {{cc.studr}}"></span>
+{{cc.ch}}
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{showCardDone}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;">
+<span style="font-size: 36px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums;">{{doneLabel}}</span>
+<span style="font-size: 18px; font-weight: 800; line-height: 1.25; color: #c9c2ff;">All in order</span>
+</div>
+</sc-if>
+</div>
 </sc-if>
 
 <sc-if value="{{showPlayArea}}" hint-placeholder-val="{{ true }}">
@@ -305,15 +345,27 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","tablet"],"default":"phone"},"stage":{"editor":"enum","options":["starter","growing","advanced"],"default":"starter"},"puzzle":{"editor":"enum","options":["1","2","3","4"],"default":"3"},"moment":{"editor":"enum","options":["play","solved","stuck","levelDone","gameDone","practice","practiceDemo"],"default":"play"},"sticker":{"editor":"enum","options":["none","new"],"default":"none"},"motion":{"editor":"enum","options":["full","reduced"],"default":"full"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","tablet"],"default":"phone"},"stage":{"editor":"enum","options":["starter","growing","advanced","train","jumps","bigJumps"],"default":"starter"},"puzzle":{"editor":"enum","options":["1","2","3","4"],"default":"3"},"moment":{"editor":"enum","options":["play","solved","stuck","hint","levelDone","gameDone","practice","practiceDemo"],"default":"play"},"sticker":{"editor":"enum","options":["none","new"],"default":"none"},"motion":{"editor":"enum","options":["full","reduced"],"default":"full"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = this.fromLever();
   }
+  // The stage lever picks a spelling stage, or (train, jumps, bigJumps) one of the older Alphabet Train levels below.
   stageOf(props) {
     var st = props && props.stage;
-    return st === 'growing' || st === 'advanced' ? st : 'starter';
+    return ['growing', 'advanced', 'train', 'jumps', 'bigJumps'].indexOf(st) >= 0 ? st : 'starter';
+  }
+  // Older Alphabet Train levels, each with 4 fixed runs (sample data). Bricks are shuffled in the tray, places run left to
+  // right in ABC order, and the child taps or drags them in ABC order; slips and the offer work as on the other levels.
+  // "who" is the child and age band from stages(). Jumps and Big jumps (play test, 2026-12-02) come after A to Z, for
+  // ages 7 to 10: letters with gaps, so children learn letter order rather than a series. No two neighbours share a colour.
+  trainLevels() {
+    return {
+      train: { level: 2, name: 'A to J', who: 'growing', runs: ['ABCDE', 'FGHIJ', 'CDEFG', 'BCDEF'] }, // ages 5 and up
+      jumps: { level: 5, name: 'Jumps', who: 'advanced', gaps: true, runs: ['ACFG', 'DFGJ', 'KMNQ', 'RSUX'] }, // gaps of 1 to 3
+      bigJumps: { level: 6, name: 'Big jumps', who: 'advanced', gaps: true, runs: ['AEIQW', 'BGMRY', 'CHLRW', 'DJOTZ'] } // spread over A to Z
+    };
   }
   // Spelling levels (Spell it, Levels 16 to 24) with four words each. Children and words are sample data;
   // word lengths follow each child's age band. Stuck limits from brief 3.1: wrong taps, then seconds with no right tap.
@@ -337,7 +389,10 @@ class Component extends DCLogic {
   // practice level (brief 4.3 outcome, 2026-11-13): a dragged letter goes into its own place in any order, never wrong.
   trainRuns() { return ['ABCD', 'BCDE', 'ABCD', 'BCDE']; }
   // The word or run on screen: train runs on the practice board, the stage's spelling words everywhere else.
-  wordOf(s) { return s.train ? this.trainRuns()[s.order[s.puzzle - 1]] : this.stages()[s.stage].words[s.order[s.puzzle - 1]]; }
+  wordOf(s) {
+    var runs = s.trainKey ? this.trainLevels()[s.trainKey].runs : this.trainRuns();
+    return s.train ? runs[s.order[s.puzzle - 1]] : this.stages()[s.stage].words[s.order[s.puzzle - 1]];
+  }
   // Practice places letters in any order, so it keeps which cells are filled; the first empty one gets the yellow border.
   openCell(s, word) {
     if (!s.train || s.level !== 1) return s.filled;
@@ -350,7 +405,19 @@ class Component extends DCLogic {
     return [this.stageOf(p), p.puzzle, p.moment, p.sticker, p.motion].join('|');
   }
   // A fresh word: the run's word order, solved count and hints stay with the caller.
-  freshWord() { return { filled: 0, used: {}, placed: {}, wrong: null, wrongTaps: 0, idle: 0, offer: false, cue: false, note: '', hintIdx: null, hopIdx: null, dragIdx: null, taps: 0, demoIdx: null }; }
+  // revealed: older train runs show the next letter in the card after a slip or a hint, until it is placed.
+  // strip: on Jumps levels a hint shows the A to Z strip for the rest of the run.
+  freshWord() { return { filled: 0, used: {}, placed: {}, wrong: null, wrongTaps: 0, idle: 0, offer: false, cue: false, note: '', hintIdx: null, hopIdx: null, dragIdx: null, taps: 0, demoIdx: null, revealed: false, strip: false }; }
+  // Mark the first n letters of the run as placed, taking each from the first free tray brick with that letter.
+  placeFirst(s, word, n) {
+    var tl = this.shuffled(word, s.shuffle);
+    for (var k = 0; k < n; k++) {
+      var at = tl.findIndex(function (ch, i) { return !s.used[i] && ch === word.charAt(k); });
+      if (at >= 0) s.used[at] = true;
+    }
+    s.filled = n;
+    return tl;
+  }
   // The motion lever, or the viewer's own Reduce Motion setting.
   still() { return (this.props || {}).motion === 'reduced' || this.reduced(); }
   // The offer appeared: at ages 3 to 4 it rings for its first 2s (decision 8).
@@ -365,14 +432,19 @@ class Component extends DCLogic {
     // Practice is Level 1 for ages 3 to 4 only, so it always shows the starter child.
     var demo = p.moment === 'practiceDemo';
     var practice = p.moment === 'practice' || demo;
-    var stage = practice ? 'starter' : this.stageOf(p);
+    var key = this.stageOf(p);
+    var TL = practice ? null : this.trainLevels()[key];
+    var stage = practice ? 'starter' : TL ? TL.who : key;
     var S = this.stages()[stage];
     var puzzle = Math.min(4, Math.max(1, parseInt(p.puzzle, 10) || 3));
+    // The hint moment is play with one hint just used: the right brick glows and, on train runs, the card shows the letter.
+    var hinted = p.moment === 'hint';
     var moment = ['play', 'solved', 'stuck', 'levelDone', 'gameDone'].indexOf(p.moment) >= 0 ? p.moment : 'play';
     if (moment === 'solved' && puzzle === 4) moment = 'levelDone';
     if (moment === 'levelDone' || moment === 'gameDone') puzzle = 4;
     var s = Object.assign(this.freshWord(), { lever: this.leverKey(), stage: stage, level: S.level, puzzle: puzzle, moment: moment, order: [0, 1, 2, 3], shuffle: 0, slips: 1, hintsLeft: 3, usedHint: false });
     if (practice) Object.assign(s, { train: true, level: 1, slips: 0 });
+    else if (TL) Object.assign(s, { train: true, trainKey: key, gaps: !!TL.gaps, level: TL.level });
     var word = this.wordOf(s);
     if (demo) {
       // The puzzle's second tap: the help line shows the drag note and the demo runs for the letter tapped,
@@ -410,6 +482,20 @@ class Component extends DCLogic {
       word.split('').forEach(function (ch, i) { s.used[i] = true; });
     }
     if (moment === 'stuck') { s.moment = 'play'; s.filled = 1; s.wrongTaps = S.wrongLimit; s.slips = S.wrongLimit; s.offer = true; s.cue = stage === 'starter'; }
+    if (TL && moment !== 'play' && moment !== 'stuck') return s;
+    if (TL) {
+      // Older train runs open mid-run, two bricks placed, so the card reads "A B ?". Stuck has one placed and its slips
+      // have shown the next letter.
+      this.placeFirst(s, word, moment === 'stuck' ? 1 : 2);
+      if (moment === 'stuck') s.revealed = true;
+    }
+    if (hinted && !practice) {
+      // One hint spent: the next letter's brick glows. Train runs show it in the card; Jumps levels add the A to Z strip.
+      var tray = TL ? this.shuffled(word, s.shuffle) : this.placeFirst(s, word, 1);
+      var target = word.charAt(s.filled);
+      s.hintIdx = tray.findIndex(function (ch, i) { return !s.used[i] && ch === target; });
+      Object.assign(s, { hintsLeft: 2, usedHint: true, revealed: !!TL, strip: !!(TL && TL.gaps) });
+    }
     return s;
   }
   // The state to render: the last interaction, unless a lever changed since.
@@ -513,8 +599,11 @@ class Component extends DCLogic {
     // Train runs say "puzzle" and "solved" where spelling says "word" and "built" (copy.ts).
     var spelling = !s.train;
     var practice = s.train && s.level === 1;
+    // Jumps levels: runs with letters missing between them.
+    var gaps = !!s.gaps;
     var nextAt = this.openCell(s, word);
     var runLabel = word.charAt(0) + ' to ' + word.charAt(word.length - 1);
+    var gapLine = 'Tap them in ABC order. Some letters are missing.';
     var offerLine = spelling ? 'This word is tricky. Want a different one?' : 'This one is tricky. Want a different puzzle?';
     var trayLetters = this.shuffled(word, s.shuffle);
     var z = this.sizes(word.length, IW);
@@ -529,6 +618,8 @@ class Component extends DCLogic {
       : s.note ? s.note
       // Practice keeps its line up: any order goes in, so "What comes next?" would mislead.
       : practice ? 'Drag each letter to its place.'
+      // Jumps levels keep their line up too: the missing letters are the point all the way along.
+      : gaps ? gapLine
       : s.filled === 0 ? (spelling ? 'Tap the letters to build the word.' : 'Tap ' + runLabel + ' in order.') : 'What comes next?';
 
     // Dots (brief 7.1, 8). Spelling levels count words built.
@@ -584,6 +675,44 @@ class Component extends DCLogic {
       var hd = function (side) { return (bx - ux * 14 + nx * 10 * side).toFixed(1) + ' ' + (by - uy * 14 + ny * 10 * side).toFixed(1); };
       arrowD = 'M ' + ax.toFixed(1) + ' ' + ay.toFixed(1) + ' L ' + bx.toFixed(1) + ' ' + by.toFixed(1) + ' M ' + hd(1) + ' L ' + bx.toFixed(1) + ' ' + by.toFixed(1) + ' L ' + hd(-1);
     }
+    // The train card (play test, 2026-12-02). A brick drawn like the tray's at w x h, with studs scaled the same way.
+    var cardBrick = function (ch, w, h, font, ring) {
+      var p = self.pal()[self.colorOf(ch)];
+      var sw = Math.round(w * 18 / 70), sh = Math.max(7, Math.round(w * 10 / 70)), si = Math.round(w * 12 / 70);
+      var stud = 'top: -' + (sh - 2) + 'px; width: ' + sw + 'px; height: ' + sh + 'px; background: ' + p[1] + ';';
+      return {
+        ch: ch,
+        style: 'width: ' + w + 'px; height: ' + h + 'px; border-radius: ' + Math.round(w * 14 / 70) + 'px; font-size: ' + font + 'px; color: #ffffff; text-shadow: 0 2px 0 rgba(0,0,0,0.3); ' +
+          self.face(self.colorOf(ch)) + (ring ? ' outline: 4px solid #ffc21a; outline-offset: 3px;' : ''),
+        studl: stud + ' left: ' + si + 'px;', studr: stud + ' right: ' + si + 'px;'
+      };
+    };
+    var runDone = solvedNow || nextAt < 0 || nextAt >= word.length;
+    var nextCh = runDone ? '' : word.charAt(nextAt);
+    // Older runs keep the next letter hidden until a slip or a hint shows it.
+    var shown = practice || !!s.revealed;
+    var cardCells = [];
+    if (!runDone && practice) cardCells = [cardBrick(nextCh, 80, 84, 52, false)];
+    else if (!runDone) {
+      cardCells = word.slice(Math.max(0, s.filled - 2), s.filled).split('').map(function (ch) { return cardBrick(ch, 56, 60, 36, false); });
+      cardCells.push(shown ? cardBrick(nextCh, 56, 60, 36, true) : {
+        ch: '?', studl: 'display: none;', studr: 'display: none;',
+        style: 'width: 56px; height: 60px; border-radius: 13px; border: 3px dashed #ffc21a; background: rgba(0,0,0,0.15); color: #ffe266; font-size: 36px;'
+      });
+    }
+    // The A to Z strip: one row that fits the card (13px a letter at 390, 338px in all; 21px on tablet), the run's letters lit as bricks.
+    var cellW = Math.floor((IW - 32 - 16) / 26);
+    var strip = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function (ch) {
+      var lit = word.indexOf(ch) >= 0;
+      var size = 'width: ' + cellW + 'px; font-size: ' + (cellW >= 20 ? 16 : 13) + 'px; ';
+      return {
+        ch: ch,
+        style: size + (lit
+          ? self.face(self.colorOf(ch)).replace('inset 0 -5px 0', 'inset 0 -2px 0').replace('0 4px 0 rgba(0,0,0,0.3)', '0 1px 0 rgba(0,0,0,0.3)') + ' color: #ffffff; text-shadow: 0 1px 0 rgba(0,0,0,0.3);'
+          : 'color: #a59de6;')
+      };
+    });
+    var showStrip = gaps && !!s.strip && !runDone;
     // The sticker lever: Letter Builder's first sticker, Big A (src/screens/logic/stickers.ts l1).
     var showSticker = (this.props || {}).sticker === 'new' && !finished;
     var stickerArt = ['.ooo.', 'o...o', 'ooooo', 'o...o', 'o...o'];
@@ -602,8 +731,16 @@ class Component extends DCLogic {
       showPlayArea: !finished,
       kidLine: S.kid, kidInitial: S.initial, kidcolor: S.color,
       word: word.toLowerCase(),
-      // Train runs show their label in the picture frame, as the app does; spelling shows the word's picture.
+      // Spelling shows the word's picture. Train runs show the next letter in the card and the run's name in the pill above.
       showPicture: !finished && spelling, showLabel: !finished && !spelling, runLabel: runLabel,
+      showRunPill: !finished && !spelling,
+      cardW: gaps ? '100%' : '230px', cardGap: showStrip ? 12 : 8,
+      showNextLabel: !!practice && !runDone,
+      showStrip: showStrip, strip: strip,
+      showCardRow: !runDone, cardCells: cardCells,
+      showCardDone: runDone, doneLabel: gaps ? word.split('').join(' ') : runLabel,
+      // VoiceOver: the card's live line. Empty once the run is done, as the help line already says so.
+      cardSay: runDone ? '' : practice ? 'Next: ' + nextCh : shown ? 'Next letter: ' + nextCh : 'Next letter: unknown',
       isSun: word === 'SUN', isBus: word === 'BUS', isBox: word === 'BOX', isCat: word === 'CAT',
       isFish: word === 'FISH', isFrog: word === 'FROG', isHouse: word === 'HOUSE', isDuck: word === 'DUCK',
       isRocket: word === 'ROCKET', isRainbow: word === 'RAINBOW', isUmbrella: word === 'UMBRELLA', isPenguin: word === 'PENGUIN',
@@ -611,7 +748,7 @@ class Component extends DCLogic {
       speakLabel: s.offer ? 'Read the help line aloud' : spelling ? 'Say the word' : 'Hear it again',
       speak: function () {
         var cs = self.st();
-        self.say(cs.offer ? offerLine : spelling ? word.toLowerCase() : practice ? 'Drag each letter up to its place.' : 'Tap the letters in order, from ' + word.charAt(0) + ' to ' + word.charAt(word.length - 1) + '.');
+        self.say(cs.offer ? offerLine : spelling ? word.toLowerCase() : practice ? 'Drag each letter up to its place.' : gaps ? gapLine : 'Tap the letters in order, from ' + word.charAt(0) + ' to ' + word.charAt(word.length - 1) + '.');
       },
       sayWord: function () { self.say(word.toLowerCase()); },
       slotrow: 'gap: ' + z.sGap + 'px;',
@@ -651,8 +788,9 @@ class Component extends DCLogic {
         var target = word.charAt(self.openCell(cs, word));
         var idx = trayLetters.findIndex(function (ch, i) { return !cs.used[i] && ch === target; });
         if (idx < 0) return;
-        // The practice hint glows and spends, but never caps the stars (decision 22).
-        self.put({ hintIdx: idx, hintsLeft: cs.hintsLeft - 1, usedHint: cs.usedHint || !practice });
+        // The practice hint glows and spends, but never caps the stars (decision 22). On older train runs it also shows
+        // the next letter in the card, and on Jumps levels the A to Z strip.
+        self.put({ hintIdx: idx, hintsLeft: cs.hintsLeft - 1, usedHint: cs.usedHint || !practice, revealed: cs.revealed || (!spelling && !practice), strip: cs.strip || gaps });
       },
       traybox: 'width: ' + z.rowW + 'px; min-height: ' + trayMinH + 'px; column-gap: ' + z.gap + 'px; row-gap: ' + z.rowGap + 'px;',
       showTray: !solvedNow,
@@ -725,14 +863,16 @@ class Component extends DCLogic {
               var filled = cs.filled + 1;
               var done = filled === word.length;
               // A right tap is progress: it hides the offer and resets the time signal (brief 3.2).
-              var patch = { filled: filled, used: u, wrong: null, idle: 0, offer: false, cue: false, note: '', hintIdx: null };
+              // The card hides the following letter again until the next slip or hint.
+              var patch = { filled: filled, used: u, wrong: null, idle: 0, offer: false, cue: false, note: '', hintIdx: null, revealed: false };
               if (done) patch.moment = cs.puzzle < 4 ? 'solved' : 'lastSolved';
               self.put(patch);
               if (done && cs.puzzle === 4) { clearTimeout(self.cardT); self.cardT = setTimeout(function () { self.put({ moment: 'levelDone' }); }, 600); }
             } else {
               var wrongTaps = cs.wrongTaps + 1;
               var appears = !cs.offer && wrongTaps >= S.wrongLimit;
-              self.put({ wrong: i, slips: cs.slips + 1, wrongTaps: wrongTaps, offer: cs.offer || appears, cue: cs.cue || (appears && cs.stage === 'starter') });
+              // A slip on a train run shows the next letter in the card.
+              self.put({ wrong: i, slips: cs.slips + 1, wrongTaps: wrongTaps, offer: cs.offer || appears, cue: cs.cue || (appears && cs.stage === 'starter'), revealed: cs.revealed || !spelling });
               if (appears) self.cueOffer(cs);
               clearTimeout(self.wrongT);
               self.wrongT = setTimeout(function () { self.put({ wrong: null }); }, 400);
