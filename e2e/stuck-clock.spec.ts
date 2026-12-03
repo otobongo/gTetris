@@ -176,3 +176,257 @@ test('Brick Drop at ages 7 to 8: the third Out of room offers New puzzle with th
   await expect(row).toHaveAttribute('data-state', 'ok');
   await expect(clock).not.toHaveAttribute('aria-label', /paused/);
 });
+
+/* ---------- More of the stuck clock: edges and second times ---------- */
+
+const secsOf = (t: string) => Number(t.split(':')[0]) * 60 + Number(t.split(':')[1]);
+
+test('Brick Escape at ages 7 to 8: a clock that ran out before the offer shows paused at 0:00, then goes back to out @phone-only', async ({ page }) => {
+  await page.clock.install();
+  await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
+  await page.goto('/#/game/escape/1');
+  const puzzle = await escapePuzzleOnScreen(page, 0);
+  const clock = page.locator('.esc-status__clock');
+  const help = page.locator('.esc-help');
+  await pauseClock(page);
+
+  // Level 1's 30 s base x 1.5 is a 45 s clock; the time signal at 7 to 8 brings the offer at 120 s.
+  await page.clock.runFor(46_000);
+  await expect(clock).toHaveText('Time left 0:00');
+  await expect(clock).toHaveAttribute('data-state', 'out');
+  await expect(help).toHaveText('Time’s up! Keep going, you can still finish.');
+  await expect(offer(page)).toHaveCount(0);
+
+  await page.clock.runFor(74_000);
+  await expect(offer(page)).toBeVisible();
+  await expect(clock).toHaveText('Time left 0:00, paused');
+  for (const sel of ['.esc-status__glass', '.esc-status__fill', '.esc-status__clock']) await expect(page.locator(sel)).toHaveAttribute('data-state', 'paused');
+  await expect(page.locator('.esc-status__best')).toBeHidden();
+  await expect(help).toHaveText('This one is tricky. Want a different puzzle?');
+
+  // a brick leaving hides the offer: the clock is still at 0:00, back in its own colour, and the time-up line returns
+  await page.clock.resume();
+  await oneBrickOut(page, puzzle);
+  await expect(offer(page)).toHaveCount(0);
+  await expect(clock).toHaveText('Time left 0:00');
+  await expect(clock).toHaveAttribute('data-state', 'out');
+  await expect(page.locator('.esc-status__glass')).toHaveAttribute('data-state', 'out');
+  await expect(help).toHaveText('Time’s up! Keep going, you can still finish.');
+});
+
+test('Brick Escape at ages 7 to 8: after a brick leaves, the clock runs on at one second a second, and a second offer pauses it again @phone-only', async ({ page }) => {
+  await page.clock.install();
+  await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
+  await page.goto('/#/game/escape/1');
+  const puzzle = await escapePuzzleOnScreen(page, 0);
+  const clock = page.locator('.esc-status__clock');
+  const best = page.locator('.esc-status__best');
+  for (let i = 0; i < 3; i++) await restart(page).click();
+  await expect(offer(page)).toBeVisible();
+
+  await page.clock.resume();
+  await oneBrickOut(page, puzzle);
+  await expect(offer(page)).toHaveCount(0);
+  await expect(best).toBeVisible();
+
+  // resumed once: exactly one second off per second, never two
+  await pauseClock(page);
+  const t0 = secsOf(await timeOf(page));
+  await page.clock.runFor(5_000);
+  expect(secsOf(await timeOf(page))).toBe(t0 - 5);
+  await page.clock.runFor(3_000);
+  expect(secsOf(await timeOf(page))).toBe(t0 - 8);
+  await expect(clock).not.toHaveAttribute('data-state', 'paused');
+
+  // the count is already over its limit, so one more Restart brings the offer back, and the clock stops again
+  await restart(page).click();
+  await expect(offer(page)).toBeVisible();
+  const at = await timeOf(page);
+  expect(secsOf(at)).toBe(t0 - 8);
+  await expect(clock).toHaveText(`Time left ${at}, paused`);
+  await expect(clock).toHaveAttribute('data-state', 'paused');
+  await expect(best).toBeHidden();
+  await page.clock.runFor(10_000);
+  expect(await timeOf(page)).toBe(at);
+});
+
+test('Brick Escape at ages 7 to 8: Undo and Hint under the offer keep the clock paused and Best hidden @phone-only', async ({ page }) => {
+  await page.clock.install();
+  await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
+  await page.goto('/#/game/escape/1');
+  const puzzle = await escapePuzzleOnScreen(page, 0);
+  const clock = page.locator('.esc-status__clock');
+  // one drag first, so the first Restart leaves a step to undo
+  const board = escapeBoard(0, puzzle);
+  const before = initialState(board).pos.filter(Boolean).length;
+  const { state } = await playEscapeBoard(page, 0, puzzle, { stopAfter: 1 });
+  expect(state.pos.filter(Boolean).length === before || state.pos.filter(Boolean).length === before - 1).toBe(true);
+  for (let i = 0; i < 3; i++) await restart(page).click();
+  await expect(offer(page)).toBeVisible();
+  await pauseClock(page);
+  const at = await timeOf(page);
+
+  const undo = page.getByRole('button', { name: 'Undo' });
+  await expect(undo).toBeEnabled();
+  await undo.click();
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await page.clock.runFor(6_000);
+  await expect(offer(page)).toBeVisible();
+  expect(await timeOf(page)).toBe(at);
+  await expect(clock).toHaveAttribute('data-state', 'paused');
+  await expect(page.locator('.esc-status__best')).toBeHidden();
+  await expect(page.locator('.esc-status__moves')).toBeVisible();
+});
+
+test('Brick Escape at ages 5 to 6: a brick leaving starts the sand again in its own colour @phone-only', async ({ page }) => {
+  await page.clock.install();
+  await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '5-6' }]);
+  await page.goto('/#/game/escape/1');
+  const puzzle = await escapePuzzleOnScreen(page, 0);
+  const sand = page.locator('.esc-status .bw-sand');
+  const fill = sand.locator('.bw-sand__fill');
+  for (let i = 0; i < 2; i++) await restart(page).click();
+  await expect(offer(page)).toBeVisible();
+  await expect(sand).toHaveAttribute('data-paused', '');
+
+  await page.clock.resume();
+  await oneBrickOut(page, puzzle);
+  await expect(offer(page)).toHaveCount(0);
+  await expect(sand).not.toHaveAttribute('data-paused');
+  await expect(page.locator('.esc-status__best')).toBeVisible();
+  await pauseClock(page);
+  const width = (style: string | null) => Number(/width:\s*(\d+)%/.exec(style ?? '')![1]);
+  const w0 = width(await fill.getAttribute('style'));
+  await page.clock.runFor(15_000);
+  expect(width(await fill.getAttribute('style'))).toBeGreaterThan(w0);
+  const decor = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bw-decor').trim());
+  const rgb = `rgb(${[1, 3, 5].map((i) => parseInt(decor.slice(i, i + 2), 16)).join(', ')})`;
+  await expect(fill).not.toHaveCSS('background-color', rgb);
+});
+
+/** Brick Drop: hard-drop bricks until the Out of room sheet shows. */
+async function dropToTop(page: Page) {
+  const over = page.getByRole('dialog', { name: 'Out of room' });
+  for (let i = 0; i < 80 && !(await over.isVisible()); i++) {
+    await page.keyboard.press(' ');
+    await page.clock.runFor(400);
+  }
+  await expect(over).toBeVisible();
+  return over;
+}
+
+test('Brick Drop at ages 5 to 6: the sand stands still and neutral behind the sheet that offers New puzzle, and New puzzle brings fresh sand @phone-only', async ({ page }) => {
+  await page.clock.install();
+  await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '5-6' }]);
+  await page.goto('/#/game/drop/1');
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
+  await pauseClock(page);
+  const say = page.locator('.drop-say');
+  const sand = page.locator('.drop-sand');
+  const fill = sand.locator('.bw-sand__fill');
+  await expect(say).toContainText('Press any button to start.');
+
+  // the first Out of room has no offer: the sand keeps its colour
+  let over = await dropToTop(page);
+  await expect(over.getByRole('button', { name: 'New puzzle' })).toHaveCount(0);
+  await expect(sand).not.toHaveAttribute('data-paused');
+  await over.getByRole('button', { name: 'Try again' }).click();
+  await expect(say).toContainText('Press any button to start.');
+
+  // the second is that band's limit: New puzzle, and the sand paused
+  over = await dropToTop(page);
+  await expect(over.getByRole('button', { name: 'New puzzle' })).toBeVisible();
+  await expect(sand).toHaveAttribute('data-paused', '');
+  const style = await fill.getAttribute('style');
+  await page.clock.runFor(8_000);
+  await expect(fill).toHaveAttribute('style', style!);
+  const decor = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bw-decor').trim());
+  await expect(fill).toHaveCSS('background-color', `rgb(${[1, 3, 5].map((i) => parseInt(decor.slice(i, i + 2), 16)).join(', ')})`);
+
+  // Try again brings the sand back to its own colour
+  await over.getByRole('button', { name: 'Try again' }).click();
+  await expect(say).toContainText('Press any button to start.');
+  await expect(sand).not.toHaveAttribute('data-paused');
+
+  // the next Out of room offers again; New puzzle starts a fresh sand timer, not paused
+  over = await dropToTop(page);
+  await expect(sand).toHaveAttribute('data-paused', '');
+  await over.getByRole('button', { name: 'New puzzle' }).click();
+  await expect(say).toContainText('Here is a different puzzle.');
+  await expect(sand).not.toHaveAttribute('data-paused');
+  await expect(fill).toHaveAttribute('style', /width:\s*0%/);
+});
+
+test('Brick Drop at ages 7 to 8: New puzzle from the offer brings a fresh clock at full time in its own colour @phone-only', async ({ page }) => {
+  await page.clock.install();
+  await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
+  await page.goto('/#/game/drop/1');
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
+  await pauseClock(page);
+  const say = page.locator('.drop-say');
+  const row = page.locator('.drop-timer');
+  const clock = page.locator('.drop-timer__clock');
+  await expect(say).toContainText('Press any button to start.');
+  for (let n = 1; n <= 2; n++) {
+    const over = await dropToTop(page);
+    await over.getByRole('button', { name: 'Try again' }).click();
+    await expect(say).toContainText('Press any button to start.');
+  }
+  const over = await dropToTop(page);
+  await expect(row).toHaveAttribute('data-state', 'paused');
+  await over.getByRole('button', { name: 'New puzzle' }).click();
+  // Stage 1: 3 rows x 15 s x 1.5 = 1:08
+  await expect(clock).toHaveText('1:08');
+  await expect(clock).toHaveAttribute('aria-label', 'Time left 1:08');
+  await expect(row).toHaveAttribute('data-state', 'ok');
+});
+
+test('Brick Drop at ages 7 to 8: a clock that ran out before the offer turns neutral behind the sheet, and Try again shows it out again @phone-only', async ({ page }) => {
+  await page.clock.install();
+  await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
+  await page.goto('/#/game/drop/1');
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
+  await pauseClock(page);
+  const say = page.locator('.drop-say');
+  const row = page.locator('.drop-timer');
+  const clock = page.locator('.drop-timer__clock');
+  const overSheet = page.getByRole('dialog', { name: 'Out of room' });
+  await expect(say).toContainText('Press any button to start.');
+
+  // One press starts play, then the bricks fall on their own until the 1:08 clock runs out; Try again keeps the
+  // clock where it was (D1). Once it is out, hard drops end each try quickly. The offer comes on the third.
+  test.setTimeout(150_000);
+  let outs = 0;
+  const tryAgain = async () => {
+    outs++;
+    await expect(overSheet.getByRole('button', { name: 'New puzzle' })).toHaveCount(0);
+    await overSheet.getByRole('button', { name: 'Try again' }).click();
+    await expect(say).toContainText('Press any button to start.');
+  };
+  await page.keyboard.press('ArrowLeft');
+  for (let i = 0; i < 40 && (await clock.textContent()) !== '0:00'; i++) {
+    await page.clock.runFor(5_000);
+    if (await overSheet.isVisible()) {
+      await tryAgain();
+      await page.keyboard.press('ArrowLeft');
+    }
+  }
+  await expect(clock).toHaveText('0:00');
+  await expect(row).toHaveAttribute('data-state', 'out');
+  expect(outs).toBeLessThan(2);
+  while (outs < 2) {
+    await dropToTop(page);
+    await tryAgain();
+  }
+  await expect(row).toHaveAttribute('data-state', 'out');
+
+  await dropToTop(page);
+  await expect(overSheet.getByRole('button', { name: 'New puzzle' })).toBeVisible();
+  await expect(row).toHaveAttribute('data-state', 'paused');
+  await expect(clock).toHaveAttribute('aria-label', 'Time left 0:00, paused');
+
+  await overSheet.getByRole('button', { name: 'Try again' }).click();
+  await expect(say).toContainText('Press any button to start.');
+  await expect(row).toHaveAttribute('data-state', 'out');
+  await expect(clock).toHaveAttribute('aria-label', 'Time left 0:00');
+});
