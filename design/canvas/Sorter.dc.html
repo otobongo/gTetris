@@ -57,7 +57,14 @@
 <sc-for list="{{holes}}" as="h" hint-placeholder-count="5">
 <sc-if value="{{h.open}}" hint-placeholder-val="{{ true }}">
 <button class="sort-hole" onClick="{{h.tap}}" data-hole="{{h.key}}" aria-label="{{h.label}}" style="border: 0; padding: 0; cursor: pointer; width: {{holeSize}}px; height: {{holeSize}}px; border-radius: 22px; display: grid; place-items: center; transition: box-shadow 200ms cubic-bezier(0.16,1,0.3,1), background 200ms cubic-bezier(0.16,1,0.3,1); {{h.wrap}}">
-<span style="width: {{holeShape}}px; height: {{holeShape}}px; {{h.style}}"></span>
+<svg width="{{holeShape}}" height="{{holeShape}}" viewBox="0 0 100 100" aria-hidden="true" style="display: block;">
+<defs>
+<linearGradient id="{{h.shadeId}}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121034"></stop><stop offset="0.4" stop-color="#1d1550"></stop><stop offset="1" stop-color="#1d1550"></stop></linearGradient>
+<clipPath id="{{h.clipId}}"><path d="{{h.d}}"></path></clipPath>
+</defs>
+<path d="{{h.d}}" fill="{{h.shade}}"></path>
+<path d="{{h.d}}" fill="none" stroke="{{h.rim}}" stroke-width="10" stroke-linejoin="round" vector-effect="non-scaling-stroke" clip-path="{{h.clip}}"></path>
+</svg>
 </button>
 </sc-if>
 <sc-if value="{{h.filled}}" hint-placeholder-val="{{ false }}">
@@ -174,6 +181,29 @@ class Component extends DCLogic {
   // The --brick-* base colours.
   colors() {
     return { yellow: '#ffc21a', red: '#f03a3a', blue: '#2f8cff', green: '#1fb53c', pink: '#ff5fb4', purple: '#9b4dff' };
+  }
+  // An empty hole's rim: the colour's light shade (--brick-*-light), 3:1 or more on the recess and the panel.
+  rims() {
+    return { yellow: '#ffe266', red: '#ff7a6e', blue: '#7cc0ff', green: '#5fe06e', pink: '#ff9fd4', purple: '#c79bff' };
+  }
+  // Each shape's outline in a 0 to 100 box, the same points as the clip-paths above (src/games/sorter/shapes.ts SHAPE_SVG).
+  holePath(shape) {
+    var rect = function (x, y, w, h, r) {
+      return 'M' + (x + r) + ' ' + y + 'H' + (x + w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + w) + ' ' + (y + r) + 'V' + (y + h - r) +
+        'A' + r + ' ' + r + ' 0 0 1 ' + (x + w - r) + ' ' + (y + h) + 'H' + (x + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + h - r) +
+        'V' + (y + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + r) + ' ' + y + 'Z';
+    };
+    var poly = function (pts) { return 'M' + pts.split(' ').join(' L') + 'Z'; };
+    return {
+      circle: 'M50 0A50 50 0 1 1 50 100A50 50 0 1 1 50 0Z',
+      square: rect(0, 0, 100, 100, 8.6),
+      rectangle: rect(0, 22, 100, 56, 8.6),
+      triangle: poly('50,4 98,94 2,94'),
+      star: poly('50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35'),
+      hexagon: poly('25,3 75,3 100,50 75,97 25,97 0,50'),
+      diamond: poly('50,0 90,50 50,100 10,50'),
+      pentagon: poly('50,2 98,38 80,96 20,96 2,38')
+    }[shape];
   }
   // All 9 levels, 6 puzzles each (brief 4.2). Puzzle 1 of Levels 1 to 5 is the old board's set (Level 5's green pieces are yellow, 9.4).
   // Levels 1 to 8 take at most one shape per family; colour sets avoid red with green, blue with purple, red with pink and blue with green.
@@ -454,7 +484,6 @@ class Component extends DCLogic {
       holes: finished ? [] : B.holes.map(function (pc) {
         var filled = !!s.placed[pc.id];
         var wrong = s.wrongHole === pc.id;
-        var hex = K[pc.color];
         return {
           key: pc.id, open: !filled, filled: filled,
           label: filled ? 'Filled ' + self.name(pc, cm) + ' hole' : self.name(pc, cm) + ' hole',
@@ -462,8 +491,13 @@ class Component extends DCLogic {
             ? 'transform: translateX(' + s.shake + 'px); background: rgba(255,77,94,0.35); box-shadow: 0 0 0 4px #ff4d5e;'
             : targetId === pc.id ? 'background: rgba(0,0,0,0.12); box-shadow: 0 0 0 4px #ffc21a;'
             : filled ? 'background: rgba(0,0,0,0.12); box-shadow: 0 0 0 3px rgba(255,255,255,0.6);' : 'background: rgba(0,0,0,0.12);',
-          // A hole is drawn in its own colour, sunk in so it still reads as empty.
-          style: filled ? pieceLook(pc) : S[pc.shape].clip + ' background: ' + hex + '; box-shadow: inset 0 10px 14px rgba(0,0,0,0.55), inset 0 -2px 0 rgba(255,255,255,0.25);',
+          // A filled hole holds the solid piece. An empty one is a dark recess cut to the piece's exact shape
+          // (--bw-display at the lip to --bw-well), with a 5px rim in the colour's light shade inside its edge:
+          // a 10px stroke clipped by the same shape (critique P1 item 1).
+          style: filled ? pieceLook(pc) : '',
+          d: self.holePath(pc.shape), rim: self.rims()[pc.color],
+          shadeId: 'sort-shade-' + pc.id, clipId: 'sort-clip-' + pc.id,
+          shade: 'url(#sort-shade-' + pc.id + ')', clip: 'url(#sort-clip-' + pc.id + ')',
           tap: function () {
             var cs = self.st();
             if (cs.moment !== 'play' || cs.placed[pc.id]) return;

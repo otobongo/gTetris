@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
 import { sfx } from '../../shared/sound';
 import { say } from '../../shared/speech';
 import { cx, useLayout } from '../../shared/ui';
@@ -24,7 +24,7 @@ import {
 } from './copy';
 import { GAME } from './game';
 import { compare, countSlip, fits, pieceName, slipKey, targetHole, type SorterPiece } from './puzzles';
-import { SHAPE_STYLE } from './shapes';
+import { SHAPE_STYLE, SHAPE_SVG, rimColor, type ShapeGeometry } from './shapes';
 
 /** The hole's red ring stays this long after a wrong placement; the help line stays until the next move. */
 const WRONG_RING_MS = 660;
@@ -40,14 +40,47 @@ const PER_ROW = { phone: 4, tablet: 8 } as const;
 
 /* ---------- One shape, drawn the same way everywhere ---------- */
 
-function Shape({ piece, sunk }: { piece: SorterPiece; sunk?: boolean }) {
+function Shape({ piece }: { piece: SorterPiece }) {
+  return <span className="sort-shape" data-color={piece.color} style={SHAPE_STYLE[piece.shape] as CSSProperties} aria-hidden="true" />;
+}
+
+/** One shape's outline as an SVG element, with the props given. */
+function Outline({ g, ...props }: { g: ShapeGeometry; className?: string; fill?: string; clipPath?: string }) {
+  if (g.kind === 'circle') return <circle cx={g.cx} cy={g.cy} r={g.r} {...props} />;
+  if (g.kind === 'rect') return <rect x={g.x} y={g.y} width={g.width} height={g.height} rx={g.rx} {...props} />;
+  return <polygon points={g.points} {...props} />;
+}
+
+/**
+ * An empty hole (critique P1 item 1): a dark recess cut to the piece's exact shape, with a 5px rim in the
+ * colour's light shade drawn inside its edge. The stroke is 10px wide and clipped by the same shape, so half of
+ * it shows at any size and the landed piece covers the rim fully.
+ */
+function HoleShape({ hole }: { hole: SorterPiece }) {
+  const id = `sort${useId().replace(/[^\w-]/g, '')}`;
+  const g = SHAPE_SVG[hole.shape];
   return (
-    <span
-      className={cx('sort-shape', sunk && 'is-sunk')}
-      data-color={piece.color}
-      style={SHAPE_STYLE[piece.shape] as CSSProperties}
+    <svg
+      className="sort-hole__outline"
+      viewBox="0 0 100 100"
+      data-shape={hole.shape}
+      style={{ '--sort-rim': rimColor(hole.color) } as CSSProperties}
       aria-hidden="true"
-    />
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id={`${id}-shade`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" className="sort-hole__lip" />
+          <stop offset="0.4" className="sort-hole__deep" />
+          <stop offset="1" className="sort-hole__deep" />
+        </linearGradient>
+        <clipPath id={`${id}-clip`}>
+          <Outline g={g} />
+        </clipPath>
+      </defs>
+      <Outline g={g} fill={`url(#${id}-shade)`} />
+      <Outline g={g} className="sort-hole__rim" clipPath={`url(#${id}-clip)`} />
+    </svg>
   );
 }
 
@@ -364,7 +397,7 @@ export function Play({ level }: { level: number }) {
                 data-hole={h.id}
                 aria-label={holeLabel(h, cm)}
               >
-                <Shape piece={h} sunk />
+                <HoleShape hole={h} />
               </button>
             ),
           )}

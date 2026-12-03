@@ -82,3 +82,30 @@ export type SorterColor = (typeof SORTER_COLORS)[number];
 export const SHAPE_LEVEL_COLOR: SorterColor = 'yellow';
 
 /* The colours that must not meet in one puzzle (9.4) are the kit's list, src/games/kit/colorPairs.ts. */
+
+/**
+ * Each shape's outline as SVG geometry in a 0 to 100 box (critique P1 item 1): an empty hole draws it twice,
+ * filled with the recess shade and stroked with the rim. The points are the ones in SHAPE_STYLE, so a landed
+ * piece covers its hole exactly. rx 8.6 is 6px at the 70px hole shape, as the square's 6px radius.
+ */
+export type ShapeGeometry =
+  | { kind: 'circle'; cx: number; cy: number; r: number }
+  | { kind: 'rect'; x: number; y: number; width: number; height: number; rx: number }
+  | { kind: 'polygon'; points: string };
+
+export const SHAPE_SVG: Readonly<Record<ShapeId, ShapeGeometry>> = {
+  circle: { kind: 'circle', cx: 50, cy: 50, r: 50 },
+  square: { kind: 'rect', x: 0, y: 0, width: 100, height: 100, rx: 8.6 },
+  rectangle: { kind: 'rect', x: 0, y: 22, width: 100, height: 56, rx: 8.6 },
+  triangle: { kind: 'polygon', points: '50,4 98,94 2,94' },
+  star: { kind: 'polygon', points: '50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35' },
+  hexagon: { kind: 'polygon', points: '25,3 75,3 100,50 75,97 25,97 0,50' },
+  diamond: { kind: 'polygon', points: '50,0 90,50 50,100 10,50' },
+  pentagon: { kind: 'polygon', points: '50,2 98,38 80,96 20,96 2,38' },
+};
+
+/**
+ * An empty hole's rim colour: the colour's light shade, the brick's own lit top edge. It is 3:1 or more against
+ * both the recess and the holes panel for all six colours, where the base shades are not (critique P1 item 1).
+ */
+export const rimColor = (color: SorterColor): string => `var(--brick-${color}-light)`;
