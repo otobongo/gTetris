@@ -142,3 +142,102 @@ test('Home’s avatar link still switches without a check', async ({ page }) => 
   await page.getByRole('link', { name: 'Switch player' }).click();
   await expect(page).toHaveURL(/#\/players$/);
 });
+
+/* ---------- Batch B test review: paths the journeys above leave out ---------- */
+
+const cancel = (page: Page) => page.getByRole('button', { name: 'Cancel', exact: true });
+
+test('a wrong sum, then Cancel: back on Break with focus on Switch player, and the next check starts clean', async ({ page }) => {
+  await openBreak(page);
+  await switchButton(page).click();
+  await page.getByLabel(/^Answer for \d+ plus \d+$/).fill('1');
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('That answer doesn');
+  await cancel(page).click();
+  await expect(page.getByRole('heading', { name: 'Grown-up check' })).toHaveCount(0);
+  await expect(switchButton(page)).toBeFocused();
+  expect(hashOf(page)).toBe('#/break');
+  await switchButton(page).click();
+  await expect(page.getByText(INTRO)).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await passGrownUpCheck(page);
+  await expect(page).toHaveURL(/#\/players$/);
+});
+
+test('with the PIN locked, the switch check shows the lock and Check cannot be pressed; Cancel goes back with focus', async ({ page }) => {
+  await seed(page, FAMILY);
+  const salt = randomBytes(16);
+  const hash = pbkdf2Sync('2580', salt, 150000, 32, 'sha256');
+  const record = { v: 1, salt: salt.toString('base64'), hash: hash.toString('base64'), iterations: 150000, fails: 3, lockUntil: Date.now() + 5 * 60_000 };
+  await page.addInitScript(({ key, json }) => localStorage.setItem(key, json), { key: PIN_ITEM, json: JSON.stringify(record) });
+  await page.goto('/#/');
+  await expect(page).toHaveURL(/#\/break$/);
+  await switchButton(page).click();
+  await expect(page.getByText(INTRO)).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: /^Too many tries\. Try again in \d+ seconds\.$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Check', exact: true })).toBeDisabled();
+  await page.getByLabel('Family PIN', { exact: true }).fill('2580');
+  await page.getByLabel('Family PIN', { exact: true }).press('Enter');
+  await page.waitForTimeout(300);
+  expect(hashOf(page)).toBe('#/break');
+  await cancel(page).click();
+  await expect(switchButton(page)).toBeFocused();
+  expect(hashOf(page)).toBe('#/break');
+});
+
+test('Forgot the PIN from the switch check: Cancel returns focus; a right sum and the 10 s hold land on Who’s playing', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-03T09:00:00') });
+  await seed(page, FAMILY);
+  await seedPin(page, '2580');
+  await page.goto('/#/');
+  await expect(page).toHaveURL(/#\/break$/);
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(now + 1000);
+
+  await switchButton(page).click();
+  await page.getByRole('button', { name: 'Forgot the PIN?' }).click();
+  await expect(page.locator('.sc-gate__sum')).toBeVisible();
+  await expect(page.getByText(INTRO)).toBeVisible();
+  await cancel(page).click();
+  await expect(switchButton(page)).toBeFocused();
+
+  await switchButton(page).click();
+  await page.getByRole('button', { name: 'Forgot the PIN?' }).click();
+  await passGrownUpCheck(page);
+  const hold = page.getByRole('button', { name: /^Hold to clear the PIN/ });
+  const box = (await hold.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.clock.runFor(10_000);
+  await page.mouse.up();
+  await expect(page.getByRole('status').filter({ hasText: 'PIN cleared. The sum check is back.' })).toBeVisible();
+  expect(hashOf(page)).toBe('#/break');
+  await page.clock.runFor(2_000);
+  await expect(page).toHaveURL(/#\/players$/);
+});
+
+test('Cancel on add time and Keep the break do not send focus to Switch player', async ({ page }) => {
+  await openBreak(page);
+  await page.getByRole('button', { name: 'Grown-ups: add time' }).click();
+  await cancel(page).click();
+  await expect(page.getByRole('heading', { name: 'Grown-up check' })).toHaveCount(0);
+  await expect(switchButton(page)).toBeVisible();
+  await expect(switchButton(page)).not.toBeFocused();
+
+  await page.getByRole('button', { name: 'Grown-ups: add time' }).click();
+  await passGrownUpCheck(page);
+  await page.getByRole('button', { name: 'Keep the break' }).click();
+  await expect(switchButton(page)).toBeVisible();
+  await expect(switchButton(page)).not.toBeFocused();
+});
+
+test('after a Cancel on the switch check, a later add time Cancel leaves focus alone', async ({ page }) => {
+  await openBreak(page);
+  await switchButton(page).click();
+  await cancel(page).click();
+  await expect(switchButton(page)).toBeFocused();
+  await page.getByRole('button', { name: 'Grown-ups: add time' }).click();
+  await cancel(page).click();
+  await expect(switchButton(page)).toBeVisible();
+  await expect(switchButton(page)).not.toBeFocused();
+});
