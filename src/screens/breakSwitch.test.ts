@@ -144,6 +144,6 @@ describe('the moves between Break’s views', () => {
   });
 
   it('has no em or en dashes in the intro line', () => {
-    expect(SWITCH_INTRO).not.toMatch(/[–—]/);
+    expect(SWITCH_INTRO).not.toMatch(/[\u2013\u2014]/);
   });
 });

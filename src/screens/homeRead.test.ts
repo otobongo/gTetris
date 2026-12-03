@@ -40,7 +40,7 @@ describe('what the speaker says', () => {
   });
 
   it('has no em or en dashes', () => {
-    for (const line of TEN_LINES) expect(line).not.toMatch(/[–—]/);
+    for (const line of TEN_LINES) expect(line).not.toMatch(/[\u2013\u2014]/);
   });
 });
 

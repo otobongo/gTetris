@@ -66,7 +66,7 @@ describe('Support: the contact line', () => {
   });
 
   it('has no em or en dashes in the line or the status messages', () => {
-    for (const text of [supportLine(false), supportLine(true)]) expect(text).not.toMatch(/[–—]/);
+    for (const text of [supportLine(false), supportLine(true)]) expect(text).not.toMatch(/[\u2013\u2014]/);
   });
 });
 
