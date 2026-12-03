@@ -2,6 +2,7 @@
  * Shared UI. One component per file; values come from src/styles/tokens.css.
  * New screens use Screen, TopBar, PressButton, IconButton, Panel, Pill and Brick.
  * Four-puzzle levels use PuzzleDots (under the title), LevelCard (between levels) and the 'swap' icon.
+ * LevelCard's `celebrate` draws Confetti behind the card; the games' solved bricks hop with `bw-hop` (ui.css).
  * Stars, ResultCard and LevelGrid are the games' current pieces (legacy.tsx), kept until the games move off them.
  */
 import './ui.css';
@@ -19,5 +20,6 @@ export { useLayout, computeLayout, TABLET_INNER, TABLET_MIN_WIDTH, type Layout }
 export { BRICK_COLORS, PALETTE, type BrickColor } from './palette';
 export { PuzzleDots, dotsLabel, type PuzzleDotsProps } from './PuzzleDots';
 export { LevelCard, LEVEL_CARD_DELAY_MS, type LevelCardAction, type LevelCardProps } from './LevelCard';
+export { Confetti, CONFETTI, CONFETTI_COLORS, CONFETTI_SHAPE, confettiLifeMs, confettiPieces, type CelebrateKind, type ConfettiPiece, type ConfettiProps } from './Confetti';
 export { cx } from './cx';
 export { LevelGrid, ResultCard, Stars } from './legacy';
