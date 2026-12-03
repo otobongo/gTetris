@@ -374,6 +374,22 @@ test('Brick Drop at ages 7 to 8: New puzzle from the offer brings a fresh clock 
   }
   const over = await dropToTop(page);
   await expect(row).toHaveAttribute('data-state', 'paused');
+  // the neutral colours, as Brick Escape's: the decoration purple for the hourglass and the bar, the second text colour for the digits
+  const colours = await page.evaluate(() => {
+    const css = (sel: string, prop: string) => getComputedStyle(document.querySelector(sel)!).getPropertyValue(prop);
+    const root = getComputedStyle(document.documentElement);
+    return {
+      glass: css('.drop-timer', 'color'),
+      bar: css('.drop-timer__track > span', 'background-color'),
+      digits: css('.drop-timer__clock', 'color'),
+      decor: root.getPropertyValue('--bw-decor').trim(),
+      text2: root.getPropertyValue('--bw-text-2').trim(),
+    };
+  });
+  const rgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
+  expect(colours.glass).toBe(rgb(colours.decor));
+  expect(colours.bar).toBe(rgb(colours.decor));
+  expect(colours.digits).toBe(rgb(colours.text2));
   await over.getByRole('button', { name: 'New puzzle' }).click();
   // Stage 1: 3 rows x 15 s x 1.5 = 1:08
   await expect(clock).toHaveText('1:08');
