@@ -1,5 +1,7 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { sfx } from '../sound';
 import { Brick } from './Brick';
+import { Confetti, confettiLifeMs, type CelebrateKind } from './Confetti';
 import { Icon } from './Icon';
 import type { BrickColor } from './palette';
 import { PressButton } from './PressButton';
@@ -46,6 +48,11 @@ export interface LevelCardProps {
    * its controls slot and moves focus there; on the finished card this goes Home.
    */
   onClose: () => void;
+  /**
+   * Confetti and the completed sound when the card opens (decision 3): 'level' after a level's fourth puzzle,
+   * 'game' after the last level's. Leave it out on the finished state of a later visit.
+   */
+  celebrate?: CelebrateKind;
 }
 
 export interface LevelCardSticker {
@@ -63,13 +70,32 @@ const STICKER_CELL = 13;
  * labelled by its title, described by its fact line, focus starts on the primary button and stays
  * inside. It does not hand focus back on close; the game places it (brief 10).
  */
-export function LevelCard({ title, stars, total, fact, rule, cap, note, sticker, primary, secondary, onClose }: LevelCardProps) {
+export function LevelCard({ title, stars, total, fact, rule, cap, note, sticker, primary, secondary, onClose, celebrate }: LevelCardProps) {
   const id = useId();
   const card = useRef<HTMLDivElement>(null);
+  const chimed = useRef(false);
+  const [burst, setBurst] = useState<{ top: number; width: number; still: boolean } | null>(null);
 
   useEffect(() => {
     (card.current?.querySelector<HTMLElement>('[data-autofocus]') ?? card.current?.querySelector<HTMLElement>(FOCUSABLE))?.focus();
   }, []);
+
+  // The burst starts from the card's top edge, read once it is laid out; it is drawn only after mount, so
+  // server-rendered markup stays as it was. It leaves the DOM once the last piece can have ended.
+  useLayoutEffect(() => {
+    if (!celebrate) return;
+    const still = prefersReducedMotion();
+    setBurst({ top: card.current?.offsetTop ?? 0, width: card.current?.offsetWidth ?? 0, still });
+    const timer = window.setTimeout(() => setBurst(null), confettiLifeMs(celebrate, still));
+    return () => window.clearTimeout(timer);
+  }, [celebrate]);
+
+  // One soft chime per opened card; the ref keeps React's development double mount from playing it twice.
+  useEffect(() => {
+    if (!celebrate || chimed.current) return;
+    chimed.current = true;
+    sfx.done();
+  }, [celebrate]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape') {
@@ -101,6 +127,7 @@ export function LevelCard({ title, stars, total, fact, rule, cap, note, sticker,
 
   return (
     <div className="bw-levelcard-scrim" onClick={onScrim} onKeyDown={onKeyDown}>
+      {celebrate && burst && <Confetti kind={celebrate} still={burst.still} top={burst.top} width={burst.width} />}
       <div ref={card} className="bw-levelcard" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={sticker ? `${id}-fact ${id}-sticker` : `${id}-fact`}>
         <h2 id={`${id}-title`} className="bw-levelcard__title">
           {title}
@@ -149,6 +176,9 @@ export function LevelCard({ title, stars, total, fact, rule, cap, note, sticker,
     </div>
   );
 }
+
+/** Reduced motion, read when the card opens. No matchMedia in the page means full motion. */
+const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
 function CardButton({ action, primary }: { action: LevelCardAction; primary?: boolean }) {
   const common = {
