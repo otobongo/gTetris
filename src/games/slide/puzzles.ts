@@ -61,7 +61,8 @@ export const TIME_UP_LINE = 'Time’s up! Keep going, you can still finish.';
 export const HINT_LINE = 'Try the glowing brick first.';
 export const FINISHED_NOTE = 'A grown-up can pick a level to play again.';
 
-export const solvedLine = (moves: number) => `Solved in ${moves} ${moves === 1 ? 'move' : 'moves'}.`;
+/** The solved moment's help line, and what the speaker says (item 4): a cheer, with no move count. */
+export const SOLVED_LINE = 'All the bricks are out!';
 
 /** "Maya: each puzzle gets 45s x 1.5 = 1:08"; without a name, "Each puzzle gets 45s x 1.5 = 1:08". */
 export function clockCaption(name: string | null, base: number, factor: number, clock: string): string {

@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
-<style>body{margin:0} button:focus-visible, a:focus-visible { outline: 3px solid #ffc21a; outline-offset: 2px; } @keyframes bw-fade { from { opacity: 0; } } @keyframes bw-card-in { from { opacity: 0; transform: scale(0.96); } } .bw-appear { animation: bw-fade 150ms linear; } .bw-card { animation: bw-card-in 200ms cubic-bezier(0.16,1,0.3,1); } .bw-dot { transition: width 200ms cubic-bezier(0.16,1,0.3,1); } .bw-dot-fill { transition: transform 350ms cubic-bezier(0.16,1,0.3,1); } @media (prefers-reduced-motion: reduce) { .bw-card { animation: bw-fade 150ms linear; } .bw-dot { transition: none; } .bw-dot-fill { transition: opacity 150ms linear; } }</style>
+<style>body{margin:0} button:focus-visible, a:focus-visible { outline: 3px solid #ffc21a; outline-offset: 2px; } @keyframes bw-fade { from { opacity: 0; } } @keyframes bw-card-in { from { opacity: 0; transform: scale(0.96); } } .bw-appear { animation: bw-fade 150ms linear; } .bw-card { animation: bw-card-in 200ms cubic-bezier(0.16,1,0.3,1); } .bw-dot { transition: width 200ms cubic-bezier(0.16,1,0.3,1); } .bw-dot-fill { transition: transform 350ms cubic-bezier(0.16,1,0.3,1); } @keyframes bw-confetti { 0% { transform: translate(0, 0) rotate(0deg); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 8% { opacity: 1; } 35% { transform: translate(calc(var(--x) * 0.55), var(--y)) rotate(calc(var(--r) / 3)); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4); } 80% { opacity: 1; } 100% { transform: translate(var(--x), calc(var(--y) + var(--fall))) rotate(var(--r)); opacity: 0; } } @keyframes bw-fade-out { to { opacity: 0; } } .bw-confetti { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; } .bw-confetti-piece { position: absolute; width: 14px; height: 9px; margin-left: -7px; border-radius: 2px; background: var(--c); box-shadow: inset 0 -2px 0 var(--cd), inset 0 1px 0 var(--cl); animation: bw-confetti var(--t) linear var(--d) both; } .bw-confetti-piece::before { content: ''; position: absolute; left: 2px; top: -3px; width: 4px; height: 3px; border-radius: 1.5px 1.5px 0 0; background: var(--c); box-shadow: 6px 0 0 var(--c); } .bw-confetti-piece.is-one { width: 8px; margin-left: -4px; } .bw-confetti-piece.is-one::before { box-shadow: none; } .bw-confetti-piece.is-still { transform: rotate(var(--r)); animation: bw-fade 150ms linear both, bw-fade-out 150ms linear calc(var(--t) - 150ms) forwards; } @keyframes bw-hop { 0% { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 40% { translate: 0 -8px; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } 100% { translate: 0 0; } } @keyframes bw-hop-fade { 50% { opacity: 0.6; } } .is-hop { animation: bw-hop 320ms; } .is-hop.is-hop-still { animation: bw-hop-fade 300ms linear; } @media (prefers-reduced-motion: reduce) { .bw-card { animation: bw-fade 150ms linear; } .bw-dot { transition: none; } .bw-dot-fill { transition: opacity 150ms linear; }  .is-hop { animation: bw-hop-fade 300ms linear; } }</style>
 </helmet>
 <div style="width: {{w}}px; height: {{h}}px; overflow: hidden; background: radial-gradient(120% 80% at 50% 15%, #33278a, #1a1246); font-family: 'Baloo 2', system-ui, sans-serif; color: #ffffff; position: relative;">
 <div style="zoom: {{z}}; width: {{iw}}px; height: {{ih}}px; box-sizing: border-box; padding: 20px 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; position: relative;">
@@ -51,10 +51,10 @@
 <div style="width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; box-sizing: border-box; border-radius: 18px; background: #30257a;">
 <div style="display: flex; align-items: center; gap: 10px;">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{timercolor}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"></path></svg>
-<span style="font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums;">{{clock}}</span>
+<span style="font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; color: {{clockInk}};"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;">Time left </span>{{clock}}<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;">{{clockPaused}}</span></span>
 <span style="flex-grow: 1;"></span>
 <span style="font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums;">Moves {{moves}}</span>
-<span style="font-size: 16px; font-weight: 800; color: #ffc21a; font-variant-numeric: tabular-nums;">Best {{best}}</span>
+<span style="font-size: 16px; font-weight: 800; color: #ffc21a; font-variant-numeric: tabular-nums; visibility: {{bestVis}};">Best {{best}}</span>
 </div>
 <div style="height: 10px; border-radius: 999px; background: #1a1246; overflow: hidden;">
 <div style="height: 100%; border-radius: 999px; transition: width 1s linear; width: {{timepct}}%; background: {{timercolor}};"></div>
@@ -64,7 +64,7 @@
 </sc-if>
 
 <div style="flex-grow: 1; display: grid; place-items: center; width: 100%;">
-<div style="position: relative; width: {{boardpx}}px; height: {{boardpx}}px; touch-action: none; filter: drop-shadow(0 16px 22px rgba(0,0,0,0.35));">
+<div class="{{hopCls}}" style="position: relative; width: {{boardpx}}px; height: {{boardpx}}px; touch-action: none; filter: drop-shadow(0 16px 22px rgba(0,0,0,0.35));">
 <div onClick="{{boardTap}}" style="position: absolute; left: {{pad}}px; top: {{pad}}px; width: {{gridpx}}px; height: {{gridpx}}px;">
 <sc-for list="{{frames}}" as="f" hint-placeholder-count="16">
 <div style="position: absolute; background: #3a2d8f; {{f.style}}"></div>
@@ -73,10 +73,10 @@
 <div style="position: absolute; background: #30257a; box-shadow: inset 0 3px 6px rgba(0,0,0,0.35); {{w.style}}"></div>
 </sc-for>
 <sc-for list="{{walls}}" as="w" hint-placeholder-count="2">
-<div aria-label="Stone block, it never moves" style="position: absolute; border-radius: 8px; background: repeating-linear-gradient(135deg, #6b6488 0 6px, #5d5679 6px 12px); box-shadow: inset 0 3px 0 rgba(255,255,255,0.2), inset 0 -4px 0 rgba(0,0,0,0.3); {{w.style}}"></div>
+<div role="img" aria-label="Stone block, it never moves" style="position: absolute; border-radius: 8px; background: repeating-linear-gradient(135deg, #6b6488 0 6px, #5d5679 6px 12px); box-shadow: inset 0 3px 0 rgba(255,255,255,0.2), inset 0 -4px 0 rgba(0,0,0,0.3); {{w.style}}"></div>
 </sc-for>
 <sc-for list="{{gates}}" as="g" hint-placeholder-count="4">
-<div aria-label="{{g.label}}" style="position: absolute; border-radius: 8px; display: grid; place-items: center; transition: background 0.4s, box-shadow 0.4s; {{g.style}}">
+<div role="img" aria-label="{{g.label}}" style="position: absolute; border-radius: 8px; display: grid; place-items: center; transition: background 0.4s, box-shadow 0.4s; {{g.style}}">
 <sc-if value="{{g.open}}" hint-placeholder-val="{{ true }}">
 <span style="display: flex; align-items: center; gap: 2px; {{g.dir}}">
 <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="display: block; flex-shrink: 0; filter: drop-shadow(0 -1px 0 rgba(255,255,255,0.35));"><path d="{{g.mark}}" fill="{{g.markFill}}" fill-rule="evenodd"></path></svg>
@@ -164,7 +164,10 @@
 
 <sc-if value="{{cardOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; background: rgba(10,6,30,0.65); display: grid; place-items: center; padding: 16px;">
-<div class="bw-card" role="dialog" aria-modal="true" aria-labelledby="esc-card-title" aria-describedby="{{cardDescribedBy}}" style="width: 100%; max-width: 330px; box-sizing: border-box; text-align: center; padding: 24px 20px 20px; border-radius: 26px; background: linear-gradient(180deg, #5444b8, #3a2d8f); box-shadow: 0 8px 0 #241a63; color: #ffffff;">
+<sc-if value="{{confettiOn}}" hint-placeholder-val="{{ false }}">
+<div class="bw-confetti" aria-hidden="true"><sc-for list="{{confetti}}" as="c" hint-placeholder-count="24"><span class="{{c.cls}}" style="{{c.style}}"></span></sc-for></div>
+</sc-if>
+<div class="bw-card" role="dialog" aria-modal="true" aria-labelledby="esc-card-title" aria-describedby="{{cardDescribedBy}}" style="position: relative; z-index: 1; width: 100%; max-width: 330px; box-sizing: border-box; text-align: center; padding: 24px 20px 20px; border-radius: 26px; background: linear-gradient(180deg, #5444b8, #3a2d8f); box-shadow: 0 8px 0 #241a63; color: #ffffff;">
 <h2 id="esc-card-title" style="margin: 0; font-size: 32px; font-weight: 800; line-height: 1.1; text-wrap: balance;">{{cardTitle}}</h2>
 <div role="img" aria-label="{{starsLabel}}" style="display: flex; justify-content: center; align-items: center; gap: {{starsgap}}px; margin: 10px 0;">
 <sc-for list="{{stars}}" as="s" hint-placeholder-count="3">
@@ -210,7 +213,7 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","tablet"],"default":"phone"},"level":{"editor":"enum","options":["1","5","9","ice","walls","master"],"default":"1"},"puzzle":{"editor":"enum","options":["1","2","3","4"],"default":"3"},"moment":{"editor":"enum","options":["play","select","solved","stuck","levelDone","gameDone"],"default":"play"},"sticker":{"editor":"enum","options":["none","new"],"default":"none"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","tablet"],"default":"phone"},"level":{"editor":"enum","options":["1","5","9","ice","walls","master"],"default":"1"},"puzzle":{"editor":"enum","options":["1","2","3","4"],"default":"3"},"moment":{"editor":"enum","options":["play","select","solved","stuck","levelDone","gameDone"],"default":"play"},"sticker":{"editor":"enum","options":["none","new"],"default":"none"},"motion":{"editor":"enum","options":["full","reduced"],"default":"full"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -320,8 +323,9 @@ class Component extends DCLogic {
       var s = self.st();
       if (s.moment !== 'play' && s.moment !== 'stuck') return;
       var patch = { idle: s.idle + 1 };
-      if (s.tLeft > 0) patch.tLeft = s.tLeft - 1;
-      if (s.tLeft === 1) patch.ranOut = true;
+      // the stuck offer pauses the clock (P1 item 5): it runs on once a brick leaves or a new puzzle comes
+      if (s.tLeft > 0 && !s.offer) patch.tLeft = s.tLeft - 1;
+      if (s.tLeft === 1 && !s.offer) patch.ranOut = true;
       if (patch.idle === self.stuckSecs()) patch.offer = true;
       self.put(patch);
     }, 1000);
@@ -511,13 +515,66 @@ class Component extends DCLogic {
     this.put({ bumped: k, note: note });
     setTimeout(function () { self.put({ bumped: null }); }, 350);
   }
+  // Brick and door names, word for word as the app's src/games/slide/labels.ts (P1 item 10).
+  // 'row 2', or 'rows 2 to 3' for a span; from is the 0-based first line.
+  spanName(line, from, len) { return len === 1 ? line + ' ' + (from + 1) : line + 's ' + (from + 1) + ' to ' + (from + len); }
+  // 'White brick, 2 long, row 1, columns 1 to 2'
+  brickName(d, at) {
+    var size = d.h === 1 && d.w === 1 ? '1 square' : d.h === 1 || d.w === 1 ? Math.max(d.h, d.w) + ' long' : d.w + ' wide, ' + d.h + ' tall';
+    return d.color.charAt(0).toUpperCase() + d.color.slice(1) + ' brick, ' + size + ', ' + this.spanName('row', at[0], d.h) + ', ' + this.spanName('column', at[1], d.w);
+  }
+  // 'White door, right side, row 2'; an iced door: 'Frozen door, top side, column 3, melts after 2 more bricks leave'
+  doorName(g, locked, out) {
+    var where = g.side + ' side, ' + this.spanName(g.side === 'left' || g.side === 'right' ? 'row' : 'column', g.at, g.len);
+    if (!locked) return g.color.charAt(0).toUpperCase() + g.color.slice(1) + ' door, ' + where;
+    if (g.lockColor) return 'Frozen door, ' + where + ', melts when every ' + g.lockColor + ' brick is out';
+    var n = g.lockCount - out;
+    return 'Frozen door, ' + where + ', melts after ' + n + ' more ' + (n === 1 ? 'brick leaves' : 'bricks leave');
+  }
+  // Brick confetti behind the level card (P1 item 3): the app's counts, sizes, colours, ranges and timing
+  // (src/shared/ui/Confetti.tsx, seeds 31 and 47); positions are drawn from the card's centre line. The motion
+  // lever, or the viewer's own Reduce Motion, gives the still arc that fades in and out.
+  reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  still() { return (this.props || {}).motion === 'reduced' || this.reduced(); }
+  confettiPieces(kind) {
+    var game = kind === 'game', still = this.still();
+    var spec = game ? { seed: 47, two: 28, one: 12, t: 1600, d: [0, 160], rise: [150, 240], drift: [60, 220], fall: [320, 440], stillTwo: 14, stillOne: 6 }
+      : { seed: 31, two: 17, one: 7, t: 1200, d: [0, 120], rise: [110, 180], drift: [40, 170], fall: [280, 380], stillTwo: 10, stillOne: 4 };
+    var a = (spec.seed + (still ? 1000 : 0)) >>> 0;
+    var rand = function () { a = (a + 0x6d2b79f5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    var round = function (n) { return Math.round(n * 100) / 100; };
+    var pick = function (r) { return round(r[0] + rand() * (r[1] - r[0])); };
+    var pal = { red: ['#f03a3a', '#ff7a6e', '#b51f27'], yellow: ['#ffc21a', '#ffe266', '#d48a00'], green: ['#1fb53c', '#5fe06e', '#0f7a26'], blue: ['#2f8cff', '#7cc0ff', '#1557c4'], orange: ['#ff7a1a', '#ffab5e', '#c4500a'], pink: ['#ff5fb4', '#ff9fd4', '#c72f84'], teal: ['#14c8c0', '#6aeee4', '#0b8c87'] };
+    var names = Object.keys(pal);
+    var color = function () { var c = pal[names[Math.floor(rand() * names.length)]]; return '--c: ' + c[0] + '; --cl: ' + c[1] + '; --cd: ' + c[2] + ';'; };
+    var twos = still ? spec.stillTwo : spec.two, ones = still ? spec.stillOne : spec.one, n = twos + ones;
+    var oneAt = {};
+    for (var k = 0; k < ones; k++) oneAt[Math.floor(((k + 0.5) * n) / ones)] = true;
+    // the card's top edge, about 170px above the scrim's centre; 330px wide
+    var top = 'calc(50% - 170px', half = 165, out = [];
+    for (var i = 0; i < n; i++) {
+      var cls = 'bw-confetti-piece' + (oneAt[i] ? ' is-one' : '') + (still ? ' is-still' : '');
+      if (still) {
+        var x = round(Math.max(-1, Math.min(1, -1 + (2 * i) / (n - 1) + (rand() - 0.5) * 0.06)));
+        var c1 = color(), lift = round(24 + 72 * (1 - x * x)), tilt = pick([-30, 30]);
+        out.push({ cls: cls, style: c1 + ' left: calc(50% + ' + round(x * (half + 24)) + 'px); top: ' + top + ' - ' + lift + 'px); --r: ' + tilt + 'deg; --t: ' + spec.t + 'ms;' });
+      } else {
+        var x0 = round(-0.3 + rand() * 0.6), c2 = color(), d = Math.round(pick(spec.d)), rise = pick(spec.rise);
+        var away = x0 === 0 ? (i % 2 ? 1 : -1) : Math.sign(x0), drift = away * pick(spec.drift), fall = pick(spec.fall);
+        var turn = (rand() < 0.5 ? -1 : 1) * pick([180, 540]);
+        out.push({ cls: cls, style: c2 + ' left: calc(50% + ' + round(x0 * 330) + 'px); top: ' + top + ' + 12px); --x: ' + drift + 'px; --y: ' + -rise + 'px; --fall: ' + fall + 'px; --r: ' + turn + 'deg; --d: ' + d + 'ms; --t: ' + spec.t + 'ms;' });
+      }
+    }
+    return out;
+  }
   renderVals() {
     var self = this;
     var s = this.st();
     var tablet = this.props.device === 'tablet';
     var L = this.lv();
     var N = L.N;
-    var cell = Math.floor(304 / N), pad = 22, grid = cell * N;
+    // the grid is 304px on the phone and 432px on the tablet (P1 item 9, src/games/slide/size.ts)
+    var cell = Math.floor((tablet ? 432 : 304) / N), pad = 22, grid = cell * N;
     var defs = this.defs();
     var limit = this.limit();
     var outCount = Object.keys(s.gone).length;
@@ -562,7 +619,7 @@ class Component extends DCLogic {
     var picked = this.selKey(s);
     var sel = playing && !s.exiting && picked && !s.gone[picked] ? picked : null;
     var selTargets = sel ? this.targetsFor(sel, s.pos, s.gone) : [];
-    var help = solvedNow ? 'Solved in ' + s.moves + ' moves.'
+    var help = solvedNow ? 'All the bricks are out!'
       : sel ? (selTargets.length ? 'Now tap where it should slide.' : 'This brick cannot move yet.')
       : s.offer ? 'This one is tricky. Want a different puzzle?'
       : s.note ? s.note
@@ -585,6 +642,11 @@ class Component extends DCLogic {
     var dotsLabel = solvedCount === 4 ? '4 of 4 solved.' : 'Puzzle ' + s.puzzle + ' of 4. ' + solvedCount + ' solved.';
 
     return {
+      // the level-done card bursts once behind the card (P1 item 3); never the finished state of a later visit
+      confettiOn: s.moment === 'levelDone',
+      confetti: s.moment === 'levelDone' ? this.confettiPieces(lastLevel ? 'game' : 'level') : [],
+      // the solved bricks hop once, or fade once under reduced motion (P1 item 4)
+      hopCls: (s.moment === 'solved' || s.moment === 'lastSolved' || s.moment === 'levelDone') ? (this.still() ? 'is-hop is-hop-still' : 'is-hop') : '',
       w: tablet ? 834 : 390, h: tablet ? 1194 : 844, z: tablet ? 1.4 : 1, iw: tablet ? 596 : 390, ih: tablet ? 853 : 844,
       hubHref: tablet ? 'HubTablet.dc.html' : 'Hub.dc.html',
       lvTitle: finished ? 'Brick Escape' : 'Level ' + no,
@@ -597,7 +659,12 @@ class Component extends DCLogic {
       cell: cell, pad: pad, gridpx: grid, boardpx: grid + pad * 2,
       clock: mm + ':' + (ss < 10 ? '0' : '') + ss,
       timepct: Math.round((Math.max(0, s.tLeft) / limit) * 100),
-      timercolor: s.tLeft > limit * 0.33 ? '#5fe06e' : s.tLeft > 0 ? '#ffc21a' : '#ff9fd4',
+      // while the stuck offer shows the clock is paused and neutral: --bw-decor for the glass and bar, --bw-text-2 digits (P1 item 5)
+      timercolor: s.offer && playing ? '#8e85d6' : s.tLeft > limit * 0.33 ? '#5fe06e' : s.tLeft > 0 ? '#ffc21a' : '#ff9fd4',
+      clockInk: s.offer && playing ? '#c9c2ff' : 'inherit',
+      clockPaused: s.offer && playing ? ', paused' : '',
+      // Best leaves the solved screen, the level card and the stuck offer, keeping its room (P1 items 4, 5)
+      bestVis: solvedNow || s.moment === 'levelDone' || (s.offer && playing) ? 'hidden' : 'visible',
       moves: s.moves,
       frames: frames, wells: wells, walls: walls,
       gates: finished ? [] : this.gateList().map(function (g) {
@@ -612,7 +679,7 @@ class Component extends DCLogic {
         var lk = self.locked(g, s.gone);
         var ice = 'background: linear-gradient(160deg, #f2fbff, #bfe6f8 55%, #8ccbea); box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 rgba(30,90,140,0.25), 0 0 0 2px rgba(255,255,255,0.35);';
         return {
-          label: lk ? 'Frozen door' + (g.lockColor ? ', melts when every ' + g.lockColor + ' brick is out' : ', melts after ' + (g.lockCount - outCount) + ' more bricks leave') : g.color + ' door',
+          label: self.doorName(g, lk, outCount),
           arrow: arrows[g.side], arrowColor: g.color === 'white' ? '#6b6585' : '#ffffff', open: !lk, locked: lk,
           mark: self.marks()[g.color].d, markFill: self.marks()[g.color].fill,
           arrowMargin: g.side === 'left' || g.side === 'right' ? '-4px 0' : '0 -4px',
@@ -635,7 +702,7 @@ class Component extends DCLogic {
         var frozen = self.isFrozen(k, s.gone);
         var glow = sel === k ? ' z-index: 3; box-shadow: 0 0 0 4px #ffc21a, inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -4px 0 rgba(0,0,0,0.22), 0 3px 0 rgba(0,0,0,0.25);' : s.hintKey === k ? ' box-shadow: 0 0 0 4px #ffffff, 0 0 22px #ffffff;' : ' box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -4px 0 rgba(0,0,0,0.22), 0 3px 0 rgba(0,0,0,0.25);';
         return {
-          label: d.color + ' brick' + (frozen ? ', frozen until ' + (d.frozen - outCount) + ' more bricks leave' : '') + (d.axis ? (d.axis === 'h' ? ', slides left and right only' : ', slides up and down only') : ''),
+          label: self.brickName(d, pos),
           isFrozen: frozen, frozenLeft: frozen ? String(d.frozen - outCount) : '',
           hasAxis: !!d.axis && !frozen, axisdeg: d.axis === 'v' ? 90 : 0,
           pressed: sel === k ? 'true' : 'false',

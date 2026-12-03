@@ -101,8 +101,20 @@ export interface View {
   help: string;
 }
 
+/**
+ * The views of a solved puzzle, so the speaker can tell the solved moment apart (item 4) while a View keeps
+ * the four fields the board shows.
+ */
+const solvedViews = new WeakSet<View>();
+
 /** What the bowl, result block and help line show for a state. */
 export function viewOf(p: Puzzle, s: MixState): View {
+  const view = buildView(p, s);
+  if (s.solved) solvedViews.add(view);
+  return view;
+}
+
+function buildView(p: Puzzle, s: MixState): View {
   const help = s.solved ? helpSolved(p) : s.wrong ? helpSlip(p) : helpStart(p);
   if (p.form === 'guess') {
     if (!s.solved) return { bowl: null, name: RESULT_NAME_EMPTY.guess, text: null, help };
@@ -118,9 +130,13 @@ export function viewOf(p: Puzzle, s: MixState): View {
   return { bowl: one, name: RESULT_NAME_EMPTY[p.form], text: null, help };
 }
 
-/** The line the speaker reads: the chip, and after a mix the result text. */
+/**
+ * The line the speaker reads: the chip, and after a mix the result text. Once solved, the solved line takes
+ * the chip's place (item 4): "You made green. Blue and yellow make green, like grass and leaves."
+ */
 export function speechOf(chipText: string, view: View): string {
-  return view.text ? `${chipText} ${view.text}` : chipText;
+  const lead = solvedViews.has(view) ? view.help : chipText;
+  return view.text ? `${lead} ${view.text}` : lead;
 }
 
 /** The colour of a paint or result, for a swatch or slot. */

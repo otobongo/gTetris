@@ -74,6 +74,13 @@
 [data-state='ok'].esc-status__fill { background: var(--bw-green-top); }
 [data-state='low'].esc-status__fill { background: var(--bw-yellow-bottom); }
 [data-state='out'].esc-status__fill { background: var(--bw-error-text); }
+/* Paused while the stuck offer shows (item 5): neutral, never amber or pink. Icon 3.87:1 and fill 5.31:1
+   on their grounds; the digits in --bw-text-2, 7.57:1 on the panel. */
+[data-state='paused'].esc-status__glass { color: var(--bw-decor); }
+[data-state='paused'].esc-status__fill { background: var(--bw-decor); }
+[data-state='paused'].esc-status__clock { color: var(--bw-text-2); }
+/* Best leaves the solved screen and the stuck offer (items 4, 5) but keeps its room, so Moves stays put. */
+.esc-status__best.is-hidden { visibility: hidden; }
 .esc-status__caption {
   margin: 0;
   font-size: var(--bw-fs-helper);
@@ -265,6 +272,9 @@
 /* Next puzzle and Play Level take the tools' place: green, 220px wide at least, the row's 58px tall */
 .esc-tools .esc-next { min-width: 220px; min-height: 58px; border-radius: var(--bw-r-md); }
 
+/* The solved hop (item 4): the tray with its doors rises 8px and settles once, 320ms (bw-hop, ui.css). */
+.esc.is-solved .esc-board { animation: bw-hop 320ms; }
+
 @media (prefers-reduced-motion: reduce) {
   /* no slides: the spring back from a door and the walk out are instant, only the fade stays. The global
      0.01ms rule (global.css) would erase that fade too, so the leaving brick takes its 150ms back. */
@@ -272,4 +282,7 @@
   .esc-brick.is-exiting { transition: opacity 150ms ease-out; }
   .esc-brick.is-exiting { transition-duration: 150ms !important; }
   .esc-status__fill { transition: none; }
+  /* the hop becomes a dip in opacity, two 150ms fades with no movement; its 300ms duration is restored in
+     ui.css's reduced-motion block, since this block keeps its one !important (decision 38) */
+  .esc.is-solved .esc-board { animation: bw-hop-fade 300ms linear; }
 }

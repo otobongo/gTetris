@@ -88,3 +88,33 @@ describe('sand timer: both games use it the same way', () => {
     expect(drop).not.toContain('Time played');
   });
 });
+
+describe('sand timer: paused while the stuck offer shows (P1 item 5)', () => {
+  const paused = (elapsed: number, total: number, on?: boolean) => renderToString(createElement(SandTimer, { elapsed, total, paused: on }));
+  const fillWidth = (html: string) => /class="bw-sand__fill" style="width:(\d+)%"/.exec(html)?.[1];
+
+  it('paused sets data-paused on the timer and keeps the fill where it stood', () => {
+    const html = paused(30, 60, true);
+    expect(html).toMatch(/<div class="bw-sand" data-paused="">/);
+    expect(fillWidth(html)).toBe('50');
+    expect(fillWidth(paused(30, 60, false))).toBe('50');
+  });
+
+  it('not paused, or left out, has no data-paused, so today’s markup stays as it was', () => {
+    expect(paused(30, 60, false)).not.toContain('data-paused');
+    expect(paused(30, 60)).not.toContain('data-paused');
+    expect(paused(30, 60)).toBe(render(30, 60));
+  });
+
+  it('paused still shows no digits, and keeps its caption', () => {
+    const html = paused(45, 60, true);
+    expect(visibleText(html)).not.toMatch(/\d/);
+    expect(html).toContain(SAND_CAPTION);
+  });
+
+  it('paused draws the glass and the fill in the neutral decoration colour, never amber or pink', () => {
+    const css = readFileSync(new URL('./ui.css', import.meta.url), 'utf8');
+    expect(css).toContain('.bw-sand[data-paused] .bw-sand__glass { color: var(--bw-decor); }');
+    expect(css).toContain('.bw-sand[data-paused] .bw-sand__fill { background: var(--bw-decor); }');
+  });
+});

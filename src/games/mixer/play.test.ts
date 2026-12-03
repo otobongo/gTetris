@@ -368,7 +368,7 @@ describe('speech and colours (4.1 speech, 7.3)', () => {
     const wrong = tapChoice(GUESS, startState(GUESS), 'green').state;
     expect(speechOf(q, viewOf(GUESS, wrong))).toBe(q);
     const solved = tapChoice(GUESS, wrong, 'orange').state;
-    expect(speechOf(q, viewOf(GUESS, solved))).toBe('What do red and yellow make? Red and yellow make orange, like a sunset.');
+    expect(speechOf(q, viewOf(GUESS, solved))).toBe('They make orange. Red and yellow make orange, like a sunset.');
   });
 
   it('colours slots, pots and swatches with the board hex values', () => {

@@ -242,10 +242,16 @@
    swapped towers fade in where they land. A slip's red ring stays, since it does not move. The 150ms
    durations carry !important to get past the 0.01ms safety net in global.css (a11y-cross-10). */
 @keyframes num-fade { from { opacity: 0; } }
+/* The solved hop (item 4): the row of towers rises 8px and settles once, 320ms (bw-hop, ui.css). */
+.bw-play.is-solved .num-well__towers { animation: bw-hop 320ms; }
+
 @media (prefers-reduced-motion: reduce) {
   .num-tower.is-picked .num-stack { outline: 3px solid var(--bw-text); outline-offset: 2px; }
   .num-tower.is-moved .num-stack { animation: num-fade 150ms linear; }
   .num-stack { transition-duration: 150ms; transition-timing-function: linear; }
   .num-tower.is-moved .num-stack { animation-duration: 150ms !important; }
   .num-stack { transition-duration: 150ms !important; }
+  /* the solved hop becomes a dip in opacity, two 150ms fades with no movement */
+  .bw-play.is-solved .num-well__towers { animation: bw-hop-fade 300ms linear; }
+  .bw-play.is-solved .num-well__towers { animation-duration: 300ms !important; }
 }

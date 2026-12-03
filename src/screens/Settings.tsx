@@ -15,6 +15,7 @@ import {
   type SettingKey,
   type TimerMode,
 } from '../shared/progress';
+import { CLOCK_FACTOR } from '../games/clock';
 import { go, pathFor, toHref } from '../shared/router';
 import { sfx } from '../shared/sound';
 import { Icon, Screen, TopBar } from '../shared/ui';
@@ -32,7 +33,20 @@ import './screens.css';
 import './pin.css';
 
 /** Timer factor by age band (Settings board): 0 means relaxed play with no countdown. */
-const FACTOR: Record<AgeBand, number> = { '3-4': 0, '5-6': 2, '7-8': 1.5, '9-10': 1 };
+/** The clock factor by age, from the one clock table (decision 6): 0 is the sand timer. */
+const FACTOR: Record<AgeBand, number> = CLOCK_FACTOR;
+
+/**
+ * The line under a child's game timer choice (item 6): Auto at ages 3 to 6 names the sand timer, Relaxed
+ * keeps its line at any age, and Auto from age 7 names the factor.
+ */
+export function timerText(mode: TimerMode, band: AgeBand, name: string): string {
+  const f = FACTOR[band];
+  if (mode === 'off') return 'No timer at all. Stars come from moves and mistakes only.';
+  if (mode === 'relaxed') return 'A gentle sand timer for fun. It never ends a game or costs a star.';
+  if (f === 0) return 'Ages 3 to 6 get a gentle sand timer. It never ends a game or costs a star.';
+  return `Time is set by the level (harder levels get more) times ${name}'s age factor (x${f}). Running out never ends the game. The level can then get at most 2 stars.`;
+}
 const LEVEL_TIMES = [
   { level: 'Easy level', base: 30 },
   { level: 'Middle level', base: 60 },
@@ -553,13 +567,7 @@ function PinSection({ onSaved }: { onSaved: (text: string) => void }) {
 
 function KidTimer({ kid }: { kid: Player }) {
   const f = FACTOR[kid.ageBand];
-  const relaxed = kid.timerMode === 'relaxed' || f === 0;
-  const text =
-    kid.timerMode === 'off'
-      ? 'No timer at all. Stars come from moves and mistakes only.'
-      : relaxed
-        ? 'A gentle sand timer for fun. It never ends a game or costs a star.'
-        : `Time is set by the level (harder levels get more) times ${kid.name}'s age factor (x${f}). Running out never ends the game. The level can then get at most 2 stars.`;
+  const text = timerText(kid.timerMode, kid.ageBand, kid.name);
   const setLimit = (m: number) => progressStore.updatePlayer(kid.id, { dailyLimit: Math.min(LIMIT_MAX, Math.max(LIMIT_MIN, m)) });
 
   return (

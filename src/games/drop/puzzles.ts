@@ -128,7 +128,8 @@ export function readyLines(index: number, swapped: boolean): string[] {
   return [swapped ? 'Here is a different puzzle.' : '', 'Press any button to start.', newBrickLine(index)].filter(Boolean);
 }
 
-export const solvedLine = (bricks: number) => `Cleared with ${bricks} ${bricks === 1 ? 'brick' : 'bricks'}.`;
+/** The solved moment's help line (item 4): the puzzle's goal rows, cheered. */
+export const solvedLine = (rows: number) => `You cleared ${rows} ${rows === 1 ? 'row' : 'rows'}!`;
 
 export const overLine = (cleared: number, goal: number) => `The bricks reached the top. You cleared ${cleared} of ${goal} rows.`;
 
@@ -138,10 +139,10 @@ export const STUCK_LINE = 'This one is tricky. You can try a different puzzle.';
 export const PAUSED_LINE = 'Paused. Press any button to play.';
 
 /** The help line's message for a phase: the waiting brick, paused, or the result. Row-clear words come on top of these. */
-export function helpLines(phase: Phase, index: number, swapped: boolean, placed: number): string[] {
+export function helpLines(phase: Phase, index: number, swapped: boolean, goalRows: number): string[] {
   if (phase === 'ready') return readyLines(index, swapped);
   if (phase === 'paused') return [PAUSED_LINE];
-  if (phase === 'solved') return [solvedLine(placed)];
+  if (phase === 'solved') return [solvedLine(goalRows)];
   return [];
 }
 

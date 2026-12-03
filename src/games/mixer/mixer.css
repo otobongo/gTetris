@@ -208,6 +208,9 @@
 }
 
 /* ---------- Reduced motion (brief 9.1): changes crossfade over 150ms, nothing slides ---------- */
+/* The solved hop (item 4): the bowl rises 8px and settles once, 320ms (bw-hop, ui.css). */
+.bw-play.is-solved .mix-bowl { animation: bw-hop 320ms; }
+
 @media (prefers-reduced-motion: reduce) {
   .mix-bowl__liquid { transition: background-color 150ms linear; }
   /* The wrong cue keeps its dim and drops the tilt, as .bw-choice.is-wrong does. */
@@ -218,4 +221,7 @@
   /* The 150ms fades above beat the global 0.01ms rule in global.css. */
   .mix-bowl__liquid,
   .mix-slot { transition-duration: 150ms !important; }
+  /* the solved hop becomes a dip in opacity, two 150ms fades with no movement */
+  .bw-play.is-solved .mix-bowl { animation: bw-hop-fade 300ms linear; }
+  .bw-play.is-solved .mix-bowl { animation-duration: 300ms !important; }
 }

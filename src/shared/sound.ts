@@ -42,4 +42,6 @@ export const sfx = {
   lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.25, 'sine', 0.12, i * 0.14)),
   /** The stuck offer appearing at ages 3 to 4 (decision 8): two soft rising notes, after the slip's own sound. */
   offer: () => { tone(988, 0.16, 'sine', 0.11, 0.3); tone(1319, 0.24, 'sine', 0.09, 0.42); },
+  /** A level or the whole game is done (decision 3): a soft rising chime when the level card opens. */
+  done: () => { [784, 1047, 1319].forEach((f, i) => tone(f, 0.5, 'sine', 0.07, i * 0.07)); tone(1568, 0.7, 'sine', 0.05, 0.21); },
 };

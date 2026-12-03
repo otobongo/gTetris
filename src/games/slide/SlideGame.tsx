@@ -4,7 +4,8 @@ import { sfx } from '../../shared/sound';
 import { say } from '../../shared/speech';
 import { activePlayer, freshRun, progressStore, runOf, totalStars, useActivePlayer, useSettings } from '../../shared/progress';
 import type { AgeBand, LevelRun, PuzzleResult, TimerMode } from '../../shared/progress';
-import { IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, SandTimer, Screen, Brick, TopBar } from '../../shared/ui';
+import { IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, SandTimer, Screen, Brick, TopBar, cx, useLayout } from '../../shared/ui';
+import { CLOCK_FACTOR, SAND_FACTOR } from '../clock';
 import { breakBefore } from '../../screens/logic/session';
 import {
   SOLVES_PER_LEVEL,
@@ -54,15 +55,16 @@ import {
   hintCapped,
   levelCard,
   levelSticker,
-  solvedLine,
+  SOLVED_LINE,
 } from './puzzles';
+import { boardCell } from './size';
 import { solve } from './solver';
 
 /* ---------- clock (Grownups board: base seconds x the age factor) ---------- */
 
-/** Age factor from the Grownups board: ages 3 to 4 get no countdown, then x2, x1.5 and x1. */
+/** Age factor from the one clock table (games/clock.ts, decision 6): ages 3 to 6 get no countdown, then x1.5 and x1. */
 export function ageFactor(band: AgeBand): number {
-  return band === '3-4' ? 0 : band === '5-6' ? 2 : band === '7-8' ? 1.5 : 1;
+  return CLOCK_FACTOR[band];
 }
 
 export interface Clock {
@@ -75,8 +77,8 @@ export interface Clock {
 export function clockFor(base: number, band: AgeBand, mode: TimerMode): Clock {
   const factor = ageFactor(band);
   if (mode === 'off') return { kind: 'off', seconds: 0, factor };
-  // the relaxed sand timer has no age factor for ages 3 to 4, so it runs at the slowest factor there is (x2)
-  if (mode === 'relaxed' || factor === 0) return { kind: 'relaxed', seconds: Math.round(base * (factor || 2)), factor };
+  // the relaxed sand timer has no age factor for ages 3 to 6, so it runs at the slowest factor there is (x2)
+  if (mode === 'relaxed' || factor === 0) return { kind: 'relaxed', seconds: Math.round(base * (factor || SAND_FACTOR)), factor };
   return { kind: 'counted', seconds: Math.round(base * factor), factor };
 }
 
@@ -90,11 +92,12 @@ export const fmtClock = (sec: number) => {
 const PAD = FRAME; // frame around the tray, also the door thickness + 4 (Escape board); tap.ts places the doors with it
 
 /**
- * Size of one square. The board draws a 304px grid (Escape board) and shrinks to fit the space the stage
- * gets between the status panel and the tools. The stage is measured in the frame's own px, so the tablet
- * zoom is already taken out.
+ * Size of one square. The board draws a 304px grid on the phone and a 432px grid on the tablet (size.ts,
+ * item 9), and shrinks to fit the space the stage gets between the status panel and the tools. The stage
+ * is measured in the frame's own px, so the tablet zoom is already taken out.
  */
 function useCell(level: Level) {
+  const { mode } = useLayout();
   const stage = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => {
@@ -107,9 +110,7 @@ function useCell(level: Level) {
     return () => ro.disconnect();
   }, []);
   const n = Math.max(level.rows, level.cols);
-  // 8px for the frame's bottom edge
-  const grid = room ? Math.min(304, room.w - PAD * 2, room.h - PAD * 2 - 8) : 304;
-  return { stage, cell: Math.max(24, Math.floor(grid / n)) };
+  return { stage, cell: boardCell(mode, room, n) };
 }
 
 /* ---------- copy ---------- */
@@ -235,6 +236,9 @@ export default function SlideGame({ index }: { index: number }) {
   movesRef.current = moves;
   const tLeftRef = useRef(tLeft);
   tLeftRef.current = tLeft;
+  // the stuck offer pauses the clock (item 5): the tick reads it without restarting the interval
+  const offerUpRef = useRef(false);
+  offerUpRef.current = stuck.offer;
   const hintRef = useRef(usedHint);
   hintRef.current = usedHint;
   const runRef = useRef(run);
@@ -327,7 +331,7 @@ export default function SlideGame({ index }: { index: number }) {
     if (!playing) return;
     const id = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
-      setTLeft((t) => (t > 0 ? t - 1 : 0));
+      if (!offerUpRef.current) setTLeft((t) => (t > 0 ? t - 1 : 0));
       setStuck((s) => stuckStep(s, { type: 'tick', seconds: 1 }, limit));
     }, 1000);
     return () => window.clearInterval(id);
@@ -662,14 +666,15 @@ export default function SlideGame({ index }: { index: number }) {
 
   /* ---------- what the screen shows ---------- */
   const seconds = clock.seconds;
-  const timerColor = tLeft > seconds * 0.33 ? 'ok' : tLeft > 0 ? 'low' : 'out';
+  const offer = playing && stuck.offer;
+  // while the stuck offer shows, the clock stands still in the neutral colour (item 5)
+  const timerColor = offer ? 'paused' : tLeft > seconds * 0.33 ? 'ok' : tLeft > 0 ? 'low' : 'out';
   const timeUp = clock.kind === 'counted' && tLeft <= 0 && playing;
   const lockMsg = lockLine(level, state);
-  const offer = playing && stuck.offer;
   const picked = playing && !exiting && selected !== null && state.pos[selected] ? selected : null;
   const pickedTargets = picked !== null ? tapButtons(level, state, picked) : [];
   const restHelp = !playing
-    ? solvedLine(moves)
+    ? SOLVED_LINE
     : offer
       ? OFFER_LINE
       : note
@@ -688,7 +693,7 @@ export default function SlideGame({ index }: { index: number }) {
   const card = finish ? levelCard(index + 1, finish.results, finish.next, finish.total) : null;
 
   return (
-    <Screen className="esc">
+    <Screen className={cx('esc', !playing && 'is-solved')}>
       <TopBar
         title={`Level ${index + 1}`}
         backLabel="Back to home"
@@ -703,22 +708,24 @@ export default function SlideGame({ index }: { index: number }) {
               <svg className="esc-status__glass" data-state={timerColor} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" />
               </svg>
-              <span className="esc-status__clock">
+              <span className="esc-status__clock" data-state={timerColor}>
                 <span className="esc-sr">Time left </span>
                 {fmtClock(tLeft)}
+                {offer && <span className="esc-sr">, paused</span>}
               </span>
             </>
           )}
           <span className="esc-status__spacer" />
           <span className="esc-status__moves">Moves {moves}</span>
-          <span className="esc-status__best">Best {level.par}</span>
+          {/* hidden on the solved screen and while the stuck offer shows (items 4, 5); it keeps its room, so nothing shifts */}
+          <span className={cx('esc-status__best', (!playing || offer) && 'is-hidden')}>Best {level.par}</span>
         </div>
         {clock.kind === 'counted' && (
           <div className="esc-status__track" aria-hidden="true">
             <div className="esc-status__fill" data-state={timerColor} style={{ width: `${seconds ? Math.round((Math.max(0, tLeft) / seconds) * 100) : 0}%` }} />
           </div>
         )}
-        {clock.kind === 'relaxed' && <SandTimer elapsed={seconds - tLeft} total={seconds} />}
+        {clock.kind === 'relaxed' && <SandTimer elapsed={seconds - tLeft} total={seconds} paused={offer} />}
         {caption && <p className="esc-status__caption">{caption}</p>}
       </section>
 
@@ -811,6 +818,7 @@ export default function SlideGame({ index }: { index: number }) {
           primary={card.home ? { label: card.primary, href: toHref(HOME) } : { label: card.primary, onClick: playNextLevel }}
           secondary={card.home ? undefined : { label: 'Back to games', href: toHref(HOME) }}
           onClose={closeCard}
+          celebrate={card.home ? 'game' : 'level'}
         />
       )}
     </Screen>

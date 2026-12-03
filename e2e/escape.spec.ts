@@ -52,9 +52,9 @@ test('a new child goes from Level 1 into Level 2', async ({ page }) => {
     total += moves;
     results.push({ puzzle, count: moves, par: escapeBoard(0, puzzle).par, usedHint: false, outOfTime: false });
     if (n < 4) {
-      // The dot fills, the help line states the result and Next puzzle takes the tools' place, with focus.
+      // The dot fills, the help line cheers and Next puzzle takes the tools' place, with focus.
       await expect(dots(page)).toHaveAttribute('aria-label', `Puzzle ${n} of 4. ${n} solved.`);
-      await expect(page.locator('.esc-help')).toHaveText(`Solved in ${moves} moves.`);
+      await expect(page.locator('.esc-help')).toHaveText('All the bricks are out!');
       const next = page.getByRole('button', { name: 'Next puzzle' });
       await expect(next).toBeFocused();
       await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);

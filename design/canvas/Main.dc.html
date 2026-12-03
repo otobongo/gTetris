@@ -90,8 +90,8 @@ class Component extends DCLogic {
   // The app keeps an age band, never an exact age.
   bandLabel(age) { return age <= 4 ? '3 to 4' : age <= 6 ? '5 to 6' : age <= 8 ? '7 to 8' : '9 to 10'; }
   band(age) {
-    if (age <= 4) return { title: 'Relaxed play', text: 'No countdown. A friendly sand timer just for fun, and it never ends the game.' };
-    if (age <= 6) return { title: 'Gentle timer', text: 'Double time on every level. Run out and you can still finish.' };
+    // ages 3 to 6 play with the sand timer (P1 item 6)
+    if (age <= 6) return { title: 'Relaxed play', text: 'No countdown. A friendly sand timer just for fun, and it never ends the game.' };
     if (age <= 8) return { title: 'Standard timer', text: 'Time grows with each level. Harder levels give you more.' };
     return { title: 'Challenge timer', text: 'Tighter times than the standard timer.' };
   }

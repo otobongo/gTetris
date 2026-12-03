@@ -19,9 +19,9 @@ describe('game timer plan', () => {
     expect(timerPlan(stage, 'auto', '3-4')).toEqual({ kind: 'relaxed', seconds: base * 2 });
   });
 
-  it('counts down in auto mode: base time times the age factor', () => {
+  it('counts down in auto mode from ages 7 to 8: base time times the age factor', () => {
     const base = stage.goalRows * SECONDS_PER_ROW;
-    for (const band of ['5-6', '7-8', '9-10'] as const) {
+    for (const band of ['7-8', '9-10'] as const) {
       expect(timerPlan(stage, 'auto', band)).toEqual({ kind: 'countdown', seconds: Math.round(base * AGE_FACTOR[band]) });
     }
   });
