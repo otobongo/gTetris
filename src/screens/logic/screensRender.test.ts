@@ -225,7 +225,7 @@ describe('Support', () => {
 
   it('answers what running out of time costs, as the star rules do (F5)', () => {
     const html = decode(renderAt('#/help'));
-    expect(html).toContain('The game keeps going, and the level can get at most 2 stars. Ages 3 to 4 play with a sand timer that never costs a star.');
+    expect(html).toContain('The game keeps going, and the level can get at most 2 stars. Ages 3 to 6 play with a sand timer that never costs a star.');
     expect(html).not.toContain('speed star');
   });
 });
