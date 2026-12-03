@@ -2,12 +2,10 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ACCOUNTS_ACTIVE } from '../shared/account';
 import { toHref } from '../shared/router';
 import { Icon, Screen, TopBar, cx, useLayout } from '../shared/ui';
-import { helpFaqs } from './logic/help';
+import { REPLY_TIME, SUPPORT_EMAIL, helpFaqs, supportLine } from './logic/help';
 import { backTarget } from './logic/session';
 import './screens.css';
 
-/** Replace with the approved support address. While it is empty, the hold finishes but opens nothing. */
-const SUPPORT_EMAIL = '';
 const HOLD_MS = 2000;
 const STEP_MS = 100;
 
@@ -27,12 +25,8 @@ export default function Help() {
     window.clearInterval(timer.current);
     setHolding(false);
     setHold(100);
-    if (SUPPORT_EMAIL) {
-      setStatus('Opening your email app.');
-      window.location.href = `mailto:${SUPPORT_EMAIL}`;
-    } else {
-      setStatus('The support email is not set up yet.');
-    }
+    setStatus('Opening your email app.');
+    window.location.href = `mailto:${SUPPORT_EMAIL}`;
     timer.current = window.setTimeout(() => setHold(0), 2600);
   };
   const start = () => {
@@ -66,7 +60,7 @@ export default function Help() {
             <h2 id="help-contact" className="sc-panel__title">
               Contact support
             </h2>
-            <p className="sc-sub">Write to [PLACEHOLDER: support email]. Include your family account email and the device you use.</p>
+            <p className="sc-sub">{supportLine(ACCOUNTS_ACTIVE)}</p>
           </div>
           <button
             type="button"
@@ -101,7 +95,7 @@ export default function Help() {
             <p role="status" className="sc-hold__status">
               {status}
             </p>
-            <p className="sc-helper">Reply time: [PLACEHOLDER: reply time]</p>
+            {REPLY_TIME && <p className="sc-helper">Reply time: {REPLY_TIME}</p>}
           </div>
         </section>
 

@@ -329,7 +329,8 @@
 /* ---------- Home ---------- */
 .sc-home__head { display: flex; align-items: center; gap: var(--bw-sp-5); flex-shrink: 0; }
 .sc-avatar-link { display: grid; flex-shrink: 0; border-radius: var(--bw-r-md); text-decoration: none; }
-.sc-home__hello { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.sc-home__hello { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.sc-home__gear { margin-inline-start: auto; }
 .sc-home__hello h1 { margin: 0; font-size: var(--bw-fs-title); font-weight: 800; line-height: var(--bw-lh-title); overflow-wrap: anywhere; }
 .sc-stats {
   /* The child's way into the sticker book: the kid control size, not the grown-up 44 (decision 30). */
@@ -346,6 +347,7 @@
   color: var(--bw-text-2);
   font-variant-numeric: tabular-nums;
 }
+.sc-stats > span:not(.sc-star) { text-wrap: balance; }
 .sc-star { color: var(--bw-star); }
 /* The list ends clear of the home indicator: env() is in screen px, so it is divided by the frame's zoom. */
 .sc-home__scroll { margin: -6px calc(-1 * var(--bw-gutter) - 6px) 0; padding: 6px calc(var(--bw-gutter) + 6px) calc(var(--bw-sp-10) + env(safe-area-inset-bottom, 0px) / var(--bw-zoom, 1)); gap: 0; }
@@ -386,6 +388,9 @@
   grid-template-rows: 44px 6px auto auto;
   grid-template-areas: 'art . pill' '. . .' 'title title title' 'sub sub sub';
 }
+/* The speaker is reading this card's title: the app's yellow ring outside the card, its raise kept, nothing else moves. */
+.sc-gamecard.is-reading { box-shadow: var(--bw-ring), 0 var(--bw-raise) 0 var(--bw-purple-edge); }
+.sc-gamecard { scroll-margin: var(--bw-sp-3); }
 .sc-gamecard .sc-art { grid-area: art; align-self: center; }
 .sc-gamecard__title { grid-area: title; min-width: 0; align-self: end; font-size: var(--bw-fs-card); font-weight: 800; line-height: 1.15; }
 .sc-gamecard__sub { grid-area: sub; min-width: 0; align-self: start; font-size: var(--bw-fs-label); font-weight: 600; line-height: 1.15; }
