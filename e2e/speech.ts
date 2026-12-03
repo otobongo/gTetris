@@ -44,6 +44,15 @@ export async function stubSpeech(page: Page, { lineMs = 150, manual = false }: {
       if (!manual) timer = window.setTimeout(finish, lineMs);
     };
     (window as unknown as { __speechAdvance: () => void }).__speechAdvance = finish;
+    // The line playing fails (a synthesis error, not a cancel): it reports an error and the queue goes on.
+    (window as unknown as { __speechFail: () => void }).__speechFail = () => {
+      const u = current;
+      window.clearTimeout(timer);
+      current = null;
+      log.playing = null;
+      u?.onerror?.();
+      next();
+    };
     const voice = {
       speak: (u: U) => {
         log.spoken.push(u.text);
@@ -71,6 +80,12 @@ export async function stubSpeech(page: Page, { lineMs = 150, manual = false }: {
 export async function advanceSpeech(page: Page): Promise<void> {
   await page.waitForFunction(() => (window as unknown as { __speech: SpeechLog }).__speech.playing !== null);
   await page.evaluate(() => (window as unknown as { __speechAdvance: () => void }).__speechAdvance());
+}
+
+/** With `manual` on: wait for a line to be playing, then make it fail with an error, as a broken voice does. */
+export async function failSpeech(page: Page): Promise<void> {
+  await page.waitForFunction(() => (window as unknown as { __speech: SpeechLog }).__speech.playing !== null);
+  await page.evaluate(() => (window as unknown as { __speechFail: () => void }).__speechFail());
 }
 
 /** What the stub has heard so far. */

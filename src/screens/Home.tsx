@@ -33,6 +33,10 @@ export default function Home() {
   // The speaker by the greeting reads "Pick a game." and each game's title, ringing each card as it is read.
   const lines = useMemo(() => readLines(GAMES.map((g) => g.title)), []);
   const read = useReadAloud(lines, '.sc-home__speaker');
+  // Voice turned off while reading (from another tab): the speaker goes, so the reading and its ring stop too.
+  useEffect(() => {
+    if (!voice) read.stop();
+  }, [voice]);
   const list = useRef<HTMLUListElement>(null);
   const lit = cardForLine(read.line);
   useEffect(() => {

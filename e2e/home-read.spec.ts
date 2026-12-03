@@ -3,8 +3,8 @@
  * read, on the phone and the tablet. The voice is the stub in speech.ts, so nothing is spoken aloud.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { STORAGE_KEY, hashOf, homeCard, seed } from './app';
-import { advanceSpeech, speechLog, stubSpeech } from './speech';
+import { STORAGE_KEY, editSavedInAnotherTab, hashOf, homeCard, seed } from './app';
+import { advanceSpeech, failSpeech, speechLog, stubSpeech } from './speech';
 
 const TEN_LINES = [
   'Pick a game.',
@@ -185,4 +185,153 @@ test('the speaker sits after the greeting and before the gear, in the header row
     expect(spk.x - (hello.x + hello.width)).toBeLessThan(260);
     expect(gear.x).toBeGreaterThan(spk.x + spk.width + 20);
   }
+});
+
+/* ---------- Batch B test review: paths the journeys above leave out ---------- */
+
+test('Voice turned off in another tab while reading: the speaker goes, the ring clears and the voice stops', async ({ page }) => {
+  await openHome(page);
+  await speaker(page).tap();
+  await advanceSpeech(page);
+  await advanceSpeech(page);
+  await expect(homeCard(page, 'Brick Drop')).toHaveClass(/is-reading/);
+  const cancels = (await speechLog(page)).cancels;
+  await editSavedInAnotherTab(page, (s) => {
+    (s as unknown as { settings: { voice: boolean } }).settings.voice = false;
+  });
+  await expect(speaker(page)).toHaveCount(0);
+  await expect(ringed(page)).toHaveCount(0);
+  await expect.poll(async () => (await speechLog(page)).cancels).toBeGreaterThan(cancels);
+  expect((await speechLog(page)).playing).toBeNull();
+  await page.waitForTimeout(500);
+  await expect(ringed(page)).toHaveCount(0);
+});
+
+test('leaving Home without a tap (the address changes) stops the voice, and Home comes back unpressed', async ({ page }) => {
+  await openHome(page);
+  await speaker(page).tap();
+  await advanceSpeech(page);
+  await expect(homeCard(page, 'Brick Escape')).toHaveClass(/is-reading/);
+  const cancels = (await speechLog(page)).cancels;
+  await page.evaluate(() => {
+    window.location.hash = '#/stickers';
+  });
+  await expect(page).toHaveURL(/#\/stickers$/);
+  await expect.poll(async () => (await speechLog(page)).cancels).toBeGreaterThan(cancels);
+  expect((await speechLog(page)).playing).toBeNull();
+  await page.evaluate(() => {
+    window.location.hash = '#/';
+  });
+  await expect(speaker(page)).toHaveAttribute('aria-pressed', 'false');
+  await expect(ringed(page)).toHaveCount(0);
+});
+
+test('a voice that fails part of the way through clears the ring at once and lets the speaker go', async ({ page }) => {
+  await openHome(page);
+  await speaker(page).tap();
+  await advanceSpeech(page);
+  await advanceSpeech(page);
+  await advanceSpeech(page);
+  await expect(homeCard(page, 'Letter Builder')).toHaveClass(/is-reading/);
+  await failSpeech(page);
+  await expect(speaker(page)).toHaveAttribute('aria-pressed', 'false');
+  await expect(ringed(page)).toHaveCount(0);
+  // The next line the voice gets to lights nothing.
+  await advanceSpeech(page);
+  await expect(ringed(page)).toHaveCount(0);
+  await expect(speaker(page)).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('the lit card wears the yellow 4 px ring with its raise kept, and the others do not', async ({ page }) => {
+  await openHome(page);
+  await speaker(page).tap();
+  await advanceSpeech(page);
+  await expect(homeCard(page, 'Brick Escape')).toHaveClass(/is-reading/);
+  const shadow = (title: string) => homeCard(page, title).evaluate((el) => getComputedStyle(el).boxShadow);
+  const lit = await shadow('Brick Escape');
+  expect(lit).toContain('rgb(255, 194, 26) 0px 0px 0px 4px');
+  expect(lit.split('rgb').length - 1).toBe(2);
+  expect(await shadow('Brick Drop')).not.toContain('rgb(255, 194, 26)');
+});
+
+/** Record each scrollIntoView a game card asks for, with its options. */
+async function recordCardScrolls(page: Page) {
+  await page.addInitScript(() => {
+    const calls: { title: string | null; arg: unknown }[] = [];
+    (window as unknown as { __cardScrolls: typeof calls }).__cardScrolls = calls;
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element, arg?: boolean | ScrollIntoViewOptions) {
+      if (this.classList.contains('sc-gamecard')) calls.push({ title: this.querySelector('.sc-gamecard__title')?.textContent ?? null, arg });
+      return original.call(this, arg);
+    };
+  });
+}
+const cardScrolls = (page: Page) => page.evaluate(() => (window as unknown as { __cardScrolls: { title: string | null; arg: unknown }[] }).__cardScrolls);
+
+test('each lit card scrolls in with block nearest, instantly under reduced motion, and the intro scrolls nothing', async ({ page }) => {
+  await recordCardScrolls(page);
+  await openHome(page);
+  await speaker(page).tap();
+  await expect.poll(async () => (await speechLog(page)).playing).toBe('Pick a game.');
+  expect(await cardScrolls(page)).toEqual([]);
+  await advanceSpeech(page);
+  await advanceSpeech(page);
+  await expect(homeCard(page, 'Brick Drop')).toHaveClass(/is-reading/);
+  expect(await cardScrolls(page)).toEqual([
+    { title: 'Brick Escape', arg: { block: 'nearest', behavior: 'auto' } },
+    { title: 'Brick Drop', arg: { block: 'nearest', behavior: 'auto' } },
+  ]);
+});
+
+test('without reduced motion the lit card scrolls in smoothly', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await recordCardScrolls(page);
+  await openHome(page);
+  await speaker(page).tap();
+  await advanceSpeech(page);
+  await expect(homeCard(page, 'Brick Escape')).toHaveClass(/is-reading/);
+  expect(await cardScrolls(page)).toEqual([{ title: 'Brick Escape', arg: { block: 'nearest', behavior: 'smooth' } }]);
+});
+
+test.describe('the automation guard', () => {
+  /** Keep the real voice in place (so the guard sees it) but record its calls instead of speaking. */
+  async function recordRealVoice(page: Page) {
+    await page.addInitScript(() => {
+      const calls: string[] = [];
+      (window as unknown as { __realVoice: string[] }).__realVoice = calls;
+      SpeechSynthesis.prototype.speak = function (u: SpeechSynthesisUtterance) {
+        calls.push(`speak:${u.text}`);
+      };
+      SpeechSynthesis.prototype.cancel = function () {
+        calls.push('cancel');
+      };
+    });
+  }
+  const realVoice = (page: Page) => page.evaluate(() => (window as unknown as { __realVoice: string[] }).__realVoice);
+  const guardApplies = (page: Page) =>
+    page.evaluate(() => navigator.webdriver === true && typeof SpeechSynthesis !== 'undefined' && window.speechSynthesis instanceof SpeechSynthesis);
+
+  test('Home’s speaker says nothing through the real voice when automation drives the browser', async ({ page }) => {
+    await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
+    await recordRealVoice(page);
+    await page.goto('/#/');
+    await expect(page.getByRole('heading', { name: 'Hi Maya!' })).toBeVisible();
+    expect(await guardApplies(page)).toBe(true);
+    await speaker(page).tap();
+    await expect(speaker(page)).toHaveAttribute('aria-pressed', 'false');
+    await page.waitForTimeout(300);
+    expect(await realVoice(page)).toEqual([]);
+    await expect(ringed(page)).toHaveCount(0);
+  });
+
+  test('Break’s Read it aloud, which uses say(), says nothing through the real voice either', async ({ page }) => {
+    await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8', dailyLimit: 20, minutesToday: 20 }]);
+    await recordRealVoice(page);
+    await page.goto('/#/');
+    await expect(page).toHaveURL(/#\/break$/);
+    expect(await guardApplies(page)).toBe(true);
+    await page.getByRole('button', { name: 'Read it aloud' }).tap();
+    await page.waitForTimeout(300);
+    expect(await realVoice(page)).toEqual([]);
+  });
 });
