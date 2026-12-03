@@ -732,6 +732,7 @@ export default function Play({ index }: { index: number }) {
             sticker={sticker}
             primary={done.next === null ? { label: 'Back to games', href: HOME } : { label: playLabel, onClick: () => playStage(done.next!) }}
             secondary={done.next === null ? undefined : { label: 'Back to games', href: HOME }}
+            celebrate={done.next === null ? 'game' : 'level'}
             onClose={() => {
               if (done.next === null) {
                 go('/');

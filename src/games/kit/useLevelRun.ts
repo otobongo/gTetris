@@ -278,6 +278,7 @@ export function useLevelRun<P>(game: KitGame<P>, level: number, options: UseLeve
         primary: { label: BACK_TO_GAMES, href: toHref(HOME) },
         onClose: actions.closeCard,
         sticker: sticker.current,
+        celebrate: 'game',
       };
     }
     const totals = levelTotals(finish.results);
@@ -291,6 +292,7 @@ export function useLevelRun<P>(game: KitGame<P>, level: number, options: UseLeve
       secondary: { label: BACK_TO_GAMES, href: toHref(HOME) },
       onClose: actions.closeCard,
       sticker: sticker.current,
+      celebrate: 'level',
     };
     // progress: the star total is read from the store when the card opens
   }, [state.card, state.finish, cfg, level, actions, progress]);

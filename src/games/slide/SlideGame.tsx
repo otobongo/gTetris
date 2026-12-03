@@ -811,6 +811,7 @@ export default function SlideGame({ index }: { index: number }) {
           primary={card.home ? { label: card.primary, href: toHref(HOME) } : { label: card.primary, onClick: playNextLevel }}
           secondary={card.home ? undefined : { label: 'Back to games', href: toHref(HOME) }}
           onClose={closeCard}
+          celebrate={card.home ? 'game' : 'level'}
         />
       )}
     </Screen>
