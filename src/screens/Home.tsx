@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { GAMES } from '../games/registry';
-import { gameOf, progressStore, totalStars, useActivePlayer } from '../shared/progress';
+import { gameOf, progressStore, totalStars, useActivePlayer, useSettings } from '../shared/progress';
 import { toHref } from '../shared/router';
 import { Icon, IconButton, Pill, Screen, cx, useLayout } from '../shared/ui';
 import { homeCardName, homePill } from './logic/levels';
+import { cardForLine, readLines, useReadAloud } from './logic/readAloud';
 import { backTarget, grownUpGate, settingsReturn } from './logic/session';
 import { STICKERS, earnedCount, stickersDue } from './logic/stickers';
 import { Avatar, GameArt } from './parts/Art';
@@ -27,7 +28,19 @@ export function holdCardTap(fromPlayers: boolean, pointerType: string, sinceMoun
 /** Home (design/canvas/Hub.dc.html, brief 3.6 and four-puzzle brief 7.2): greeting, sticker line, Today's discovery, all nine games. */
 export default function Home() {
   const player = useActivePlayer();
+  const { voice } = useSettings();
   const tablet = useLayout().mode === 'tablet';
+  // The speaker by the greeting reads "Pick a game." and each game's title, ringing each card as it is read.
+  const lines = useMemo(() => readLines(GAMES.map((g) => g.title)), []);
+  const read = useReadAloud(lines, '.sc-home__speaker');
+  const list = useRef<HTMLUListElement>(null);
+  const lit = cardForLine(read.line);
+  useEffect(() => {
+    if (lit === null) return;
+    const card = list.current?.querySelectorAll<HTMLElement>('.sc-gamecard')[lit];
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    card?.scrollIntoView?.({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }, [lit]);
   // The avatar sits where every top-bar Back sits (games, Levels, Stickers). A second tap carried over
   // from Back, or a tap again because nothing seemed to happen, would open Who's playing; for a moment
   // after Home opens the avatar does nothing (app-core-2). A deliberate tap a moment later still works.
@@ -92,7 +105,8 @@ export default function Home() {
             <Icon name="chevronRight" size={16} strokeWidth={2.8} />
           </a>
         </div>
-        <IconButton icon="gear" label="Settings for grown-ups" href={toHref('/settings')} />
+        {voice && <IconButton icon="speaker" label="Read the games aloud" pressed={read.reading} onClick={() => read.toggle()} className="sc-home__speaker" />}
+        <IconButton icon="gear" label="Settings for grown-ups" href={toHref('/settings')} className="sc-home__gear" />
       </header>
 
       <div className="sc-scroll sc-home__scroll">
@@ -109,13 +123,13 @@ export default function Home() {
         </a>
 
         <h2 className="sc-h2 sc-home__games-h">Games</h2>
-        <ul className={cx('sc-games', tablet && 'sc-games--two')}>
+        <ul ref={list} className={cx('sc-games', tablet && 'sc-games--two')}>
           {/* Each card opens the game at the child's current level (brief 2.1); the pill names that level. */}
-          {GAMES.map((g) => {
+          {GAMES.map((g, i) => {
             const pill = homePill(g.meta, gameOf(player, g.id), player.ageBand, g.noun);
             return (
               <li key={g.id}>
-                <a className={cx('sc-gamecard', !g.playable && 'is-soon')} href={toHref(g.route)} aria-label={homeCardName(g, player)} {...cardGuard}>
+                <a className={cx('sc-gamecard', !g.playable && 'is-soon', lit === i && 'is-reading')} href={toHref(g.route)} aria-label={homeCardName(g, player)} {...cardGuard}>
                   <GameArt art={g.art} />
                   <span className="sc-gamecard__title">{g.title}</span>
                   <span className="sc-gamecard__sub">{g.sub}</span>
