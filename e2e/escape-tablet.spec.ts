@@ -136,9 +136,12 @@ for (const [size, wells] of Object.entries(PHONE_WELL)) {
         const timer = band === '3-4' || band === '5-6' ? 'sand' : 'counted';
         test(`Level ${level} at ages ${band}: one well is ${wells[timer][level]} px, as before`, async ({ page }) => {
           await openLevel(page, level, band);
-          await page.evaluate(() => document.fonts.ready);
+          // The sizes hang on the help line's wrap, so they need Baloo 2 itself: fonts.ready alone can settle before
+          // a weight is even asked for, and the fallback font wraps the line differently.
+          await page.evaluate(() => Promise.all(['700 17px "Baloo 2"', '800 17px "Baloo 2"'].map((f) => document.fonts.load(f))));
+          await expect.poll(() => page.evaluate(() => document.fonts.check('700 17px "Baloo 2"') && document.fonts.check('800 17px "Baloo 2"'))).toBe(true);
           await expect(page.locator(timer === 'sand' ? '.esc-status .bw-sand' : '.esc-status__clock')).toBeVisible();
-          await expect.poll(async () => (await well(page)).frame).toBe(wells[timer][level]);
+          await expect.poll(async () => (await well(page)).frame, { timeout: 15_000 }).toBe(wells[timer][level]);
         });
       }
   });
