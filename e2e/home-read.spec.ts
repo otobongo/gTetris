@@ -335,3 +335,28 @@ test.describe('the automation guard', () => {
     expect(await realVoice(page)).toEqual([]);
   });
 });
+
+test('with the speaker in the row, the sticker line breaks after the stars and keeps "0/40 stickers" together', async ({ page }, info) => {
+  await openHome(page);
+  await expect(speaker(page)).toBeVisible();
+  // The line top of the first character, of the sticker count's last digit (just before "/") and of the last character.
+  const tops = await page.locator('.sc-stats > span:not(.sc-star)').evaluate((span) => {
+    const chars: { ch: string; top: number }[] = [];
+    const walker = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent ?? '';
+      for (let i = 0; i < text.length; i++) {
+        const r = document.createRange();
+        r.setStart(node, i);
+        r.setEnd(node, i + 1);
+        chars.push({ ch: text[i], top: Math.round(r.getBoundingClientRect().top) });
+      }
+    }
+    const slash = chars.findIndex((c) => c.ch === '/');
+    return { text: chars.map((c) => c.ch).join(''), first: chars[0].top, count: chars[slash - 1].top, last: chars[chars.length - 1].top };
+  });
+  expect(tops.text).toBe('0 stars · 0/40 stickers');
+  expect(tops.count).toBe(tops.last);
+  if (info.project.name === 'phone') expect(tops.first).toBeLessThan(tops.count);
+  else expect(tops.first).toBe(tops.last);
+});
