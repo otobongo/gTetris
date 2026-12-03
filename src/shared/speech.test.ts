@@ -215,3 +215,184 @@ describe('sayInTurn()', () => {
     expect(second).toEqual([0]);
   });
 });
+
+/**
+ * Batch B test review: the paths above leave out a second reading whose cancel has not yet reached the first
+ * (a browser reports it a moment later), a newer say() line, the voice ending part of the way through, a
+ * failing voice, and the voice choice sayInTurn shares with say.
+ */
+describe('sayInTurn(): a newer line, a voice that ends early or fails', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('stop() on a reading a newer one replaced does not cancel the newer one, and ends the old one once', async () => {
+    const voice = new RecordingVoice();
+    const { sayInTurn } = await load({ webdriver: false, synth: voice });
+    const first: (number | null)[] = [];
+    const second: (number | null)[] = [];
+    const stopFirst = sayInTurn(['a', 'b'], (i) => first.push(i));
+    start(voice, 0);
+    sayInTurn(['c', 'd'], (i) => second.push(i));
+    // The browser has not yet reported the cancel to the first reading when its stop() comes in.
+    voice.cancel.mockClear();
+    stopFirst();
+    expect(voice.cancel).not.toHaveBeenCalled();
+    expect(first).toEqual([0, null]);
+    // The cancel's error arrives late and changes nothing; the second reading carries on to its end.
+    fail(voice, 0);
+    fail(voice, 1);
+    start(voice, 2);
+    end(voice, 2);
+    start(voice, 3);
+    end(voice, 3);
+    expect(first).toEqual([0, null]);
+    expect(second).toEqual([0, 1, null]);
+  });
+
+  it('stop() on a reading a newer say() line replaced does not cut that line off', async () => {
+    const voice = new RecordingVoice();
+    const { say, sayInTurn } = await load({ webdriver: false, synth: voice });
+    const seen: (number | null)[] = [];
+    const stop = sayInTurn(['a', 'b'], (i) => seen.push(i));
+    start(voice, 0);
+    say('Blue circle');
+    expect(voice.spoken.at(-1)?.text).toBe('Blue circle');
+    voice.cancel.mockClear();
+    stop();
+    expect(voice.cancel).not.toHaveBeenCalled();
+    expect(seen).toEqual([0, null]);
+  });
+
+  it('stop() still cancels its own reading after an older reading has ended', async () => {
+    const voice = new RecordingVoice();
+    const { sayInTurn } = await load({ webdriver: false, synth: voice });
+    const stopOld = sayInTurn(['a'], () => {});
+    stopOld();
+    const seen: (number | null)[] = [];
+    const stop = sayInTurn(['b', 'c'], (i) => seen.push(i));
+    start(voice, 1);
+    voice.cancel.mockClear();
+    stop();
+    expect(voice.cancel).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual([0, null]);
+  });
+
+  it('an end on a line before the last is not the end of the reading', async () => {
+    const voice = new RecordingVoice();
+    const { sayInTurn } = await load({ webdriver: false, synth: voice });
+    const seen: (number | null)[] = [];
+    sayInTurn(['a', 'b', 'c'], (i) => seen.push(i));
+    start(voice, 0);
+    end(voice, 0);
+    end(voice, 1);
+    expect(seen).toEqual([0]);
+  });
+
+  it('a voice that fails part of the way through ends the reading at once, and later lines light nothing', async () => {
+    const voice = new RecordingVoice();
+    const { sayInTurn } = await load({ webdriver: false, synth: voice });
+    const seen: (number | null)[] = [];
+    sayInTurn(['a', 'b', 'c', 'd'], (i) => seen.push(i));
+    start(voice, 0);
+    end(voice, 0);
+    start(voice, 1);
+    fail(voice, 1);
+    start(voice, 2);
+    end(voice, 3);
+    expect(seen).toEqual([0, 1, null]);
+  });
+
+  it('with no lines it speaks nothing, cancels nothing and ends at once', async () => {
+    vi.useFakeTimers();
+    const voice = new RecordingVoice();
+    const { sayInTurn } = await load({ webdriver: false, synth: voice });
+    const seen: (number | null)[] = [];
+    const stop = sayInTurn([], (i) => seen.push(i));
+    expect(seen).toEqual([null]);
+    expect(voice.spoken).toEqual([]);
+    expect(voice.cancel).not.toHaveBeenCalled();
+    stop();
+    vi.advanceTimersByTime(5000);
+    expect(seen).toEqual([null]);
+  });
+
+  it('a voice that throws when asked to speak ends the reading at once, and stop() after it is safe', async () => {
+    vi.useFakeTimers();
+    const voice = new RecordingVoice();
+    voice.speak = () => {
+      throw new Error('speech failed');
+    };
+    const { sayInTurn } = await load({ webdriver: false, synth: voice });
+    const seen: (number | null)[] = [];
+    const stop = sayInTurn(['a', 'b'], (i) => seen.push(i));
+    expect(seen).toEqual([null]);
+    stop();
+    vi.advanceTimersByTime(5000);
+    expect(seen).toEqual([null]);
+  });
+
+  it('stop() ends the reading even when the voice throws on cancel', async () => {
+    const voice = new RecordingVoice();
+    const { sayInTurn } = await load({ webdriver: false, synth: voice });
+    const seen: (number | null)[] = [];
+    const stop = sayInTurn(['a', 'b'], (i) => seen.push(i));
+    start(voice, 0);
+    voice.cancel.mockImplementation(() => {
+      throw new Error('cancel failed');
+    });
+    expect(() => stop()).not.toThrow();
+    expect(seen).toEqual([0, null]);
+  });
+
+  it('the watchdog is stopped by stop(), so it never ends the reading a second time', async () => {
+    vi.useFakeTimers();
+    const voice = new RecordingVoice();
+    const { sayInTurn } = await load({ webdriver: false, synth: voice });
+    const seen: (number | null)[] = [];
+    const stop = sayInTurn(['a'], (i) => seen.push(i));
+    stop();
+    vi.advanceTimersByTime(5000);
+    expect(seen).toEqual([null]);
+  });
+
+  it('a start that comes after the watchdog gave up lights nothing', async () => {
+    vi.useFakeTimers();
+    const voice = new RecordingVoice();
+    const { sayInTurn } = await load({ webdriver: false, synth: voice });
+    const seen: (number | null)[] = [];
+    sayInTurn(['a', 'b'], (i) => seen.push(i));
+    vi.advanceTimersByTime(2000);
+    start(voice, 0);
+    end(voice, 1);
+    expect(seen).toEqual([null]);
+  });
+
+  it('uses say’s voice: pitch 1.1 and an English voice when the device has one', async () => {
+    const voices = [
+      { lang: 'fr-FR', name: 'Thomas' },
+      { lang: 'en-AU', name: 'Karen' },
+      { lang: 'en-GB', name: 'Daniel' },
+    ];
+    const voice = new RecordingVoice();
+    voice.getVoices = () => voices as never;
+    const { say, sayInTurn } = await load({ webdriver: false, synth: voice });
+    sayInTurn(['a'], () => {});
+    say('b');
+    for (const u of voice.spoken) {
+      expect(u.pitch).toBe(1.1);
+      expect(u.voice).toBe(voices[2]);
+    }
+    expect(voice.spoken.map((u) => u.rate)).toEqual([0.85, 0.85]);
+  });
+
+  it('falls back to any English voice, and to the default voice with none', async () => {
+    const voice = new RecordingVoice();
+    const au = { lang: 'en-AU', name: 'Karen' };
+    voice.getVoices = () => [{ lang: 'de-DE', name: 'Anna' }, au] as never;
+    const { sayInTurn } = await load({ webdriver: false, synth: voice });
+    sayInTurn(['a'], () => {});
+    expect(voice.spoken[0].voice).toBe(au);
+    voice.getVoices = () => [{ lang: 'de-DE', name: 'Anna' }] as never;
+    sayInTurn(['b'], () => {});
+    expect(voice.spoken[1].voice).toBeNull();
+  });
+});

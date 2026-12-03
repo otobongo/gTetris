@@ -19,7 +19,10 @@ export function say(text: string, rate = 0.85, opts: { queue?: boolean } = {}) {
   try {
     const synth = window.speechSynthesis;
     if (!synth) return;
-    if (!opts.queue) synth.cancel();
+    if (!opts.queue) {
+      synth.cancel();
+      speechTurn++;
+    }
     synth.speak(utterance(synth, text, rate));
   } catch {
     /* no speech support */
@@ -42,6 +45,13 @@ export const SAY_IN_TURN_WATCHDOG_MS = 2000;
 
 /** The run sayInTurn started last. Held so the browser cannot drop its utterances before their events fire. */
 let activeRun: { utterances: SpeechSynthesisUtterance[] } | null = null;
+
+/**
+ * Counts the lines that cancel whatever is speaking (say without `queue`, and each sayInTurn). A reading's stop()
+ * cancels only while no newer line has come since it began; the browser reports a cancel to the old reading a
+ * moment later, and a stop() in between must not cut off the newer line.
+ */
+let speechTurn = 0;
 
 /**
  * Read `lines` one after another, each as its own utterance, and tell the caller which one is being spoken:
@@ -74,6 +84,7 @@ export function sayInTurn(lines: string[], onLine: (index: number | null) => voi
     return () => {};
   }
   const live = synth;
+  const turn = ++speechTurn;
   try {
     live.cancel();
     run.utterances = lines.map((text, i) => {
@@ -98,7 +109,7 @@ export function sayInTurn(lines: string[], onLine: (index: number | null) => voi
   return () => {
     if (over) return;
     try {
-      live.cancel();
+      if (turn === speechTurn) live.cancel();
     } catch {
       /* no speech support */
     }
