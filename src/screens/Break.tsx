@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { dayKey, playToday, progressStore, useActivePlayer, useProgressState, useSettings } from '../shared/progress';
 import { getGame } from '../games/registry';
 import { go, parseRoute, splitPath, toHref } from '../shared/router';
 import { say } from '../shared/speech';
 import { Brick, IconButton, Screen, cx, useLayout, type BrickColor } from '../shared/ui';
+import { SWITCH_INTRO, nextBreakView, type BreakEvent, type BreakView } from './logic/breakView';
 import { breakSavedLine } from './logic/levels';
 import { getResumePath } from './logic/session';
 import { Avatar } from './parts/Art';
@@ -11,7 +12,6 @@ import { GrownUpCheck, Segmented } from './parts/Controls';
 import { Glyph } from './parts/Glyph';
 import './screens.css';
 
-type View = 'break' | 'gate' | 'extend';
 const AMOUNTS = ['10', '20', '30'] as const;
 
 /** Bricks that drop into the box once on arrival (board positions, 200 x 140 art). */
@@ -36,13 +36,22 @@ function midLevelLine(player: Parameters<typeof breakSavedLine>[1]): string | nu
  * Voice off there is no speaker.
  * A grown-up can add 10, 20 or 30 minutes for today after answering the sum they are asked.
  */
-export default function Break() {
+export default function Break({ initialView = 'break' }: { /** For tests: the view the screen opens on. */ initialView?: BreakView }) {
   const state = useProgressState();
   const player = useActivePlayer();
   const { voice } = useSettings();
   const tablet = useLayout().mode === 'tablet';
-  const [view, setView] = useState<View>('break');
+  const [view, setView] = useState<BreakView>(initialView);
   const [amount, setAmount] = useState<(typeof AMOUNTS)[number]>('10');
+  // Cancel on the switch check puts focus back on the Switch player button that opened it.
+  const switchButton = useRef<HTMLButtonElement>(null);
+  const focusSwitch = useRef(false);
+  useEffect(() => {
+    if (view === 'break' && focusSwitch.current) {
+      focusSwitch.current = false;
+      switchButton.current?.focus();
+    }
+  }, [view]);
 
   if (!player) return null;
 
@@ -57,6 +66,13 @@ export default function Break() {
   const newToday = Object.values(player.stickers).filter((s) => dayKey(s.earnedAt) === today.day).length;
   const siblings = state.players.length > 1;
   const colClass = cx('sc-break__col', tablet && 'sc-break__col--wide');
+
+  const on = (event: BreakEvent) => {
+    const next = nextBreakView(view, event);
+    if (event === 'cancel' && view === 'switch') focusSwitch.current = true;
+    setView(next.view);
+    if (next.go) go(next.go);
+  };
 
   const addTime = () => {
     progressStore.addExtraMinutes(Number(amount), player.id);
@@ -125,11 +141,11 @@ export default function Break() {
       {view === 'break' && (
         <div className={cx(colClass, 'sc-break__foot')}>
           {siblings && (
-            <a className="sc-btn sc-btn--secondary sc-btn--switch" href={toHref('/players')}>
+            <button ref={switchButton} type="button" className="sc-btn sc-btn--secondary sc-btn--switch" onClick={() => on('switchPlayer')}>
               Switch player
-            </a>
+            </button>
           )}
-          <button type="button" className="sc-btn sc-btn--secondary" onClick={() => setView('gate')}>
+          <button type="button" className="sc-btn sc-btn--secondary" onClick={() => on('addTime')}>
             Grown-ups: add time
           </button>
         </div>
@@ -137,7 +153,13 @@ export default function Break() {
 
       {view === 'gate' && (
         <div className={cx(colClass, 'sc-break__panel')}>
-          <GrownUpCheck onPass={() => setView('extend')} onCancel={() => setView('break')} />
+          <GrownUpCheck onPass={() => on('pass')} onCancel={() => on('cancel')} />
+        </div>
+      )}
+
+      {view === 'switch' && (
+        <div className={cx(colClass, 'sc-break__panel')}>
+          <GrownUpCheck intro={<p className="sc-sub">{SWITCH_INTRO}</p>} onPass={() => on('pass')} onCancel={() => on('cancel')} />
         </div>
       )}
 
@@ -160,7 +182,7 @@ export default function Break() {
           <button type="button" className="sc-btn sc-btn--go sc-btn--lg" onClick={addTime}>
             Add {amount} minutes
           </button>
-          <button type="button" className="sc-btn sc-btn--flat sc-btn--md" onClick={() => setView('break')}>
+          <button type="button" className="sc-btn sc-btn--flat sc-btn--md" onClick={() => on('keepBreak')}>
             Keep the break
           </button>
           <p className="sc-helper">
