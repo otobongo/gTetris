@@ -43,9 +43,9 @@ test('a child clears the four puzzles of Stage 1 and goes straight into Stage 2'
     score += plan.score;
 
     if (n < 4) {
-      // The dot fills, the help line counts the bricks, and Next puzzle takes the pad's place, with focus.
+      // The dot fills, the help line cheers the rows cleared, and Next puzzle takes the pad's place, with focus.
       await expect(dots(page)).toHaveAttribute('aria-label', `Puzzle ${n} of 4. ${n} solved.`);
-      await expect(say).toContainText(`Cleared with ${plan.bricks} bricks.`);
+      await expect(say).toContainText('You cleared 3 rows!');
       await expect(pad).toHaveCount(0);
       const next = page.getByRole('button', { name: 'Next puzzle' });
       await expect(next).toBeFocused();
@@ -165,11 +165,11 @@ test.describe('with a mouse or trackpad and no touch screen', () => {
 /*
  * Cell sizes before this change, measured on the intro sheet (Stage 3 is 7 x 14, Stage 9 is 10 x 18). They are the
  * same on both projects, since the tablet frame is the phone design zoomed: phone 390 x 844, tablet 834 x 1194.
- * Ages 3 to 4 have the taller sand timer row; ages 5 and up have the countdown row.
+ * Ages 3 to 6 have the taller sand timer row; ages 7 and up have the countdown row.
  */
 const TODAY: Record<Band, Record<3 | 9, number>> = {
   '3-4': { 3: 35, 9: 27 },
-  '5-6': { 3: 36, 9: 28 },
+  '5-6': { 3: 35, 9: 27 },
   '7-8': { 3: 36, 9: 28 },
   '9-10': { 3: 36, 9: 28 },
 };
@@ -189,7 +189,7 @@ test.describe('an iPad in landscape (1194 x 834)', () => {
   /** Cell sizes before this change: the 596 px frame at zoom 1 there, so one px less than in portrait. */
   const LANDSCAPE: Record<Band, Record<3 | 9, number>> = {
     '3-4': { 3: 34, 9: 26 },
-    '5-6': { 3: 35, 9: 27 },
+    '5-6': { 3: 34, 9: 26 },
     '7-8': { 3: 35, 9: 27 },
     '9-10': { 3: 35, 9: 27 },
   };
@@ -240,8 +240,8 @@ test.describe('a short phone (375 x 667)', () => {
   const VW = 375;
   const VH = 667;
 
-  /** Stage 3 cells at 375 x 667 before this change: 22px at ages 3 to 4 (the sand timer row is taller), 23px at 5 and up. */
-  const STAGE3_BEFORE: Record<Band, number> = { '3-4': 22, '5-6': 23, '7-8': 23, '9-10': 23 };
+  /** Stage 3 cells at 375 x 667 before this change: 22px at ages 3 to 6 (the sand timer row is taller), 23px at 7 and up. */
+  const STAGE3_BEFORE: Record<Band, number> = { '3-4': 22, '5-6': 22, '7-8': 23, '9-10': 23 };
 
   for (const [stage, band] of [[1, '3-4'], [9, '5-6']] as const) {
     test(`Stage ${stage} at ages ${band}: the help line sits centred over the well, clear of the tiles @phone-only`, async ({ page }) => {

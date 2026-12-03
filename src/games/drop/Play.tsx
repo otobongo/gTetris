@@ -15,7 +15,7 @@ import {
 import { go, toHref } from '../../shared/router';
 import { sfx } from '../../shared/sound';
 import { say as speak } from '../../shared/speech';
-import { Brick, Icon, IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, SandTimer, Screen, TopBar, type IconName } from '../../shared/ui';
+import { Brick, Icon, IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, SandTimer, Screen, TopBar, cx, type IconName } from '../../shared/ui';
 import { breakBefore } from '../../screens/logic/session';
 import { STUCK, STUCK_START, puzzleOnScreen, stuckStep, type StuckState } from '../run';
 import { PAD, REPEAT, dragMoves, dragStep, gestureAxis, introControlsLine, keyAction, keyCommand, releaseAction, type Action } from './controls';
@@ -546,7 +546,7 @@ export default function Play({ index }: { index: number }) {
   const dotAt = phase === 'solved' ? solvedCount : undefined;
 
   // The help line: the waiting brick, paused, the result, or the words that pop up when rows clear.
-  const message: string[] = helpLines(phase, index, swapped, g.placed);
+  const message: string[] = helpLines(phase, index, swapped, goal);
   const say = message.length ? message : flash ? [flash] : [];
   // The controls line, for touch or keys, as the intro card shows it.
   const controls = introControlsLine(finePointer, sawKey);
@@ -557,9 +557,11 @@ export default function Play({ index }: { index: number }) {
     if (e.detail > 0 && phase !== 'solved') boardRef.current?.focus({ preventScroll: true });
   };
 
-  // Timer row
+  // Timer row. Behind the Out of room sheet that offers New puzzle, the row turns neutral (item 5); play has
+  // stopped there, so the clock is already still.
   const left = plan.kind === 'countdown' ? plan.seconds - secs : 0;
-  const tState = plan.kind === 'countdown' ? timerState(left, plan.seconds) : 'ok';
+  const stuckPause = phase === 'over' && offer;
+  const tState = stuckPause ? 'paused' : plan.kind === 'countdown' ? timerState(left, plan.seconds) : 'ok';
   const clock = formatClock(left);
 
   const card = done ? (done.next === null ? gameDoneCard(totalStars(activePlayer(progressStore.getState()), GAME)) : stageCard(index, done.results)) : null;
@@ -590,7 +592,7 @@ export default function Play({ index }: { index: number }) {
 
   return (
     <div className="drop-root">
-      <Screen className="drop-frame">
+      <Screen className={cx('drop-frame', (phase === 'solved' || !!done) && 'is-solved')}>
         <div className="drop-content" inert={dialogOpen}>
           <TopBar
             title={`Stage ${index + 1}`}
@@ -606,7 +608,7 @@ export default function Play({ index }: { index: number }) {
           {plan.kind === 'countdown' && (
             <div className="drop-timer" data-state={tState}>
               <Hourglass />
-              <span className="drop-timer__clock" role="timer" aria-label={`Time left ${clock}`}>
+              <span className="drop-timer__clock" role="timer" aria-label={`Time left ${clock}${stuckPause ? ', paused' : ''}`}>
                 {clock}
               </span>
               <span className="drop-timer__track" aria-hidden="true">
@@ -614,7 +616,7 @@ export default function Play({ index }: { index: number }) {
               </span>
             </div>
           )}
-          {plan.kind === 'relaxed' && <SandTimer className="drop-sand" elapsed={secs} total={plan.seconds} />}
+          {plan.kind === 'relaxed' && <SandTimer className="drop-sand" elapsed={secs} total={plan.seconds} paused={stuckPause} />}
 
           {/* The tiles and the board: a row of tiles above the well, or a column beside it on a short phone (drop.css). */}
           <div className="drop-main">

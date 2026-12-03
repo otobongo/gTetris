@@ -228,6 +228,13 @@
   box-shadow: 0 var(--bw-raise-pressed) 0 var(--bw-purple-edge);
 }
 
+/* The solved hop (item 4): the finished train rises 8px and settles once, 320ms (bw-hop, ui.css), once its
+   new car has arrived (the ghost leaves over --bw-base, then the car fades in over 150ms). */
+.bw-play.is-solved .pat-train:not(.pat-ghost) { animation: bw-hop 320ms calc(var(--bw-base) + 150ms); }
+.bw-play.is-solved .pat-train.is-arriving:not(.pat-ghost) {
+  animation: pat-arrive 150ms linear var(--bw-base) backwards, bw-hop 320ms calc(var(--bw-base) + 150ms);
+}
+
 /* ---------- Reduced motion (brief 9.1): the train just fades in; nothing slides, tilts or presses down ---------- */
 @media (prefers-reduced-motion: reduce) {
   .pat-ghost { display: none; }
@@ -235,4 +242,9 @@
   /* The global 0.01ms rule (global.css) would erase the fade; Reduce Motion keeps a fade, not a cut (brief 9.1). */
   .pat-train.is-arriving { animation-duration: 150ms !important; }
   .bw-choice.pat-choice:active:not([aria-disabled='true']) { transform: none; }
+  /* the solved hop becomes a dip in opacity after the 150ms arrival, with no movement */
+  .bw-play.is-solved .pat-train:not(.pat-ghost) { animation: bw-hop-fade 300ms linear 150ms; }
+  .bw-play.is-solved .pat-train.is-arriving:not(.pat-ghost) { animation: pat-arrive 150ms linear backwards, bw-hop-fade 300ms linear 150ms; }
+  .bw-play.is-solved .pat-train:not(.pat-ghost) { animation-duration: 300ms !important; }
+  .bw-play.is-solved .pat-train.is-arriving:not(.pat-ghost) { animation-duration: 150ms, 300ms !important; }
 }

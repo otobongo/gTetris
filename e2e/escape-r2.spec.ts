@@ -177,7 +177,7 @@ test.describe('decision 1: tap a brick, then tap where it should slide', () => {
         const moves = await solveByTaps(page, board, 'tap');
         results.push({ puzzle, count: moves, par: board.par, usedHint: false, outOfTime: false });
         if (n < 4) {
-          await expect(page.locator('.esc-help')).toHaveText(`Solved in ${moves} ${moves === 1 ? 'move' : 'moves'}.`);
+          await expect(page.locator('.esc-help')).toHaveText('All the bricks are out!');
           await page.getByRole('button', { name: 'Next puzzle' }).click();
         }
       }
@@ -191,8 +191,8 @@ test.describe('decision 1: tap a brick, then tap where it should slide', () => {
 
   test('a puzzle of Level 1 by synthetic clicks alone, as VoiceOver and Switch Control send them', async ({ page }) => {
     const { board } = await openLevel(page, 0);
-    const moves = await solveByTaps(page, board, 'click');
-    await expect(page.locator('.esc-help')).toHaveText(`Solved in ${moves} ${moves === 1 ? 'move' : 'moves'}.`);
+    await solveByTaps(page, board, 'click');
+    await expect(page.locator('.esc-help')).toHaveText('All the bricks are out!');
     await expect(dots(page)).toHaveAttribute('aria-label', 'Puzzle 1 of 4. 1 solved.');
   });
 

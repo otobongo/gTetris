@@ -31,6 +31,9 @@
 }
 .drop-timer[data-state='low'] { --timer: var(--bw-accent); }
 .drop-timer[data-state='out'] { --timer: var(--bw-error-text); }
+/* Behind the Out of room sheet with New puzzle (item 5): neutral, as Brick Escape's paused clock. */
+.drop-timer[data-state='paused'] { --timer: var(--bw-decor); }
+.drop-timer[data-state='paused'] .drop-timer__clock { color: var(--bw-text-2); }
 .drop-timer svg { flex: none; }
 .drop-timer__clock {
   color: var(--bw-text);
@@ -379,8 +382,13 @@
 .drop-well:focus { outline: none; }
 .drop-well:focus-visible { outline: var(--bw-focus); outline-offset: var(--bw-focus-offset); }
 
+/* The solved hop (item 4): the well rises 8px and settles once, 320ms (bw-hop, ui.css). */
+.drop-frame.is-solved .drop-well { animation: bw-hop 320ms; }
+
 @media (prefers-reduced-motion: reduce) {
   .drop-timer__track > span { transition: none; }
+  /* the hop becomes a dip in opacity; ui.css's reduced-motion block gives it its 300ms back (decision 38) */
+  .drop-frame.is-solved .drop-well { animation: bw-hop-fade 300ms linear; }
   .drop-grid { transition: none; }
   .drop-cell.is-clearing { animation: none; opacity: 0.3; }
   .drop-flash { animation: drop-fade 0.15s linear forwards; transform: none; }

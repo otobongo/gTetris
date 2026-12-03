@@ -117,8 +117,9 @@ export function PlayScreen<P>({ run, speaker, line, lineStyle, wrong, hint, top,
   }
 
   const playing = run.slot === 'controls';
+  // is-solved (item 4) comes last, so the frame keeps `bw-play <game>` while playing; each game's CSS hops its bricks
   return (
-    <Screen className={cx('bw-play', className)} gap={14}>
+    <Screen className={cx('bw-play', className, run.phase !== 'play' && 'is-solved')} gap={14}>
       <TopBar
         title={levelName(run.level + 1)}
         backLabel={BACK_TO_HOME}

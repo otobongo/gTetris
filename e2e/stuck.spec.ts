@@ -199,7 +199,7 @@ test('Letter Builder: 40 s with no right tap brings the offer, and hidden time d
   await expect(page.locator('.lb-help')).toHaveText('This one is tricky. Want a different puzzle?');
 
   // A right tap is progress: the offer hides.
-  const first = (await page.locator('.lb-picture--label').textContent())!.trim().charAt(0);
+  const first = (await page.locator('.lb-runpill').textContent())!.trim().charAt(0);
   await page.keyboard.press(first);
   await expect(offer).toHaveCount(0);
   await expect(page.locator('.lb-help')).toHaveText('What comes next?');
@@ -218,12 +218,12 @@ test('Brick Drop: the first brick waits, and running out of room twice brings Ne
   // The intro sheet, entered from Home: nothing runs behind it.
   const sheet = page.getByRole('dialog');
   await expect(sheet).toContainText('Solve 4 to finish the stage.');
-  // The board behind the sheet is inert, so the timer is found by its class, not its role.
-  const timer = page.locator('.drop-timer__clock');
-  const full = await timer.getAttribute('aria-label');
+  // The board behind the sheet is inert, so the sand is found by its class, not its role.
+  const sand = page.locator('.drop-sand .bw-sand__fill');
+  const full = await sand.getAttribute('style');
   await pauseClock(page);
   await page.clock.runFor(10_000);
-  await expect(timer).toHaveAttribute('aria-label', full!);
+  await expect(sand).toHaveAttribute('style', full!);
   await page.clock.resume();
   await sheet.getByRole('button', { name: 'Start' }).click();
 
@@ -232,7 +232,7 @@ test('Brick Drop: the first brick waits, and running out of room twice brings Ne
   await expect(say).toContainText('Press any button to start.');
   await pauseClock(page);
   await page.clock.runFor(10_000);
-  await expect(timer).toHaveAttribute('aria-label', full!);
+  await expect(sand).toHaveAttribute('style', full!);
   await expect(say).toContainText('Press any button to start.');
   await page.clock.resume();
 

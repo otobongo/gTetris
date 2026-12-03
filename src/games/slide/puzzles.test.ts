@@ -18,7 +18,7 @@ import {
   finishedCard,
   levelCard,
   routeFor,
-  solvedLine,
+  SOLVED_LINE,
 } from './puzzles';
 import SlideApp from './SlideApp';
 import { clockFor } from './SlideGame';
@@ -50,9 +50,8 @@ describe('routes: #/game/escape plays only the current level', () => {
 });
 
 describe('copy (brief 9.1)', () => {
-  it('the solved line counts the moves', () => {
-    expect(solvedLine(6)).toBe('Solved in 6 moves.');
-    expect(solvedLine(1)).toBe('Solved in 1 move.');
+  it('the solved line cheers, with no move count', () => {
+    expect(SOLVED_LINE).toBe('All the bricks are out!');
   });
 
   it('the clock caption names each puzzle’s clock', () => {
@@ -91,7 +90,7 @@ describe('copy (brief 9.1)', () => {
   });
 
   it('has no em or en dashes and no old praise lines', () => {
-    const lines = [HELP_LINE, solvedLine(6), JSON.stringify(levelCard(9, [result(0, 1, 1)], 9, 3)), JSON.stringify(finishedCard(3))];
+    const lines = [HELP_LINE, SOLVED_LINE, JSON.stringify(levelCard(9, [result(0, 1, 1)], 9, 3)), JSON.stringify(finishedCard(3))];
     for (const line of lines) {
       expect(line).not.toMatch(/[–—]/);
       expect(line).not.toMatch(/Brilliant|Great job/);
@@ -108,9 +107,9 @@ describe('only a counted clock can cap (section 5)', () => {
     }
   });
 
-  it('auto counts the clock from ages 5 to 6, and gives ages 3 to 4 the sand timer', () => {
+  it('auto counts the clock from ages 7 to 8, and gives ages 3 to 6 the sand timer', () => {
     expect(clockFor(30, '3-4', 'auto').kind).toBe('relaxed');
-    expect(clockFor(30, '5-6', 'auto')).toEqual({ kind: 'counted', seconds: 60, factor: 2 });
+    expect(clockFor(30, '5-6', 'auto')).toEqual({ kind: 'relaxed', seconds: 60, factor: 0 });
     expect(clockFor(45, '7-8', 'auto')).toEqual({ kind: 'counted', seconds: 68, factor: 1.5 });
     expect(clockFor(75, '9-10', 'auto')).toEqual({ kind: 'counted', seconds: 75, factor: 1 });
   });

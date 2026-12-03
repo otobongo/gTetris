@@ -40,9 +40,9 @@ describe('per-puzzle goal rows (decision 9)', () => {
     });
   });
 
-  it('gives each puzzle a clock of its goal rows x 15 s x the age factor, so Stage 12 allows 4 min at ages 5 to 6 and 3 min at 7 to 8', () => {
+  it('gives each puzzle a clock of its goal rows x 15 s x the age factor, so Stage 12 allows 4 min of sand at ages 3 to 6 and a 3 min clock at 7 to 8', () => {
     const goal = { goalRows: puzzleGoalRows(11) };
-    expect(timerPlan(goal, 'auto', '5-6')).toEqual({ kind: 'countdown', seconds: 240 });
+    expect(timerPlan(goal, 'auto', '5-6')).toEqual({ kind: 'relaxed', seconds: 240 });
     expect(timerPlan(goal, 'auto', '7-8')).toEqual({ kind: 'countdown', seconds: 180 });
     expect(timerPlan(goal, 'auto', '3-4')).toEqual({ kind: 'relaxed', seconds: 240 });
     // four puzzles stay inside the 20-minute default limit on every stage
@@ -192,7 +192,8 @@ describe('Brick Drop lines (brief 9.1)', () => {
   });
 
   it('says the solved and out-of-room lines', () => {
-    expect(solvedLine(14)).toBe('Cleared with 14 bricks.');
+    expect(solvedLine(3)).toBe('You cleared 3 rows!');
+    expect(solvedLine(1)).toBe('You cleared 1 row!');
     expect(overLine(2, 6)).toBe('The bricks reached the top. You cleared 2 of 6 rows.');
   });
 

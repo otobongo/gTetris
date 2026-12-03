@@ -192,6 +192,9 @@
   .calc-cell { height: 24px; }
 }
 
+/* The solved hop (item 4): the ten frames rise 8px and settle once, 320ms (bw-hop, ui.css). */
+.bw-play.is-solved .calc-frames { animation: bw-hop 320ms; }
+
 /* ---------- Reduced motion (brief 9.1) ---------- */
 /* The press loses its shift (the shadow still changes), the bricks taken away fade without tilting, and a
    wrong answer keeps its ink and dim but only fades in and out, with no shift. */
@@ -208,4 +211,7 @@
   @keyframes calc-take-fade {
     from { opacity: 1; }
   }
+  /* the solved hop becomes a dip in opacity, two 150ms fades with no movement */
+  .bw-play.is-solved .calc-frames { animation: bw-hop-fade 300ms linear; }
+  .bw-play.is-solved .calc-frames { animation-duration: 300ms !important; }
 }
