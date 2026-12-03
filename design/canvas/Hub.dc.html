@@ -16,15 +16,20 @@
 
 <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
 <a href="{{whoHref}}" aria-label="Switch player" style="width: 54px; height: 54px; flex-shrink: 0; border-radius: 16px; display: grid; place-items: center; text-decoration: none; color: #ffffff; font-size: 28px; font-weight: 800; text-shadow: 0 2px 0 rgba(0,0,0,0.25); {{avatar}}">M</a>
-<div style="display: flex; flex-direction: column; align-items: flex-start; flex-grow: 1; min-width: 0;">
+<div style="display: flex; flex-direction: column; align-items: flex-start; flex: 0 1 auto; min-width: 0;">
 <h1 style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.1;">Hi Maya!</h1>
 <a href="{{stickersHref}}" aria-label="42 stars and 12 of 40 stickers. Open the sticker book" style="min-height: 54px; margin: -6px 0; display: inline-flex; align-items: center; gap: 6px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 800; line-height: 1.2; color: #c9c2ff;">
 <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#ffb21f"></path></svg>
-<span>42 stars · 12/40 stickers</span>
+<span style="text-wrap: balance;">42 stars · 12/40 stickers</span>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
 </div>
-<a href="{{grownHref}}" aria-label="Settings for grown-ups" style="width: 54px; height: 54px; flex-shrink: 0; border-radius: 16px; display: grid; place-items: center; color: #ffffff; background: linear-gradient(180deg, #5444b8, #3a2d8f); box-shadow: 0 5px 0 #241a63;">
+<sc-if value="{{showSpeaker}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{toggleRead}}" aria-label="Read the games aloud" aria-pressed="{{readPressed}}" style="border: 0; cursor: pointer; width: 54px; height: 54px; flex-shrink: 0; border-radius: 16px; display: grid; place-items: center; color: #ffffff; background: linear-gradient(180deg, #5444b8, #3a2d8f); {{speakerShadow}}">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"></path><path d="M19 7a7 7 0 0 1 0 10"></path></svg>
+</button>
+</sc-if>
+<a href="{{grownHref}}" aria-label="Settings for grown-ups" style="margin-inline-start: auto; width: 54px; height: 54px; flex-shrink: 0; border-radius: 16px; display: grid; place-items: center; color: #ffffff; background: linear-gradient(180deg, #5444b8, #3a2d8f); box-shadow: 0 5px 0 #241a63;">
 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
 </a>
 </div>
@@ -46,7 +51,7 @@
 <ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: {{gamecols}}; grid-auto-rows: 1fr; gap: 10px;">
 <sc-for list="{{games}}" as="g" hint-placeholder-count="9">
 <li style="display: grid; min-width: 0;">
-<a href="{{g.href}}" aria-label="{{g.name}}" data-press="tile" style="text-decoration: none; color: #ffffff; display: grid; {{cardgrid}} column-gap: 10px; min-height: 64px; box-sizing: border-box; padding: 10px 12px; border-radius: 16px; background: linear-gradient(180deg, #5444b8, #3a2d8f); box-shadow: 0 5px 0 #241a63;">
+<a href="{{g.href}}" aria-label="{{g.name}}" data-press="tile" style="text-decoration: none; color: #ffffff; display: grid; {{cardgrid}} column-gap: 10px; min-height: 64px; box-sizing: border-box; padding: 10px 12px; border-radius: 16px; background: linear-gradient(180deg, #5444b8, #3a2d8f); box-shadow: {{g.shadow}};">
 <span style="grid-area: art; position: relative; width: 56px; height: 44px; align-self: center;" aria-hidden="true">
 <sc-for list="{{g.art}}" as="a" hint-placeholder-count="3">
 <span style="position: absolute; display: grid; place-items: center; font-weight: 800; color: #ffffff; {{a.style}}">{{a.t}}</span>
@@ -65,8 +70,20 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","tablet"],"default":"phone"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","tablet"],"default":"phone"},"read":{"editor":"enum","options":["off","on"],"default":"off"},"voice":{"editor":"enum","options":["on","off"],"default":"on"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { readVal: null, readProp: null };
+  }
+  // The speaker reads "Pick a game." and then each title, ringing each card as it is read. The board shows one
+  // moment of it: with `read` on, the speaker is pressed and the Brick Drop card is ringed. A tap on the speaker
+  // flips it. With `voice` off there is no speaker, and the greeting block has the room.
+  reading() {
+    var s = this.state;
+    var lever = this.props.read === 'on';
+    return s.readVal !== null && s.readProp === this.props.read ? s.readVal : lever;
+  }
   pal() {
     return {
       red: ['#f03a3a', '#ff7a6e', '#b51f27'], yellow: ['#ffc21a', '#ffe266', '#d48a00'],
@@ -90,7 +107,12 @@ class Component extends DCLogic {
     var tablet = this.props.device === 'tablet';
     var t = tablet ? 'Tablet' : '';
     var b = function (c, s) { return 'border-radius: 5px; ' + self.brick(c, s); };
+    var reading = this.reading();
     return {
+      showSpeaker: this.props.voice !== 'off',
+      readPressed: reading ? 'true' : 'false',
+      speakerShadow: reading ? 'transform: translateY(3px); box-shadow: 0 2px 0 #241a63;' : 'box-shadow: 0 5px 0 #241a63;',
+      toggleRead: function () { self.setState({ readVal: !reading, readProp: self.props.read }); },
       w: tablet ? 834 : 390, h: tablet ? 1194 : 844, z: tablet ? 1.4 : 1, iw: tablet ? 596 : 390, ih: tablet ? 853 : 844,
       // Phone: one row per game, pill beside the title. Tablet: two columns are only 277px wide,
       // so the art and pill sit on top and the title and subtitle get the full card width.
@@ -107,7 +129,7 @@ class Component extends DCLogic {
       // Drop Stage 4 with 1, Letters Level 17 with 2 words built, Color Mixer Level 2, Shape Sorter Level 2 and
       // Number Line-up Level 3 with none yet). Every card opens its game, which goes straight to the current
       // level (brief 2.1); children never see a level grid. Today's discovery opens Color Mixer (six-games 11.1, 2A).
-      games: [
+      games: this.ringed(reading, [
         {
           title: 'Brick Escape', sub: 'Slide bricks out their doors', level: 'Level 9', href: 'Escape' + t + '.dc.html',
           name: 'Brick Escape. Slide bricks out their doors. Level 9, 2 of 4 puzzles solved.',
@@ -192,8 +214,15 @@ class Component extends DCLogic {
             { t: '3', style: this.at(39, 9, 17, 26, b('orange', 0) + ' font-size: 15px;') }
           ]
         }
-      ]
+      ])
     };
+  }
+  // The card being read has the app's yellow ring outside it (4px #ffc21a), its raise kept; nothing else changes.
+  ringed(reading, list) {
+    return list.map(function (g) {
+      var lit = reading && g.title === 'Brick Drop';
+      return Object.assign({ shadow: lit ? '0 0 0 4px #ffc21a, 0 5px 0 #241a63' : '0 5px 0 #241a63' }, g);
+    });
   }
 }
 </script>
