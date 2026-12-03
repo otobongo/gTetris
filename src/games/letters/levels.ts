@@ -1,6 +1,7 @@
-/* Letter Builder progression: 24 levels in 4 chapters, from simple (tap A to D) to hard
-   (spell eight-letter words). Every level holds 6 puzzles on one idea at one difficulty, and 4
-   solved finish it (brief 4.3). Puzzle generation is pure and seeded by the level's run. */
+/* Letter Builder progression: 26 levels in 5 chapters, from simple (tap A to D) to hard
+   (spell eight-letter words), then two train levels with gaps between the letters. Every level holds
+   6 puzzles on one idea at one difficulty, and 4 solved finish it (brief 4.3). Puzzle generation is
+   pure and seeded by the level's run. */
 import { PUZZLES_PER_LEVEL, type AgeBand } from '../../shared/progress';
 import { rng, shuffle } from '../../shared/rng';
 import {
@@ -25,7 +26,17 @@ import { scramble, spellWords, type SpellTier } from './spelling';
  */
 export type LevelDef =
   /** Tap a run of letters in order. `run` fixes the run length (Level 1: 4); otherwise it is the longest piece of chunkSizes(span, 7). */
-  | { kind: 'train'; name: string; from: string; to: string; lower?: boolean; guide?: boolean; run?: number }
+  | {
+      kind: 'train';
+      name: string;
+      from: string;
+      to: string;
+      lower?: boolean;
+      guide?: boolean;
+      run?: number;
+      /** Fixed runs, one per puzzle in order (Jumps levels): the letters to tap, upper case, in ABC order with gaps. */
+      runs?: readonly string[];
+    }
   /** Fill the gaps in a run of `window` letters: the same gaps and decoys on every puzzle. */
   | { kind: 'missing'; name: string; window: number; gaps: number; decoys: number }
   | { kind: 'match'; name: string; pairs: number; pool: 'lookalike' | 'all' | 'tricky' }
@@ -72,6 +83,11 @@ export const LEVELS: LevelDef[] = [
   { kind: 'spell', name: 'Longer words, with help', tier: 2, guide: true, decoys: 0 },
   { kind: 'spell', name: 'Longer words', tier: 2, guide: false, decoys: 0 },
   { kind: 'spell', name: 'Master builder', tier: 3, guide: false, decoys: 0 },
+  // Chapter 5: Letter jumps (critique P1 item 12). After the last level, so every saved level keeps its number.
+  // Jumps: 4 letters whose steps are 1, 2 and 3 in some order. Big jumps: 5 letters, every step 4 to 8, from A to D
+  // up to W to Z. Tapped in ABC order; a hint lights the run on an A to Z strip.
+  { kind: 'train', name: 'Jumps', from: 'A', to: 'Z', runs: ['ACFG', 'DFGJ', 'KMNQ', 'RSUX', 'HKLN', 'TWYZ'] },
+  { kind: 'train', name: 'Big jumps', from: 'A', to: 'Z', runs: ['AEIPW', 'BGMRY', 'CHLRW', 'DJOTZ', 'BFLQX', 'CJNTX'] },
 ];
 
 export const CHAPTERS: Chapter[] = [
@@ -79,6 +95,7 @@ export const CHAPTERS: Chapter[] = [
   { title: 'Big and small', note: 'match A with a', start: 7, count: 4 },
   { title: 'First sounds', note: 'what does it start with?', start: 11, count: 4 },
   { title: 'Spell it', note: 'build the word', start: 15, count: 9 },
+  { title: 'Letter jumps', note: 'some letters are missing', start: 24, count: 2 },
 ];
 
 /** Spelling levels count words built; every other level counts puzzles solved. */
@@ -104,6 +121,8 @@ export interface FillPrompt {
   guide?: boolean;
   /** train/missing: label like "A to G" */
   label?: string;
+  /** Jumps levels: the run has letters missing between its places (A C F G), tapped in ABC order. */
+  gaps?: boolean;
 }
 
 export interface MatchPrompt {
@@ -155,6 +174,7 @@ const spanOf = (def: Extract<LevelDef, { kind: 'train' }>) =>
 
 /** A train level's run length: Level 1's fixed 4, otherwise the longest piece today's chunks give (5 for A to J, 7 for A to Z). */
 export function trainRunLength(def: Extract<LevelDef, { kind: 'train' }>): number {
+  if (def.runs?.length) return def.runs[0].length;
   const span = spanOf(def).length;
   return Math.min(span, def.run ?? Math.max(...chunkSizes(span, MAX_TRAIN)));
 }
@@ -190,7 +210,28 @@ function freshTray(chars: string[], seen: Set<string>, rand: () => number): stri
   return order;
 }
 
+/**
+ * Jumps levels: puzzle k is `runs[k]`, with no seeded starts. The seed only scrambles each tray, so a resumed
+ * level shows the same puzzles.
+ */
+function jumpPuzzles(runs: readonly string[], rand: () => number): FillPrompt[] {
+  const seen = new Set<string>();
+  return Array.from({ length: PUZZLES_PER_LEVEL }, (_, k) => {
+    const cells = runs[k % runs.length].split('');
+    return {
+      kind: 'train',
+      cells,
+      given: cells.map(() => false),
+      tray: tiles(freshTray(cells, seen, rand), `t${k}-`),
+      guide: false,
+      label: `${cells[0]} to ${cells[cells.length - 1]}`,
+      gaps: true,
+    };
+  });
+}
+
 function trainPuzzles(def: Extract<LevelDef, { kind: 'train' }>, rand: () => number): FillPrompt[] {
+  if (def.runs?.length) return jumpPuzzles(def.runs, rand);
   const all = spanOf(def);
   const run = trainRunLength(def);
   const seen = new Set<string>();

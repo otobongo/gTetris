@@ -75,6 +75,56 @@ export function tapFill(p: FillPrompt, s: FillState, tileId: string): { state: F
   return { state: { placed }, result: 'correct' };
 }
 
+/* ---------- The train card (critique P1 item 11) ---------- */
+
+/** One brick place on the train card: a placed letter, the next letter, or the "?" that hides it. */
+export interface TrainCardCell {
+  ch: string;
+  kind: 'placed' | 'next' | 'unknown';
+  /** The next letter shown after a slip or a hint wears the hint's ring. */
+  ring: boolean;
+}
+
+export interface TrainCard {
+  /** Jumps levels: the card takes the full width. */
+  wide: boolean;
+  /** Practice: "Next" over the next letter, drawn as one big brick. */
+  practice: boolean;
+  /** Nothing while the run is done. */
+  cells: TrainCardCell[];
+  /** The run's name once it is done ("A to E", or "A C F G" on Jumps levels), else null. */
+  done: string | null;
+  /** The hidden status line for VoiceOver: empty once the run is done, as the help line says so. */
+  status: string;
+  /** Jumps levels after a hint: the A to Z strip above the card row. */
+  strip: boolean;
+}
+
+/**
+ * What the train card shows. Practice: "Next" and the first empty place's letter. Any other run: the last one or
+ * two placed letters, then a "?" place, which becomes the next letter's ringed brick after a slip or a hint
+ * (`revealed`) until that letter is placed. A finished run shows its name.
+ */
+export function trainCard(p: FillPrompt, s: FillState, opts: { practice: boolean; revealed: boolean; strip: boolean }): TrainCard {
+  const at = nextCell(p, s);
+  const wide = !!p.gaps;
+  if (at < 0) {
+    const done = p.gaps ? p.cells.join(' ') : `${p.cells[0]} to ${p.cells[p.cells.length - 1]}`;
+    return { wide, practice: opts.practice, cells: [], done, status: '', strip: false };
+  }
+  const ch = p.cells[at];
+  const strip = wide && opts.strip;
+  if (opts.practice) return { wide, practice: true, cells: [{ ch, kind: 'next', ring: false }], done: null, status: `Next: ${ch}`, strip };
+  const placed = p.cells.slice(Math.max(0, at - 2), at).map((c): TrainCardCell => ({ ch: c, kind: 'placed', ring: false }));
+  const last: TrainCardCell = opts.revealed ? { ch, kind: 'next', ring: true } : { ch: '?', kind: 'unknown', ring: false };
+  return { wide, practice: false, cells: [...placed, last], done: null, status: opts.revealed ? `Next letter: ${ch}` : 'Next letter: unknown', strip };
+}
+
+/** The A to Z strip on Jumps levels after a hint: every letter, with the run's own letters lit. */
+export function letterStrip(p: FillPrompt): { ch: string; lit: boolean }[] {
+  return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((ch) => ({ ch, lit: p.cells.some((c) => c.toUpperCase() === ch) }));
+}
+
 /* ---------- Practice: Level 1 for ages 3 to 4 ---------- */
 
 /** Ages 3 to 4 first learn to move and drop the letters, on Level 1 only (`level` is 1-based). From Level 2 the order counts. */

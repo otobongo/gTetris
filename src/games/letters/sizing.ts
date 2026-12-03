@@ -112,6 +112,20 @@ export function minViewHeight(rowH: number, t: TraySize): number {
   return PICTURE_MIN + 10 + rowH + 10 + HELP_ROW + trayHeight(t) + GAP * 3;
 }
 
+/** The train card's fixed height (critique P1 item 11). It sits with no top margin and never shrinks. */
+export const TRAIN_CARD_H = 158;
+
+/**
+ * The least height a train view needs: the fixed card in place of the shrinking picture, so a short screen
+ * scrolls the body instead of squashing the card.
+ */
+export function trainMinViewHeight(rowH: number, t: TraySize): number {
+  return TRAIN_CARD_H + rowH + 10 + HELP_ROW + trayHeight(t) + GAP * 3;
+}
+
+/** One cell of the A to Z strip on Jumps levels: 26 in a row across the card (13px on a 390 phone, 21 on the tablet). */
+export const stripCell = (innerW: number): number => Math.floor((innerW - 48) / 26);
+
 /* ---------- Big and small ---------- */
 
 /** Largest match tile: 64 on most screens, 56 on a short phone. */

@@ -18,6 +18,7 @@ import { PUZZLE_DATA } from '../src/games/slide/puzzles.data';
 import { solve } from '../src/games/slide/solver';
 import { CLEAR_MS, hardDrop as dropHardDrop, move as dropMove, rotate as dropRotate, step as dropStep, type GameState as DropGame } from '../src/games/drop/engine';
 import { puzzleGame } from '../src/games/drop/puzzles';
+import { LEVELS as LETTER_LEVELS } from '../src/games/letters/levels';
 
 export const STORAGE_KEY = 'brickwise:v2';
 
@@ -444,6 +445,16 @@ export async function lettersAnswer(page: Page): Promise<string[]> {
     if (!m) throw new Error(`No word on the picture: "${name}"`);
     return m[1].toUpperCase().split('');
   }
+  // Train levels name the run in the pill under the top bar. A Jumps level's run is not a range ("A to G" is
+  // A C F G), so it comes from the level's fixed runs and the puzzle on screen, the first in the saved queue.
+  const pill = page.locator('.lb-runpill');
+  if (await pill.count()) {
+    const level = Number(/#\/game\/letters\/(\d+)/.exec(page.url())?.[1]) - 1;
+    const def = LETTER_LEVELS[level];
+    if (def?.kind === 'train' && def.runs) return def.runs[(await savedRun(page, 'letters', level)).queue[0]].split('');
+    return letterRange((await pill.textContent()) ?? '');
+  }
+  // Missing letters keep their label card.
   return letterRange((await page.locator('.lb-picture--label').textContent()) ?? '');
 }
 

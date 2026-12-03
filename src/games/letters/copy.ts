@@ -1,13 +1,19 @@
 /* Letter Builder's child-facing lines for four-puzzle levels, exactly as brief section 9 words them.
    Spelling levels say "word" and "built" where the others say "puzzle" and "solved". */
 import { SOLVES_PER_LEVEL } from '../../shared/progress';
-import type { Prompt } from './levels';
+import { letterName } from '../../shared/speech';
+import type { FillPrompt, Prompt } from './levels';
+
+/** A train run's name as the card shows it once done: "A to E", or on Jumps levels its letters spaced, "A C F G". */
+export function runName(p: FillPrompt): string {
+  return p.gaps ? p.cells.join(' ') : `${p.cells[0]} to ${p.cells[p.cells.length - 1]}`;
+}
 
 /** The help line once a puzzle is solved (9.1 "Solved line"). */
 export function solvedLine(p: Prompt): string {
   switch (p.kind) {
     case 'train':
-      return `${p.cells[0]} to ${p.cells[p.cells.length - 1]}, all in order.`;
+      return `${runName(p)}, all in order.`;
     case 'missing':
       return 'Every gap is filled.';
     case 'match':
@@ -21,8 +27,29 @@ export function solvedLine(p: Prompt): string {
   }
 }
 
+/**
+ * The solved line as the top bar speaker and a tap on the help line say it (critique P1 item 4): letters by
+ * their spoken names ("ay to E, all in order.", "ay, C, F, G, all in order."), and the built word in lower
+ * case so it is said as a word ("You built sun."). The other kinds say their solved line as it is written.
+ */
+export function spokenSolved(p: Prompt): string {
+  switch (p.kind) {
+    case 'train': {
+      const names = p.cells.map(letterName);
+      return `${p.gaps ? names.join(', ') : `${names[0]} to ${names[names.length - 1]}`}, all in order.`;
+    }
+    case 'spell':
+      return `You built ${(p.word?.word ?? p.cells.join('')).toLowerCase()}.`;
+    default:
+      return solvedLine(p);
+  }
+}
+
 /** The help line after the first right tap of a row. */
 export const MID_LINE = 'What comes next?';
+
+/** Jumps levels: the line from the start and kept up the whole run, as the missing letters are the point (item 12). */
+export const GAP_LINE = 'Tap them in ABC order. Some letters are missing.';
 
 /** Practice (Level 1, ages 3 to 4): the puzzle's line, kept up the whole puzzle because any order goes in. */
 export const PRACTICE_LINE = 'Drag each letter to its place.';

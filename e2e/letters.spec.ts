@@ -250,20 +250,20 @@ test('finishing the last level shows the finished card, then the finished state 
       id: 'maya',
       name: 'Maya',
       ageBand: '5-6',
-      games: { letters: { stars: starsUpTo(23) }, escape: { stars: starsUpTo(31, 2) }, drop: { stars: starsUpTo(12, 2) } },
+      games: { letters: { stars: starsUpTo(25) }, escape: { stars: starsUpTo(31, 2) }, drop: { stars: starsUpTo(12, 2) } },
     },
   ]);
   await page.goto('/');
-  await expect(homeCard(page, 'Letter Builder')).toContainText('Level 24');
+  await expect(homeCard(page, 'Letter Builder')).toContainText('Level 26');
   await expect(homeCard(page, 'Brick Escape')).toContainText('All done');
   await homeCard(page, 'Letter Builder').click();
-  await expect(page).toHaveURL(/#\/game\/letters\/24$/);
+  await expect(page).toHaveURL(/#\/game\/letters\/26$/);
 
-  for (let n = 0; n < 4; n++) await buildAndGoOn(page, n, 'word');
+  for (let n = 0; n < 4; n++) await buildAndGoOn(page, n);
 
   const dialog = levelCard(page);
   await expect(dialog.getByRole('heading')).toHaveText('You finished every level!');
-  await expect(dialog).toContainText(`24 levels, ${23 * 3 + 3} of 72 stars.`);
+  await expect(dialog).toContainText(`26 levels, ${25 * 3 + 3} of 78 stars.`);
   // One button only.
   await expect(dialog.getByRole('link')).toHaveCount(1);
   await expect(dialog.getByRole('button')).toHaveCount(0);

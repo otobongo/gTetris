@@ -7,6 +7,25 @@
   --lb-r-frame: 36px;
   --lb-frame-top: #4a3ca8;
   --lb-fs-help: 17px;
+  /* The A to Z strip's unlit letters on the well: 6.7:1 (critique P1 item 12). */
+  --lb-strip-ink: #a59de6;
+}
+
+/* ---------- Train levels: the run's name in a pill under the top bar (critique P1 item 11) ---------- */
+/* 28px tall: with the column's 14px gap and the 158px card with no top margin, the train keeps its place. */
+.lb-runpill {
+  flex: none;
+  align-self: center;
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--bw-well);
+  color: var(--bw-text-2);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 /* ---------- Player strip ---------- */
@@ -91,6 +110,117 @@ button.lb-picture:active { transform: translateY(var(--bw-press-shift)); box-sha
 .lb-picture:focus-visible { outline: var(--bw-focus); outline-offset: 6px; }
 .lb-picture--label { cursor: default; }
 .lb-picture--label span { font-size: 44px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* The train card (critique P1 item 11): the next letter, in the picture frame's look. 230 x 158 and fixed, so a
+   short screen scrolls the body (sizing.ts trainMinViewHeight); full width on Jumps levels. Not a button. */
+.lb-traincard {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: 230px;
+  max-width: 100%;
+  height: 158px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--lb-r-frame);
+  background: linear-gradient(180deg, var(--lb-frame-top), var(--bw-panel));
+  box-shadow: inset 0 0 0 4px var(--bw-purple-top), 0 8px 0 var(--bw-purple-edge);
+}
+.lb-traincard.is-wide { width: 100%; }
+.lb-traincard.has-strip { gap: 12px; }
+.lb-traincard__next {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 20px;
+  color: var(--bw-text-2);
+}
+.lb-traincard__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* room for the studs on top */
+  padding-top: 6px;
+}
+/* Card bricks are the app's letter bricks at fixed sizes, with the tray's stud ratios (sizing.ts). */
+.lb-traincard__brick {
+  --tw: 56px;
+  --th: 60px;
+  --tfs: 36px;
+  --trad: 11px;
+  --stw: 14px;
+  --sth: 8px;
+  --stin: 10px;
+}
+.lb-traincard .lb-traincard__brick { cursor: default; }
+.lb-traincard__brick.is-big {
+  --tw: 80px;
+  --th: 84px;
+  --tfs: 52px;
+  --trad: 16px;
+  --stw: 21px;
+  --sth: 11px;
+  --stin: 14px;
+}
+/* The next letter, shown after a slip or a hint: ringed like the hint glow. */
+.lb-traincard__brick.is-ring { outline: 4px solid var(--bw-accent); outline-offset: 3px; }
+/* The place the next letter will show in. */
+.lb-traincard__unknown {
+  box-sizing: border-box;
+  width: 56px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  border: 3px dashed var(--bw-accent);
+  background: rgb(0 0 0 / 0.15);
+  color: var(--bw-yellow-top);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+}
+.lb-traincard__done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.lb-traincard__run { font-size: 36px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.lb-traincard__sub { font-size: 18px; font-weight: 800; line-height: 1.25; color: var(--bw-text-2); }
+
+/* Jumps levels after a hint: the A to Z strip, the run's letters lit as small bricks (item 12). */
+.lb-strip {
+  display: flex;
+  padding: 3px 0;
+  border-radius: 8px;
+  background: var(--bw-well);
+}
+.lb-strip__cell {
+  width: var(--lb-strip-cell);
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--lb-strip-ink);
+}
+.lb-strip.is-big .lb-strip__cell { font-size: 16px; }
+.lb-strip__cell.is-lit {
+  color: var(--bw-text);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
+  background: linear-gradient(160deg, var(--cl) -30%, var(--c) 45%, var(--cd) 140%);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.22);
+}
+/* The app's ink rule: dark letters on the light faces. */
+.lb-strip__cell.is-lit[data-brick='yellow'] { color: var(--bw-on-yellow); text-shadow: none; }
+.lb-strip__cell.is-lit[data-brick='teal'] { color: #033b38; text-shadow: none; }
+.lb-strip__cell.is-lit[data-brick='white'] { color: #262338; text-shadow: none; }
 .lb-art { height: 78cqh; width: auto; max-width: 92cqw; }
 .lb-emoji {
   font-size: 62cqh;
@@ -256,6 +386,11 @@ button.lb-brick:active:not(.is-dragging) { transform: rotate(var(--rot)) transla
 .lb-cell.is-given { filter: saturate(0.75) brightness(0.92); }
 .lb-cell.is-fresh { animation: lb-snap 0.28s var(--bw-ease); }
 .is-done .lb-cell { animation: lb-bounce 0.4s var(--bw-ease) both; animation-delay: calc(var(--i, 0) * 60ms + 0.5s); }
+/* The solved moment (critique P1 item 4): the solved bricks make one short hop, a rise and settle with no
+   overshoot (bw-hop in ui.css moves `translate`, so it adds to any transform). Once, 320ms, no fill. */
+.lb-fill.is-done .lb-slots,
+.lb-match.is-done .lb-tray,
+.lb-sound.is-done .lb-word { animation: bw-hop 320ms; }
 
 .lb-brick.is-wiggle { animation: wiggle 0.15s ease-in-out 3; }
 /* Practice: a tapped tray letter hops once in place, keeping its tilt, to ask for a drag. */
@@ -353,4 +488,8 @@ button.lb-brick:active:not(.is-dragging) { transform: rotate(var(--rot)) transla
 @media (prefers-reduced-motion: reduce) {
   .lb-view, .lb-cell.is-fresh, .is-done .lb-cell, .lb-brick.is-wiggle, .lb-brick.is-bounce, .lb-brick.is-hint { animation: none; }
   .lb-brick { transition: none; }
+  /* The solved hop becomes two 150ms fades; the duration beats the global 0.01ms rule in global.css. */
+  .lb-fill.is-done .lb-slots,
+  .lb-match.is-done .lb-tray,
+  .lb-sound.is-done .lb-word { animation: bw-hop-fade 300ms linear; animation-duration: 300ms !important; }
 }
