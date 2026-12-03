@@ -20,6 +20,7 @@ import { GAP_LINE } from './letters/copy';
 import { letterColor } from './letters/data';
 import LettersApp from './letters/LettersApp';
 import { LEVELS } from './letters/levels';
+import { PICTURE_MIN, TRAIN_CARD_H, minViewHeight, slotSize, trainMinViewHeight, traySize } from './letters/sizing';
 import SorterApp from './sorter/SorterApp';
 import { SHAPE_SVG, type ShapeId } from './sorter/shapes';
 
@@ -960,6 +961,34 @@ describe('Letter Builder: the run’s pill and the train card (item 11)', () => 
     type([ans[0]]);
     expect(cardRow()).toEqual([ans[0], '?']);
     expect(q('.lb-traincard__brick.is-big')).toBeNull();
+  });
+
+  it('a solved practice puzzle drops "Next" and shows the run done, as every train does', () => {
+    openLetters(0, '3-4');
+    const ans = answer(0);
+    type(ans);
+    expect(q('.lb-traincard__next')).toBeNull();
+    expect(q('.lb-traincard__run')!.textContent).toBe(`${ans[0]} to ${ans[ans.length - 1]}`);
+    expect(q('.lb-traincard__sub')!.textContent).toBe('All in order');
+    expect(cardStatus()).toBe('');
+  });
+
+  it('a train view’s least height holds the fixed 158 px card, so a short screen scrolls instead of squashing it', () => {
+    openLetters(1);
+    const n = answer(1).length;
+    const tray = traySize(n, 390);
+    const slots = slotSize(n, 390);
+    const min = q('.lb-fill')!.style.getPropertyValue('--lb-min');
+    expect(min).toBe(`${trainMinViewHeight(slots.h, tray)}px`);
+    expect(Number.parseFloat(min) - minViewHeight(slots.h, tray)).toBe(TRAIN_CARD_H - (PICTURE_MIN + 10));
+  });
+
+  it('missing letters keep the picture’s least height', () => {
+    openLetters(6);
+    const view = q('.lb-fill')!;
+    const cells = view.querySelector('.lb-slots')!.children.length;
+    const tiles = view.querySelector('.lb-tray')!.children.length;
+    expect(view.style.getPropertyValue('--lb-min')).toBe(`${minViewHeight(slotSize(cells, 390).h, traySize(tiles, 390))}px`);
   });
 
   it('a lower-case run (Level 5, a to m) names its run in the pill and draws its placed letters in lower case', () => {

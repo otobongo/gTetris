@@ -3,13 +3,14 @@
  * jumps.test.ts leave open: practice never rings or says "Next letter" even when a hint reveals, a slip on the very
  * first letter, a reveal on a finished run, the strip for a lower-case run, every one of the twelve runs through
  * the real puzzles (ABC order, no two neighbouring bricks the same colour, the solved and spoken lines), and the
- * same runs for every age band.
+ * same runs for every age band, and the strip's 26 cells fitting the card at every phone width.
  */
 import { describe, expect, it } from 'vitest';
 import { GAP_LINE, runName, solvedLine, spokenSolved } from './copy';
 import { letterColor } from './data';
 import { LEVELS, makePuzzles, type FillPrompt, type LevelDef } from './levels';
 import { letterStrip, newFill, tapFill, trainCard, type FillState } from './logic';
+import { innerWidth, stripCell } from './sizing';
 
 type TrainDef = Extract<LevelDef, { kind: 'train' }>;
 
@@ -143,5 +144,25 @@ describe('the twelve runs through the real puzzles', () => {
   it('plain trains on Levels 1 to 6 carry no gaps flag, so they keep their own help lines', () => {
     for (const level of [0, 1, 2, 3, 4, 5]) for (const p of makePuzzles(level, 3) as FillPrompt[]) expect(p.gaps, `Level ${level + 1}`).toBeUndefined();
     expect(GAP_LINE).not.toMatch(/[–—]/);
+  });
+});
+
+describe('the strip’s cells across every screen', () => {
+  // The card is full width on Jumps levels: the frame less the screen's 16 px gutters and the card's 8 px padding.
+  const room = (innerW: number) => innerW - 32 - 16;
+
+  it('26 cells always fit inside the card, from the narrowest phone to the widest, and on the tablet', () => {
+    for (let w = 280; w <= 430; w++) {
+      const innerW = innerWidth('phone', w);
+      expect(stripCell(innerW) * 26, `${w}px`).toBeLessThanOrEqual(room(innerW));
+    }
+    expect(stripCell(innerWidth('tablet', 834)) * 26).toBeLessThanOrEqual(room(596));
+  });
+
+  it('each cell is as wide as the card allows: one px more would overflow it', () => {
+    for (const innerW of [280, 320, 375, 390, 414, 430, 596]) {
+      expect((stripCell(innerW) + 1) * 26, `${innerW}px`).toBeGreaterThan(room(innerW));
+    }
+    expect([stripCell(375), stripCell(430)]).toEqual([12, 14]);
   });
 });
