@@ -169,6 +169,51 @@ describe('the reading', () => {
     expect(t.last()).toEqual({ reading: false, line: null });
   });
 
+  it('clears at once, with no 300 ms wait, when the voice ends part of the way through the titles', () => {
+    const t = setup();
+    t.reader.toggle();
+    t.voice.start(5);
+    t.voice.end();
+    expect(t.last()).toEqual({ reading: false, line: null });
+    vi.advanceTimersByTime(READ_SETTLE_MS * 2);
+    expect(t.states.filter((s) => !s.reading)).toHaveLength(1);
+  });
+
+  it('start() while reading does not start a second reading', () => {
+    const t = setup();
+    t.reader.start();
+    t.voice.start(2);
+    t.reader.start();
+    expect(t.voice.lines).toHaveLength(1);
+    expect(t.last()).toEqual({ reading: true, line: 2 });
+  });
+
+  it('a line from an earlier reading never rings a card in the next one', () => {
+    const t = setup();
+    t.reader.toggle();
+    const old = t.voice.onLine[0];
+    t.voice.start(2);
+    t.reader.toggle();
+    t.reader.toggle();
+    t.voice.start(0);
+    old(6);
+    expect(t.last()).toEqual({ reading: true, line: 0 });
+    old(null);
+    expect(t.last()).toEqual({ reading: true, line: 0 });
+  });
+
+  it('the 300 ms wait of a finished reading does not end a new reading started inside it', () => {
+    const t = setup();
+    t.reader.toggle();
+    t.voice.start(9);
+    t.voice.end();
+    t.reader.toggle(); // stops the ringed last card
+    t.reader.toggle(); // and starts again
+    t.voice.start(1);
+    vi.advanceTimersByTime(READ_SETTLE_MS * 2);
+    expect(t.last()).toEqual({ reading: true, line: 1 });
+  });
+
   it('stop() with nothing reading does nothing, and so cannot cut off other speech', () => {
     const t = setup();
     t.reader.stop();
@@ -246,6 +291,51 @@ describe('every way to stop it', () => {
     expect(t.last()).toEqual({ reading: false, line: null });
     vi.advanceTimersByTime(1000);
     expect(t.states.filter((s) => !s.reading)).toHaveLength(1);
+  });
+
+  it('after every stop, no card is ever ringed again by a late line, a late end or the 300 ms wait', () => {
+    const stops: [string, (t: ReturnType<typeof reading>) => void][] = [
+      ['speaker', (t) => t.reader.toggle()],
+      ['card', (t) => t.page.fire('pointerdown', { target: { card: true } })],
+      ['click', (t) => t.page.fire('click', { target: {} })],
+      ['Escape', (t) => t.page.fire('keydown', { key: 'Escape' })],
+      [
+        'hidden',
+        (t) => {
+          t.page.visibilityState = 'hidden';
+          t.page.fire('visibilitychange');
+        },
+      ],
+      [
+        'unmount',
+        (t) => {
+          t.detach();
+          t.reader.stop();
+        },
+      ],
+    ];
+    for (const [name, stopIt] of stops) {
+      const t = reading();
+      const onLine = t.voice.onLine[0];
+      stopIt(t);
+      const after = t.states.length;
+      onLine(9);
+      onLine(null);
+      vi.advanceTimersByTime(READ_SETTLE_MS * 3);
+      expect(t.states.slice(after), name).toEqual([]);
+      expect(t.last(), name).toEqual({ reading: false, line: null });
+    }
+  });
+
+  it('the page listens with capture, so a card that stops the event still stops the reading', () => {
+    const seen: { type: string; capture?: boolean }[] = [];
+    const page: ReadPage = {
+      addEventListener: (type, _fn, capture) => void seen.push({ type, capture }),
+      removeEventListener: () => {},
+    };
+    createReadAloud({ lines: TEN_LINES, speak: fakeVoice().speak, onChange: () => {} }).attach(page);
+    for (const type of ['pointerdown', 'click', 'keydown']) expect(seen).toContainEqual({ type, capture: true });
+    expect(seen.map((s) => s.type)).toContain('visibilitychange');
   });
 
   it('taps on a page with nothing being read change nothing', () => {

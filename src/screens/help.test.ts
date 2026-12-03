@@ -70,6 +70,18 @@ describe('Support: the contact line', () => {
   });
 });
 
+describe('Support: what is left as a placeholder', () => {
+  it('shows only the version placeholder, which this change keeps, and no other', () => {
+    const html = decode(renderAt('#/help'));
+    const left = html.match(/\[PLACEHOLDER[^\]]*\]/g) ?? [];
+    expect(left).toEqual(['[PLACEHOLDER: version number]']);
+  });
+
+  it('no longer has the status line for a missing address', () => {
+    expect(decode(renderAt('#/help'))).not.toContain('not set up yet');
+  });
+});
+
 describe('Support: the sand timer answer', () => {
   it('says ages 3 to 6, with and without accounts', () => {
     for (const active of [false, true]) {

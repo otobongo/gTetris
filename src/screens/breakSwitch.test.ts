@@ -7,7 +7,7 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { familyPin } from './logic/familyPin';
+import { PIN_ITEM, familyPin } from './logic/familyPin';
 import { SWITCH_INTRO, SWITCH_PASS_PATH, nextBreakView, type BreakEvent, type BreakView } from './logic/breakView';
 import { emptyState, progressStore } from '../shared/progress';
 import Break from './Break';
@@ -93,6 +93,24 @@ describe('Break with a sibling', () => {
     expect(html).toContain(SWITCH_INTRO);
     expect(html).not.toContain('What is');
     expect(html).toContain('Forgot the PIN?');
+  });
+
+  it('with the PIN locked, shows the lock line and a Check that cannot be pressed, with Cancel still there', async () => {
+    await familyPin.setPin('2580');
+    const record = JSON.parse(window.localStorage.getItem(PIN_ITEM)!);
+    window.localStorage.setItem(PIN_ITEM, JSON.stringify({ ...record, fails: 3, lockUntil: Date.now() + 30_000 }));
+    expect(familyPin.status().lockedForMs).toBeGreaterThan(0);
+    const html = renderBreak('switch');
+    expect(html).toContain(SWITCH_INTRO);
+    expect(html).toMatch(/Too many tries\. Try again in (30|29) seconds\./);
+    expect(html).toMatch(/<button type="submit"[^>]*disabled=""[^>]*>Check<\/button>/);
+    expect(html).toContain('>Cancel</button>');
+    expect(html).toContain('Forgot the PIN?');
+  });
+
+  it('shows no placeholder text on Break or on its switch check', () => {
+    expect(renderBreak()).not.toContain('PLACEHOLDER');
+    expect(renderBreak('switch')).not.toContain('PLACEHOLDER');
   });
 
   it('asks for the sum again once the PIN is gone', async () => {
