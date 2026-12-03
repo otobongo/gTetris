@@ -15,28 +15,35 @@ export interface SpeechLog {
   playing: string | null;
 }
 
-/** Replace the voice with the stub. Each line takes `lineMs` to play. */
-export async function stubSpeech(page: Page, { lineMs = 150 }: { lineMs?: number } = {}) {
-  await page.addInitScript((lineMs) => {
+/**
+ * Replace the voice with the stub. Each line takes `lineMs` to play, or, with `manual`, plays until the test
+ * calls advanceSpeech (the first line still starts by itself). Manual is for checking one line's state without
+ * racing a timer.
+ */
+export async function stubSpeech(page: Page, { lineMs = 150, manual = false }: { lineMs?: number; manual?: boolean } = {}) {
+  await page.addInitScript(({ lineMs, manual }) => {
     type U = { text: string; onstart?: () => void; onend?: () => void; onerror?: () => void };
     const log: SpeechLog = { spoken: [], cancels: 0, playing: null };
     (window as unknown as { __speech: SpeechLog }).__speech = log;
     let queue: U[] = [];
     let current: U | null = null;
     let timer: number | undefined;
+    const finish = () => {
+      const u = current;
+      current = null;
+      log.playing = null;
+      u?.onend?.();
+      next();
+    };
     const next = () => {
       if (current || !queue.length) return;
       const u = queue.shift()!;
       current = u;
       log.playing = u.text;
       u.onstart?.();
-      timer = window.setTimeout(() => {
-        current = null;
-        log.playing = null;
-        u.onend?.();
-        next();
-      }, lineMs);
+      if (!manual) timer = window.setTimeout(finish, lineMs);
     };
+    (window as unknown as { __speechAdvance: () => void }).__speechAdvance = finish;
     const voice = {
       speak: (u: U) => {
         log.spoken.push(u.text);
@@ -57,7 +64,13 @@ export async function stubSpeech(page: Page, { lineMs = 150 }: { lineMs?: number
       addEventListener: () => {},
     };
     Object.defineProperty(window, 'speechSynthesis', { configurable: true, get: () => voice });
-  }, lineMs);
+  }, { lineMs, manual });
+}
+
+/** With `manual` on: wait for a line to be playing, then end it, so the next one starts. */
+export async function advanceSpeech(page: Page): Promise<void> {
+  await page.waitForFunction(() => (window as unknown as { __speech: SpeechLog }).__speech.playing !== null);
+  await page.evaluate(() => (window as unknown as { __speechAdvance: () => void }).__speechAdvance());
 }
 
 /** What the stub has heard so far. */
