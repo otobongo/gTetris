@@ -74,6 +74,51 @@ describe('Brick Drop at the 6/7 boundary', () => {
   });
 });
 
+describe('every band in every mode, in both games', () => {
+  // Escape's base seconds, and the Drop stage whose goal rows give the same base time (3 rows x 15 s = 45 s)
+  const BASE = 45;
+  const drop = { goalRows: 3 };
+  type Row = { kind: 'off' | 'sand' | 'counted'; seconds: number };
+  const TABLE: Record<(typeof AGE_BANDS)[number], Record<'auto' | 'relaxed' | 'off', Row>> = {
+    '3-4': { auto: { kind: 'sand', seconds: 90 }, relaxed: { kind: 'sand', seconds: 90 }, off: { kind: 'off', seconds: 0 } },
+    '5-6': { auto: { kind: 'sand', seconds: 90 }, relaxed: { kind: 'sand', seconds: 90 }, off: { kind: 'off', seconds: 0 } },
+    '7-8': { auto: { kind: 'counted', seconds: 68 }, relaxed: { kind: 'sand', seconds: 68 }, off: { kind: 'off', seconds: 0 } },
+    '9-10': { auto: { kind: 'counted', seconds: 45 }, relaxed: { kind: 'sand', seconds: 45 }, off: { kind: 'off', seconds: 0 } },
+  };
+
+  for (const band of AGE_BANDS)
+    for (const mode of ['auto', 'relaxed', 'off'] as const) {
+      const row = TABLE[band][mode];
+      it(`ages ${band}, ${mode}: ${row.kind === 'off' ? 'no timer' : `${row.kind} over ${row.seconds} s`} in Brick Escape and Brick Drop alike`, () => {
+        const esc = clockFor(BASE, band, mode);
+        const plan = timerPlan(drop, mode, band);
+        expect(esc.kind).toBe(row.kind === 'sand' ? 'relaxed' : row.kind);
+        expect(plan.kind).toBe(row.kind === 'sand' ? 'relaxed' : row.kind === 'counted' ? 'countdown' : 'off');
+        expect(esc.seconds).toBe(row.seconds);
+        expect(esc.factor).toBe(CLOCK_FACTOR[band]);
+        if (plan.kind !== 'off') expect(plan.seconds).toBe(row.seconds);
+        // only a counted clock ever runs out, and only once its time is used up
+        for (const t of [0, row.seconds - 1, row.seconds, row.seconds * 3]) expect(ranOut(plan, t)).toBe(row.kind === 'counted' && t >= row.seconds);
+      });
+    }
+
+  it('the boundary is between 6 and 7: the last sand band and the first counted band sit side by side', () => {
+    const order = AGE_BANDS.map((b) => clockFor(BASE, b, 'auto').kind);
+    expect(order).toEqual(['relaxed', 'relaxed', 'counted', 'counted']);
+    expect(AGE_BANDS.map((b) => timerPlan(drop, 'auto', b).kind)).toEqual(['relaxed', 'relaxed', 'countdown', 'countdown']);
+    expect(AGE_BANDS.map((b) => CLOCK_FACTOR[b] === 0)).toEqual([true, true, false, false]);
+  });
+
+  it('every Drop stage gives ages 3 to 6 sand over twice its base time, never a countdown', () => {
+    for (const s of STAGES)
+      for (const band of ['3-4', '5-6'] as const) {
+        const plan = timerPlan(s, 'auto', band);
+        expect(plan).toEqual({ kind: 'relaxed', seconds: Math.round(s.goalRows * 15 * SAND_FACTOR) });
+        expect(ranOut(plan, 1_000_000)).toBe(false);
+      }
+  });
+});
+
 describe('Settings: the line under the game timer', () => {
   const SAND_AUTO = 'Ages 3 to 6 get a gentle sand timer. It never ends a game or costs a star.';
   const RELAXED = 'A gentle sand timer for fun. It never ends a game or costs a star.';

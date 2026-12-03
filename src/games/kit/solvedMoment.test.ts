@@ -26,6 +26,7 @@ import { spokenFor } from '../pattern/play';
 import { SOLVED_LINE } from '../slide/puzzles';
 import type { LevelRunApi } from './levelRun';
 import { PlayScreen } from './PlayScreen';
+import { LEVEL_CARD_DELAY_MS } from '../../shared/ui';
 
 const noop = () => {};
 const run = (phase: LevelRunApi<null>['phase']): LevelRunApi<null> => ({
@@ -178,10 +179,57 @@ describe('each game hops its own solved bricks', () => {
     expect(reducedOf(text)).toContain(`${sel} { animation: bw-hop-fade 300ms linear; }`);
   });
 
-  it('Pattern Train hops the finished train once its new car has arrived, never the leaving ghost', () => {
+  it('Pattern Train hops the finished train right away on a solve (no car arrives then), never the leaving ghost', () => {
     const text = css('../pattern/pattern.css');
-    expect(text).toContain('.bw-play.is-solved .pat-train:not(.pat-ghost) { animation: bw-hop 320ms calc(var(--bw-base) + 150ms); }');
+    expect(text).toContain('.bw-play.is-solved .pat-train:not(.pat-ghost) { animation: bw-hop 320ms; }');
     expect(reducedOf(text)).toContain('.bw-play.is-solved .pat-train:not(.pat-ghost) { animation: bw-hop-fade 300ms linear 150ms; }');
+  });
+
+  /*
+   * Decision 3 and brief section 0: the solved hop and the card's confetti never run at the same time. On the
+   * fourth solve the card opens LEVEL_CARD_DELAY_MS after the frame gets is-solved, so every hop, with any delay
+   * it has, must be over by then, in full motion and under reduced motion.
+   */
+  it('every hop, delay included, is over before the level card opens, so it never runs with the confetti', () => {
+    const tokens = css('../../styles/tokens.css');
+    const token = (name: string) => {
+      const m = new RegExp(`${name}:\\s*([\\d.]+)ms`).exec(tokens);
+      if (!m) throw new Error(`no ${name} in tokens.css`);
+      return Number(m[1]);
+    };
+    const ms = (t: string): number => {
+      if (t.startsWith('calc(')) {
+        const inner = t.slice(5, -1).replace(/var\((--[\w-]+)\)/g, (_, n: string) => `${token(n)}ms`);
+        return inner.split('+').reduce((sum, part) => sum + ms(part.trim()), 0);
+      }
+      return t.endsWith('ms') ? Number(t.slice(0, -2)) : Number(t.slice(0, -1)) * 1000;
+    };
+    const TIME = /calc\((?:[^()]|\([^()]*\))*\)|\b[\d.]+m?s\b/g;
+    let hops = 0;
+    for (const file of ['../mixer/mixer.css', '../numbers/numbers.css', '../math/calc.css', '../builder/builder.css', '../slide/slide.css', '../drop/drop.css', '../pattern/pattern.css']) {
+      for (const [, value] of css(file).matchAll(/animation:\s*([^;]+);/g)) {
+        // the animation list's entries, split at top-level commas only
+        const entries: string[] = [];
+        let depth = 0;
+        let at = 0;
+        for (let i = 0; i < value.length; i++) {
+          if (value[i] === '(') depth++;
+          else if (value[i] === ')') depth--;
+          else if (value[i] === ',' && depth === 0) {
+            entries.push(value.slice(at, i).trim());
+            at = i + 1;
+          }
+        }
+        entries.push(value.slice(at).trim());
+        for (const entry of entries.filter((e) => /^bw-hop(-fade)?\b/.test(e))) {
+          const [duration, delay = '0ms'] = entry.match(TIME) ?? [];
+          expect(duration, `${file}: ${entry}`).toBeDefined();
+          expect(ms(duration!) + ms(delay), `${file}: ${entry}`).toBeLessThanOrEqual(LEVEL_CARD_DELAY_MS);
+          hops++;
+        }
+      }
+    }
+    expect(hops).toBeGreaterThanOrEqual(14);
   });
 
   it('under reduced motion every opacity dip keeps its 300 ms past the global 0.01 ms rule', () => {

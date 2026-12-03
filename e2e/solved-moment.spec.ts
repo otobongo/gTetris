@@ -9,9 +9,13 @@ import {
   builderPicture,
   buildPicture,
   dots,
+  escapeBoard,
   escapePuzzleOnScreen,
+  levelCard,
   planDropPuzzle,
+  playEscapeBoard,
   playDropPuzzle,
+  recordSpeech,
   savedRun,
   seed,
   solveEscapeBoard,
@@ -134,3 +138,142 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     });
   });
 }
+
+/* ---------- The hop and the card's confetti never run together (brief section 0) ---------- */
+
+/**
+ * When the level card's confetti layer mounts, lists every hop animation still current on the page (running, or
+ * waiting out its delay). Decision 3 keeps the solved hop and the burst apart: the list must be empty.
+ */
+async function watchCardOpen(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __open: string[] | null };
+    w.__open = null;
+    new MutationObserver(() => {
+      if (w.__open || !document.querySelector('.bw-confetti')) return;
+      w.__open = document
+        .getAnimations()
+        .filter((a) => (a as CSSAnimation).animationName?.startsWith('bw-hop'))
+        .map((a) => `${(a as CSSAnimation).animationName} at ${Math.round(Number(a.currentTime))} ms of ${Math.round(Number(a.effect?.getComputedTiming().endTime))}`);
+    }).observe(document, { subtree: true, childList: true });
+  });
+  return () => page.evaluate(() => (window as unknown as { __open: string[] | null }).__open);
+}
+
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test.describe(`the fourth solve, motion ${motion}`, () => {
+    test.use({ reducedMotion: motion });
+    const tag = motion === 'reduce' ? ' @phone-only' : '';
+
+    for (const { game, cls, solve } of GAMES) {
+      test(`${game}: the solved bricks hop on the fourth solve, and the hop is over before the card's confetti starts${tag}`, async ({ page }) => {
+        const read = await watchAnimations(page);
+        const open = await watchCardOpen(page);
+        await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
+        await page.goto(`/#/game/${game}/1`);
+        for (let n = 0; n < 3; n++) {
+          await solve(page);
+          await expect(dots(page)).toHaveAttribute('aria-label', `Puzzle ${n + 1} of 4. ${n + 1} solved.`);
+          await page.getByRole('button', { name: 'Next puzzle' }).click();
+          await expect(page.locator('.bw-play.is-solved')).toHaveCount(0);
+        }
+        const hopsOf = async () => (await read()).filter((a) => a.name.startsWith('bw-hop') && a.cls.split(' ').includes(cls)).length;
+        const before = await hopsOf();
+        await solve(page);
+        await expect(levelCard(page).getByRole('heading')).toHaveText(/^You finished Level \d+$/); // a band may start past Level 1
+        await expect(page.locator('.bw-confetti')).toHaveCount(1);
+        expect(await open()).toEqual([]);
+        expect(await hopsOf()).toBe(before + 1);
+      });
+    }
+
+    test(`Brick Escape: the board hops on the fourth solve, and the hop is over before the card's confetti starts${tag}`, async ({ page }) => {
+      const read = await watchAnimations(page);
+      const open = await watchCardOpen(page);
+      await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
+      await page.goto('/#/game/escape/1');
+      for (let n = 0; n < 4; n++) {
+        await solveEscapeBoard(page, 0, await escapePuzzleOnScreen(page, 0));
+        if (n === 3) break;
+        await expect(dots(page)).toHaveAttribute('aria-label', `Puzzle ${n + 1} of 4. ${n + 1} solved.`);
+        await page.waitForTimeout(400);
+        await page.getByRole('button', { name: 'Next puzzle' }).click();
+      }
+      await expect(levelCard(page).getByRole('heading')).toHaveText('You finished Level 1');
+      await expect(page.locator('.bw-confetti')).toHaveCount(1);
+      expect(await open()).toEqual([]);
+      expect((await read()).filter((a) => a.name.startsWith('bw-hop') && a.cls.split(' ').includes('esc-board'))).toHaveLength(4);
+    });
+  });
+}
+
+/* ---------- Brick Escape and Brick Drop hop only once solved ---------- */
+
+test.describe('no hop while playing', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('Brick Escape: no hop on the board when the level opens or after a move, then one on the solve', async ({ page }) => {
+    const read = await watchAnimations(page);
+    await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
+    await page.goto('/#/game/escape/1');
+    const puzzle = await escapePuzzleOnScreen(page, 0);
+    await expect(page.locator('.esc.is-solved')).toHaveCount(0);
+    await page.waitForTimeout(500);
+    const { state } = await playEscapeBoard(page, 0, puzzle, { stopAfter: 1 });
+    await page.waitForTimeout(500);
+    expect((await read()).filter((a) => a.name.startsWith('bw-hop'))).toEqual([]);
+    await expect(page.locator('.esc.is-solved')).toHaveCount(0);
+    await playEscapeBoard(page, 0, puzzle, { from: state });
+    await expectOneHop(page, read, 'esc-board', 'bw-hop');
+    expect(escapeBoard(0, puzzle).rows).toBe(4);
+  });
+
+  test('Brick Drop: no hop on the well while bricks fall, then one on the solve', async ({ page }) => {
+    const read = await watchAnimations(page);
+    await page.clock.install();
+    await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
+    await page.goto('/#/game/drop/1');
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1_000);
+    await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
+    await expect(page.locator('.drop-say')).toContainText('Press any button to start.');
+    const plan = planDropPuzzle(0, (await savedRun(page, 'drop', 0)).queue[0]);
+    await playDropPuzzle(page, { ...plan, placements: plan.placements.slice(0, 1) });
+    await page.waitForTimeout(500);
+    expect((await read()).filter((a) => a.name.startsWith('bw-hop'))).toEqual([]);
+    await expect(page.locator('.drop-frame.is-solved')).toHaveCount(0);
+    await playDropPuzzle(page, { ...plan, placements: plan.placements.slice(1) });
+    await expect(dots(page)).toHaveAttribute('aria-label', 'Puzzle 1 of 4. 1 solved.');
+    await expectOneHop(page, read, 'drop-well', 'bw-hop');
+  });
+});
+
+/* ---------- The speaker says the solved line (item 4) ---------- */
+
+test('Brick Escape: once solved, the speaker says "All the bricks are out!"', async ({ page }) => {
+  const spoken = await recordSpeech(page);
+  await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
+  await page.goto('/#/game/escape/1');
+  const speaker = page.getByRole('button', { name: 'Hear the help line' });
+  await speaker.click();
+  await expect.poll(spoken).toHaveLength(1);
+  expect((await spoken())[0]).not.toBe('All the bricks are out!');
+  await solveEscapeBoard(page, 0, await escapePuzzleOnScreen(page, 0));
+  await expect(page.locator('.esc-help')).toHaveText('All the bricks are out!');
+  await speaker.click();
+  await expect.poll(async () => (await spoken()).slice(1)).toEqual(['All the bricks are out!']);
+});
+
+test('Brick Drop: once solved, the speaker says "You cleared 3 rows!"', async ({ page }) => {
+  const spoken = await recordSpeech(page);
+  await page.clock.install();
+  await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
+  await page.goto('/#/game/drop/1');
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1_000);
+  await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
+  await expect(page.locator('.drop-say')).toContainText('Press any button to start.');
+  await playDropPuzzle(page, planDropPuzzle(0, (await savedRun(page, 'drop', 0)).queue[0]));
+  await expect(dots(page)).toHaveAttribute('aria-label', 'Puzzle 1 of 4. 1 solved.');
+  const before = (await spoken()).length;
+  await page.getByRole('button', { name: 'Hear the help line' }).click();
+  await expect.poll(async () => (await spoken()).slice(before)).toEqual(['You cleared 3 rows!']);
+});

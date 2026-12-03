@@ -410,6 +410,72 @@ describe('the card’s burst and chime (decision 3)', () => {
     m.unmount();
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  it.each(['level', 'game'] as const)('%s done: each flying piece carries its own drift, rise, fall, turn and delay to the CSS', (kind) => {
+    mount(createElement(LevelCard, props({ celebrate: kind })));
+    const drawn = pieces();
+    const data = flying(kind);
+    expect(drawn).toHaveLength(data.length);
+    drawn.forEach((p, i) => {
+      const d = data[i];
+      expect(p.attrs.get('data-brick')).toBe(d.color);
+      expect(p.attrs.get('class')?.includes('is-one')).toBe(d.studs === 1);
+      // the rise is upward, so --y is the negative of it; the fall comes back down from the peak
+      expect(p.style['--y']).toBe(`${-d.rise}px`);
+      expect(Number.parseFloat(p.style['--y'])).toBeLessThan(0);
+      expect(p.style['--x']).toBe(`${d.drift}px`);
+      expect(p.style['--fall']).toBe(`${d.fall}px`);
+      expect(p.style['--r']).toBe(`${d.turn}deg`);
+      expect(p.style['--d']).toBe(`${d.delay}ms`);
+      expect(p.style['--x0']).toBe(`${Math.round(d.x0 * 330 * 100) / 100}px`);
+      expect(p.style['--t']).toBe(`${CONFETTI[kind].duration}ms`);
+    });
+  });
+
+  it('reduced motion: each still piece sits at its own place on the arc, with its own tilt', () => {
+    reduce(true);
+    mount(createElement(LevelCard, props({ celebrate: 'game' })));
+    const drawn = pieces();
+    const data = still('game');
+    drawn.forEach((p, i) => {
+      const d = data[i];
+      expect(p.style['--top']).toBe(`${Math.round((200 - d.lift) * 100) / 100}px`);
+      expect(p.style['--x0']).toBe(`${Math.round(d.x * (165 + 24) * 100) / 100}px`);
+      expect(p.style['--r']).toBe(`${d.tilt}deg`);
+      expect(p.style['--t']).toBe('1600ms');
+      expect(p.style['--d']).toBeUndefined();
+    });
+  });
+
+  it('a card drawn again mid-burst, with new props, keeps its burst: no second chime, and the layer still leaves on time', () => {
+    const root = createRoot(page.container as unknown as Element);
+    roots.push(() => act(() => root.unmount()));
+    act(() => root.render(createElement(LevelCard, props({ celebrate: 'level' }))));
+    expect(chimes).toBe(1);
+    wait(700);
+    // the game draws the card again with fresh handlers, as a parent re-render does
+    act(() => root.render(createElement(LevelCard, props({ celebrate: 'level', onClose: () => {}, primary: { label: 'Play Level 2', onClick: () => {} } }))));
+    expect(chimes).toBe(1);
+    expect(pieces()).toHaveLength(24);
+    wait(719);
+    expect(layer()).toBeDefined();
+    wait(1);
+    expect(layer()).toBeUndefined();
+    expect(chimes).toBe(1);
+  });
+
+  it('a fast close and a new card: the second card bursts and chimes on its own, and nothing is left running', () => {
+    const first = mount(createElement(LevelCard, props({ celebrate: 'level' })));
+    wait(100);
+    first.unmount();
+    expect(vi.getTimerCount()).toBe(0);
+    mount(createElement(LevelCard, props({ title: 'You finished Level 2', celebrate: 'level' })));
+    expect(chimes).toBe(2);
+    expect(pieces()).toHaveLength(24);
+    wait(1420);
+    expect(layer()).toBeUndefined();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 describe('sfx.done, the completed chime', () => {
@@ -456,6 +522,38 @@ describe('sfx.done, the completed chime', () => {
     // softer than the win jingle (triangle at 0.14)
     for (const n of notes) expect(n.peak).toBeLessThanOrEqual(0.07);
     expect(notes[3].peak).toBe(0.05);
+  });
+
+  it('follows Sounds alone: Sounds off with Voice on is silent, and Voice off with Sounds on still chimes', async () => {
+    // sound.ts keeps one AudioContext once made, so this case takes fresh copies of the sound and progress modules
+    vi.resetModules();
+    const { sfx } = await import('../sound');
+    const { progressStore } = await import('../progress');
+    let started = 0;
+    class FakeAudio {
+      state = 'running';
+      currentTime = 0;
+      destination = {};
+      createGain() {
+        const param = { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} };
+        return { gain: param, connect: (d: unknown) => d };
+      }
+      createOscillator() {
+        return { type: 'sine', frequency: { setValueAtTime() {} }, connect: (d: unknown) => d, start() { started++; }, stop() {} };
+      }
+    }
+    vi.stubGlobal('AudioContext', FakeAudio);
+
+    progressStore.setSetting('sound', false);
+    progressStore.setSetting('voice', true);
+    sfx.done();
+    expect(started).toBe(0);
+
+    progressStore.setSetting('sound', true);
+    progressStore.setSetting('voice', false);
+    sfx.done();
+    expect(started).toBe(4);
+    progressStore.setSetting('voice', true);
   });
 
   it('never throws, with Sounds off or on and no audio in the page', () => {
