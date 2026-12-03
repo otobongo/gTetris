@@ -74,8 +74,8 @@ describe('word list', () => {
 });
 
 describe('levels', () => {
-  it('has ~24 levels split exactly into chapters', () => {
-    expect(LEVELS.length).toBe(24);
+  it('has ~26 levels split exactly into chapters', () => {
+    expect(LEVELS.length).toBe(26);
     let at = 0;
     for (const c of CHAPTERS) {
       expect(c.start).toBe(at);

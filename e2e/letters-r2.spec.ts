@@ -209,10 +209,10 @@ test("finishing the first chapter saves Big A once, and leaves another game's du
   expect((await savedStickers(page)).l1.earnedAt).toBe(first.l1.earnedAt);
 });
 
-test("the game's last level saves its chapter's sticker with any still due @phone-only", async ({ page }) => {
+test("Level 24, the end of Spell it, saves its chapter's sticker with any still due @phone-only", async ({ page }) => {
   await open(page, '9-10', 23);
   await finishLevel(page);
-  await expect(levelCard(page).getByRole('heading')).toHaveText('You finished every level!');
+  await expect(levelCard(page).getByRole('heading')).toHaveText('You finished Level 24');
   expect(Object.keys(await savedStickers(page)).sort()).toEqual(['l1', 'l2', 'l3', 'l4']);
 });
 

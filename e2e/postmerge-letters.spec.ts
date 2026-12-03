@@ -66,7 +66,7 @@ test('finishing the last level of the first chapter shows Big A on the card and 
   expect(Object.keys(state.players[0].stickers)).toEqual(['l1']);
 });
 
-test("the game's last level shows its chapter's sticker on the finished-game card", async ({ page }) => {
+test("the last spelling level shows its chapter's sticker on its level card", async ({ page }) => {
   await seed(page, [{ id: 'leo', name: 'Leo', ageBand: '9-10', games: { letters: { stars: starsUpTo(23) } } }]);
   // The first three chapters' stickers are already in the book, so the last chapter's is the new one.
   await page.addInitScript((key) => {
@@ -84,7 +84,7 @@ test("the game's last level shows its chapter's sticker on the finished-game car
     await page.getByRole('button', { name: 'Next word' }).click();
   }
   const card = levelCard(page);
-  await expect(card.getByRole('heading')).toHaveText('You finished every level!');
+  await expect(card.getByRole('heading')).toHaveText('You finished Level 24');
   await expect(card).toContainText('New sticker: Pencil.');
   expect(Object.keys((await savedState(page)).players[0].stickers).sort()).toEqual(['l1', 'l2', 'l3', 'l4']);
 });

@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
-<style>body{margin:0} button:focus-visible, a:focus-visible { outline: 3px solid #ffc21a; outline-offset: 2px; } @keyframes bw-fade { from { opacity: 0; } } @keyframes bw-card-in { from { opacity: 0; transform: scale(0.96); } } .bw-appear { animation: bw-fade 150ms linear; } .bw-card { animation: bw-card-in 200ms cubic-bezier(0.16,1,0.3,1); } .bw-dot { transition: width 200ms cubic-bezier(0.16,1,0.3,1); } .bw-dot-fill { transition: transform 350ms cubic-bezier(0.16,1,0.3,1); } @media (prefers-reduced-motion: reduce) { .bw-card { animation: bw-fade 150ms linear; } .bw-dot { transition: none; } .bw-dot-fill { transition: opacity 150ms linear; } .sort-piece[data-drag="false"] { transform: none !important; transition: opacity 150ms linear !important; } .sort-hole { transform: none !important; } .sort-well[data-pick-first="true"] { box-shadow: 0 0 0 4px #ffc21a, inset 0 4px 10px rgba(0,0,0,0.45) !important; } }</style>
+<style>body{margin:0} button:focus-visible, a:focus-visible { outline: 3px solid #ffc21a; outline-offset: 2px; } @keyframes bw-fade { from { opacity: 0; } } @keyframes bw-card-in { from { opacity: 0; transform: scale(0.96); } } @keyframes bw-hop { 0% { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 40% { translate: 0 -8px; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } 100% { translate: 0 0; } } @keyframes bw-hop-fade { 50% { opacity: 0.6; } } @keyframes sort-land { from { transform: scale(1.08); } } @keyframes bw-confetti { 0% { transform: translate(0, 0) rotate(0deg); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 8% { opacity: 1; } 35% { transform: translate(calc(var(--x) * 0.55), var(--y)) rotate(calc(var(--r) / 3)); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4); } 80% { opacity: 1; } 100% { transform: translate(var(--x), calc(var(--y) + var(--fall))) rotate(var(--r)); opacity: 0; } } @keyframes bw-fade-out { to { opacity: 0; } } .bw-confetti__piece { position: absolute; left: calc(50% + var(--x0)); top: var(--top); width: 14px; height: 9px; margin-left: -7px; border-radius: 2px; background: var(--c); box-shadow: inset 0 -2px 0 var(--cd), inset 0 1px 0 var(--cl); animation: bw-confetti var(--t) linear var(--d) both; } .bw-confetti__piece::before { content: ''; position: absolute; left: 2px; top: -3px; width: 4px; height: 3px; border-radius: 1.5px 1.5px 0 0; background: var(--c); box-shadow: 6px 0 0 var(--c); } .bw-confetti__piece.is-one { width: 8px; margin-left: -4px; } .bw-confetti__piece.is-one::before { box-shadow: none; } .bw-confetti__piece.is-still { transform: rotate(var(--r)); animation: bw-fade 150ms linear both, bw-fade-out 150ms linear calc(var(--t) - 150ms) forwards; } .bw-appear { animation: bw-fade 150ms linear; } .bw-card { animation: bw-card-in 200ms cubic-bezier(0.16,1,0.3,1); } .bw-dot { transition: width 200ms cubic-bezier(0.16,1,0.3,1); } .bw-dot-fill { transition: transform 350ms cubic-bezier(0.16,1,0.3,1); } @media (prefers-reduced-motion: reduce) { .bw-card { animation: bw-fade 150ms linear; } .bw-dot { transition: none; } .bw-dot-fill { transition: opacity 150ms linear; } .sort-piece[data-drag="false"] { transform: none !important; transition: opacity 150ms linear !important; } .sort-hole { transform: none !important; } .sort-well[data-pick-first="true"] { box-shadow: 0 0 0 4px #ffc21a, inset 0 4px 10px rgba(0,0,0,0.45) !important; } }</style>
 </helmet>
 <div style="width: {{w}}px; height: {{h}}px; overflow: hidden; background: radial-gradient(120% 80% at 50% 15%, #33278a, #1a1246); font-family: 'Baloo 2', system-ui, sans-serif; color: #ffffff;">
 <div style="zoom: {{z}}; width: {{iw}}px; height: {{ih}}px; box-sizing: border-box; padding: 20px 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 14px; position: relative;">
@@ -57,7 +57,14 @@
 <sc-for list="{{holes}}" as="h" hint-placeholder-count="5">
 <sc-if value="{{h.open}}" hint-placeholder-val="{{ true }}">
 <button class="sort-hole" onClick="{{h.tap}}" data-hole="{{h.key}}" aria-label="{{h.label}}" style="border: 0; padding: 0; cursor: pointer; width: {{holeSize}}px; height: {{holeSize}}px; border-radius: 22px; display: grid; place-items: center; transition: box-shadow 200ms cubic-bezier(0.16,1,0.3,1), background 200ms cubic-bezier(0.16,1,0.3,1); {{h.wrap}}">
-<span style="width: {{holeShape}}px; height: {{holeShape}}px; {{h.style}}"></span>
+<svg width="{{holeShape}}" height="{{holeShape}}" viewBox="0 0 100 100" aria-hidden="true" style="display: block;">
+<defs>
+<linearGradient id="{{h.shadeId}}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121034"></stop><stop offset="0.4" stop-color="#1d1550"></stop><stop offset="1" stop-color="#1d1550"></stop></linearGradient>
+<clipPath id="{{h.clipId}}"><path d="{{h.d}}"></path></clipPath>
+</defs>
+<path d="{{h.d}}" fill="{{h.shade}}"></path>
+<path d="{{h.d}}" fill="none" stroke="{{h.rim}}" stroke-width="10" stroke-linejoin="round" vector-effect="non-scaling-stroke" clip-path="{{h.clip}}"></path>
+</svg>
 </button>
 </sc-if>
 <sc-if value="{{h.filled}}" hint-placeholder-val="{{ false }}">
@@ -108,7 +115,16 @@
 
 <sc-if value="{{cardOpen}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; background: rgba(10,6,30,0.65); display: grid; place-items: center; padding: 16px;">
-<div class="bw-card" role="dialog" aria-modal="true" aria-labelledby="sort-card-title" aria-describedby="{{cardDescribedBy}}" style="width: 100%; max-width: 330px; box-sizing: border-box; text-align: center; padding: 24px 20px 20px; border-radius: 26px; background: linear-gradient(180deg, #5444b8, #3a2d8f); box-shadow: 0 8px 0 #241a63; color: #ffffff;">
+<!-- Brick confetti (critique P1 item 3): the scrim's first child, behind the card, once when a level's card opens. It never
+     covers a button or takes a tap. The finished state of a later visit (gameDone) has none. -->
+<sc-if value="{{showConfetti}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;">
+<sc-for list="{{confetti}}" as="c" hint-placeholder-count="24">
+<span class="bw-confetti__piece {{c.cls}}" style="{{c.style}}"></span>
+</sc-for>
+</div>
+</sc-if>
+<div class="bw-card" role="dialog" aria-modal="true" aria-labelledby="sort-card-title" aria-describedby="{{cardDescribedBy}}" style="position: relative; z-index: 1; width: 100%; max-width: 330px; box-sizing: border-box; text-align: center; padding: 24px 20px 20px; border-radius: 26px; background: linear-gradient(180deg, #5444b8, #3a2d8f); box-shadow: 0 8px 0 #241a63; color: #ffffff;">
 <h2 id="sort-card-title" style="margin: 0; font-size: 32px; font-weight: 800; line-height: 1.1; text-wrap: balance;">{{cardTitle}}</h2>
 <div role="img" aria-label="{{starsLabel}}" style="display: flex; justify-content: center; align-items: center; gap: {{starsgap}}px; margin: 10px 0;">
 <sc-for list="{{stars}}" as="s" hint-placeholder-count="3">
@@ -151,7 +167,7 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","phoneShort","tablet"],"default":"phone"},"level":{"editor":"enum","options":["1","3","5","7","9"],"default":"3"},"puzzle":{"editor":"enum","options":["1","2","3","4"],"default":"3"},"moment":{"editor":"enum","options":["play","pickFirst","picked","wrong","target","solved","stuck","levelDone","gameDone"],"default":"play"},"sticker":{"editor":"enum","options":["none","new"],"default":"none"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","phoneShort","tablet"],"default":"phone"},"level":{"editor":"enum","options":["1","3","5","7","9"],"default":"3"},"puzzle":{"editor":"enum","options":["1","2","3","4"],"default":"3"},"moment":{"editor":"enum","options":["play","pickFirst","picked","wrong","target","solved","stuck","levelDone","gameDone"],"default":"play"},"sticker":{"editor":"enum","options":["none","new"],"default":"none"},"motion":{"editor":"enum","options":["full","reduced"],"default":"full"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -174,6 +190,29 @@ class Component extends DCLogic {
   // The --brick-* base colours.
   colors() {
     return { yellow: '#ffc21a', red: '#f03a3a', blue: '#2f8cff', green: '#1fb53c', pink: '#ff5fb4', purple: '#9b4dff' };
+  }
+  // An empty hole's rim: the colour's light shade (--brick-*-light), 3:1 or more on the recess and the panel.
+  rims() {
+    return { yellow: '#ffe266', red: '#ff7a6e', blue: '#7cc0ff', green: '#5fe06e', pink: '#ff9fd4', purple: '#c79bff' };
+  }
+  // Each shape's outline in a 0 to 100 box, the same points as the clip-paths above (src/games/sorter/shapes.ts SHAPE_SVG).
+  holePath(shape) {
+    var rect = function (x, y, w, h, r) {
+      return 'M' + (x + r) + ' ' + y + 'H' + (x + w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + w) + ' ' + (y + r) + 'V' + (y + h - r) +
+        'A' + r + ' ' + r + ' 0 0 1 ' + (x + w - r) + ' ' + (y + h) + 'H' + (x + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + h - r) +
+        'V' + (y + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + r) + ' ' + y + 'Z';
+    };
+    var poly = function (pts) { return 'M' + pts.split(' ').join(' L') + 'Z'; };
+    return {
+      circle: 'M50 0A50 50 0 1 1 50 100A50 50 0 1 1 50 0Z',
+      square: rect(0, 0, 100, 100, 8.6),
+      rectangle: rect(0, 22, 100, 56, 8.6),
+      triangle: poly('50,4 98,94 2,94'),
+      star: poly('50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35'),
+      hexagon: poly('25,3 75,3 100,50 75,97 25,97 0,50'),
+      diamond: poly('50,0 90,50 50,100 10,50'),
+      pentagon: poly('50,2 98,38 80,96 20,96 2,38')
+    }[shape];
   }
   // All 9 levels, 6 puzzles each (brief 4.2). Puzzle 1 of Levels 1 to 5 is the old board's set (Level 5's green pieces are yellow, 9.4).
   // Levels 1 to 8 take at most one shape per family; colour sets avoid red with green, blue with purple, red with pink and blue with green.
@@ -243,7 +282,60 @@ class Component extends DCLogic {
   }
   leverKey() {
     var p = this.props || {};
-    return [p.level, p.puzzle, p.moment].join('|');
+    return [p.level, p.puzzle, p.moment, p.motion].join('|');
+  }
+  // The motion lever, or the viewer's own Reduce Motion setting.
+  still() {
+    if ((this.props || {}).motion === 'reduced') return true;
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  // Brick confetti behind the level card (critique P1 item 3, src/shared/ui/Confetti.tsx): the same counts, sizes,
+  // colours, ranges and timing; positions come from this board's own seed. Level done: 24 pieces (17 two-stud, 7
+  // one-stud), 1200ms, delay 0 to 120, rise 110 to 180, drift 40 to 170, fall 280 to 380. Game done: 40 (28 and 12),
+  // 1600ms, delay 0 to 160, rise 150 to 240, drift 60 to 220, fall 320 to 440. Turn 180 to 540 either way. Under
+  // Reduce Motion: 14 or 20 still pieces on an arc 24 to 96px above the card, tilted -30 to 30, faded in and out.
+  confetti(kind, still, top, cardW) {
+    var spec = kind === 'game'
+      ? { seed: 47, two: still ? 14 : 28, one: still ? 6 : 12, t: 1600, delay: [0, 160], rise: [150, 240], drift: [60, 220], fall: [320, 440] }
+      : { seed: 31, two: still ? 10 : 17, one: still ? 4 : 7, t: 1200, delay: [0, 120], rise: [110, 180], drift: [40, 170], fall: [280, 380] };
+    var a = spec.seed + (still ? 1000 : 0);
+    var rand = function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    var pick = function (r) { return Math.round((r[0] + rand() * (r[1] - r[0])) * 10) / 10; };
+    // The --brick-* base, light and dark tones; no purple, white or black, which vanish on the scrim.
+    var pal = {
+      red: ['#f03a3a', '#ff7a6e', '#b51f27'], yellow: ['#ffc21a', '#ffe266', '#d48a00'], green: ['#1fb53c', '#5fe06e', '#0f7a26'],
+      blue: ['#2f8cff', '#7cc0ff', '#1557c4'], orange: ['#ff7a1a', '#ffab5e', '#c4500a'], pink: ['#ff5fb4', '#ff9fd4', '#c72f84'],
+      teal: ['#14c8c0', '#6aeee4', '#0b8c87']
+    };
+    var colors = Object.keys(pal);
+    var count = spec.two + spec.one;
+    var out = [];
+    for (var i = 0; i < count; i++) {
+      var c = pal[colors[Math.floor(rand() * colors.length)]];
+      var one = Math.floor(i * spec.one / count) !== Math.floor((i + 1) * spec.one / count);
+      var vars = '--c: ' + c[0] + '; --cl: ' + c[1] + '; --cd: ' + c[2] + '; --t: ' + spec.t + 'ms; ';
+      if (still) {
+        var x = -1 + 2 * i / (count - 1);
+        out.push({
+          cls: 'is-still' + (one ? ' is-one' : ''),
+          style: vars + '--x0: ' + Math.round(x * (cardW / 2 + 24)) + 'px; --top: ' + Math.round(top - (24 + 72 * (1 - x * x))) + 'px; --r: ' + pick([-30, 30]) + 'deg;'
+        });
+      } else {
+        var x0 = -0.3 + rand() * 0.6;
+        var away = x0 < 0 ? -1 : 1;
+        out.push({
+          cls: one ? 'is-one' : '',
+          style: vars + '--x0: ' + Math.round(x0 * cardW) + 'px; --top: ' + Math.round(top + 12) + 'px; --x: ' + away * pick(spec.drift) + 'px; --y: ' + -pick(spec.rise) +
+            'px; --fall: ' + pick(spec.fall) + 'px; --r: ' + (rand() < 0.5 ? -1 : 1) * pick([180, 540]) + 'deg; --d: ' + Math.round(pick(spec.delay)) + 'ms;'
+        });
+      }
+    }
+    return out;
   }
   freshPuzzle() { return { picked: null, placed: {}, wrongHole: null, shake: 0, last: null, drag: null, wrongLine: null, seen: {}, wrongTaps: 0, idle: 0, offer: false, note: '', pickFirst: false, nudge: false, slipsBy: {} }; }
   name(pc, colorMatters) { return colorMatters ? pc.color + ' ' + pc.shape : pc.shape; }
@@ -379,6 +471,7 @@ class Component extends DCLogic {
     var finished = m === 'gameDone';
     var solvedNow = m === 'solved' || m === 'lastSolved' || m === 'levelDone' || finished;
     var playing = m === 'play';
+    var still = this.still();
     var byId = {};
     B.pieces.forEach(function (pc) { byId[pc.id] = pc; });
     var last = s.last ? byId[s.last] : null;
@@ -450,11 +543,13 @@ class Component extends DCLogic {
       // centres its holes over the tray, so no drag is from the far side. The finished state shows the empty
       // holes panel and tray.
       holesbox: 'grid-template-columns: repeat(' + (finished ? 3 : Math.min(B.holes.length, 3)) + ', calc((100% - ' + (short ? 20 : 28) + 'px) / 3));' +
-        (finished ? ' min-height: 198px;' : ''),
+        (finished ? ' min-height: 198px;' : '') +
+        // The solved moment (item 4): the filled shapes make one 320ms hop, a rise and settle with no overshoot;
+        // under Reduce Motion (or the motion lever) two 150ms fades instead.
+        (m === 'solved' || m === 'levelDone' ? (still ? ' animation: bw-hop-fade 300ms linear;' : ' animation: bw-hop 320ms;') : ''),
       holes: finished ? [] : B.holes.map(function (pc) {
         var filled = !!s.placed[pc.id];
         var wrong = s.wrongHole === pc.id;
-        var hex = K[pc.color];
         return {
           key: pc.id, open: !filled, filled: filled,
           label: filled ? 'Filled ' + self.name(pc, cm) + ' hole' : self.name(pc, cm) + ' hole',
@@ -462,8 +557,14 @@ class Component extends DCLogic {
             ? 'transform: translateX(' + s.shake + 'px); background: rgba(255,77,94,0.35); box-shadow: 0 0 0 4px #ff4d5e;'
             : targetId === pc.id ? 'background: rgba(0,0,0,0.12); box-shadow: 0 0 0 4px #ffc21a;'
             : filled ? 'background: rgba(0,0,0,0.12); box-shadow: 0 0 0 3px rgba(255,255,255,0.6);' : 'background: rgba(0,0,0,0.12);',
-          // A hole is drawn in its own colour, sunk in so it still reads as empty.
-          style: filled ? pieceLook(pc) : S[pc.shape].clip + ' background: ' + hex + '; box-shadow: inset 0 10px 14px rgba(0,0,0,0.55), inset 0 -2px 0 rgba(255,255,255,0.25);',
+          // A filled hole holds the solid piece. An empty one is a dark recess cut to the piece's exact shape
+          // (--bw-display at the lip to --bw-well), with a 5px rim in the colour's light shade inside its edge:
+          // a 10px stroke clipped by the same shape (critique P1 item 1).
+          // The piece that just landed settles from 108% over 200ms; under Reduce Motion it fades in over 150ms.
+          style: filled ? pieceLook(pc) + (playing && s.last === pc.id ? (still ? ' animation: bw-fade 150ms linear;' : ' animation: sort-land 200ms cubic-bezier(0.16,1,0.3,1);') : '') : '',
+          d: self.holePath(pc.shape), rim: self.rims()[pc.color],
+          shadeId: 'sort-shade-' + pc.id, clipId: 'sort-clip-' + pc.id,
+          shade: 'url(#sort-shade-' + pc.id + ')', clip: 'url(#sort-clip-' + pc.id + ')',
           tap: function () {
             var cs = self.st();
             if (cs.moment !== 'play' || cs.placed[pc.id]) return;
@@ -551,6 +652,10 @@ class Component extends DCLogic {
         self.put(Object.assign(self.freshPuzzle(), { puzzle: cs.puzzle + 1, moment: 'play' }));
       },
       cardOpen: m === 'levelDone' || finished,
+      // Brick confetti behind the card, once, when a level's card opens (critique P1 item 3): the game-done burst after
+      // Level 9, never on the finished state of a later visit (gameDone).
+      showConfetti: m === 'levelDone',
+      confetti: m === 'levelDone' ? this.confetti(lastOfGame ? 'game' : 'level', still, (tablet ? 853 : short ? 667 : 844) / 2 - (this.props.sticker === 'new' ? 196 : 166), 330) : [],
       // A level that earns a sticker shows it on the card (decision 19): Shape Sorter's first, from src/screens/logic/stickers.ts.
       showSticker: m === 'levelDone' && this.props.sticker === 'new',
       stickerName: this.firstSticker().name,

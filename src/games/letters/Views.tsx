@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MutableRefObject, type ReactNode } from 'react';
 import { letterName, say } from '../../shared/speech';
 import { sfx } from '../../shared/sound';
-import { useLayout } from '../../shared/ui';
+import { cx, useLayout } from '../../shared/ui';
 import { LetterBrick, StaticBrick, type DropAt } from './Brick';
 import { letterColor } from './data';
 import { DRAG_NOTE, MID_LINE, solvedLine } from './copy';
@@ -13,6 +13,7 @@ import {
   hintFill,
   hintMatch,
   hintSound,
+  letterStrip,
   matchDone,
   newFill,
   newMatch,
@@ -21,9 +22,11 @@ import {
   tapFill,
   tapMatch,
   tileForKey,
+  trainCard,
   usedIds,
+  type TrainCard,
 } from './logic';
-import { isShortScreen, matchTraySize, minViewHeight, slotSize, traySize, type SlotSize, type TraySize } from './sizing';
+import { isShortScreen, matchTraySize, minViewHeight, slotSize, stripCell, trainMinViewHeight, traySize, type SlotSize, type TraySize } from './sizing';
 
 export interface ViewProps<P> {
   prompt: P;
@@ -55,6 +58,11 @@ export interface ViewProps<P> {
    * Null or absent (Voice off) leaves the line as plain text.
    */
   helpSpeech?: string | null;
+  /**
+   * This solve finishes the level (FillView only): the level card's chime follows, so the view leaves out its own
+   * good sound after the solve and keeps the spoken cheer (critique P1 item 3).
+   */
+  lastPuzzle?: boolean;
 }
 
 /** Smallest slot that can be a real button. Below it the answer row is a plain list. */
@@ -408,9 +416,64 @@ function Ghost({ ch }: { ch: string }) {
 
 const rotFor = (i: number) => (i % 2 ? 3 : -3);
 
+/**
+ * The train card (critique P1 item 11): what goes next, under the run's name in its pill. Practice shows "Next"
+ * over the next letter; any other run the last placed letters and a "?" that a slip or a hint turns into the
+ * ringed next letter. Jumps levels are full width and, after a hint, light the run on an A to Z strip. The drawn
+ * bricks are hidden from VoiceOver; the status line inside says the same.
+ */
+function TrainCardView({ card, prompt, innerW }: { card: TrainCard; prompt: FillPrompt; innerW: number }) {
+  const cell = stripCell(innerW);
+  return (
+    <div className={cx('lb-traincard', card.wide && 'is-wide', card.strip && 'has-strip')}>
+      <p className="lb-sr" role="status">
+        {card.status}
+      </p>
+      {card.practice && !card.done && (
+        <span className="lb-traincard__next" aria-hidden="true">
+          Next
+        </span>
+      )}
+      {card.strip && (
+        <div className={cx('lb-strip', cell >= 20 && 'is-big')} aria-hidden="true" style={{ '--lb-strip-cell': px(cell) } as CSSProperties}>
+          {letterStrip(prompt).map((a) => (
+            <span key={a.ch} className={cx('lb-strip__cell', a.lit && 'is-lit')} data-brick={a.lit ? letterColor(a.ch) : undefined}>
+              {a.ch}
+            </span>
+          ))}
+        </div>
+      )}
+      {card.done ? (
+        <div className="lb-traincard__done" aria-hidden="true">
+          <span className="lb-traincard__run">{card.done}</span>
+          <span className="lb-traincard__sub">All in order</span>
+        </div>
+      ) : (
+        <div className="lb-traincard__row" aria-hidden="true">
+          {card.cells.map((c, i) =>
+            c.kind === 'unknown' ? (
+              <span key={`${i}?`} className="lb-traincard__unknown">
+                ?
+              </span>
+            ) : (
+              <span
+                key={`${i}${c.ch}`}
+                className={cx('lb-brick lb-brick--tile lb-traincard__brick', card.practice && 'is-big', c.ring && 'is-ring')}
+                data-brick={letterColor(c.ch)}
+              >
+                <span className="lb-brick__ch">{c.ch}</span>
+              </span>
+            ),
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ---------- Train, missing letters, spelling ---------- */
 
-export function FillView({ prompt: p, active, onSlip, onProgress, onDone, hintRef, hint, innerW, instruction, helpOverride, offer, slot, practice = false, helpSpeech }: ViewProps<FillPrompt>) {
+export function FillView({ prompt: p, active, onSlip, onProgress, onDone, hintRef, hint, innerW, instruction, helpOverride, offer, slot, practice = false, helpSpeech, lastPuzzle = false }: ViewProps<FillPrompt>) {
   const later = useLater();
   const { zoom } = useLayout();
   const [fill, setFill] = useState(() => newFill(p));
@@ -431,6 +494,11 @@ export function FillView({ prompt: p, active, onSlip, onProgress, onDone, hintRe
   /** Practice: pointer taps on the tray in this puzzle, and the drag demo on screen (decision 5). */
   const practiceTaps = useRef(0);
   const [demo, setDemo] = useState<{ id: string; cell: number; n: number } | null>(null);
+  const train = p.kind === 'train';
+  /** Train runs: the card shows the next letter after a slip or a hint, until it is placed (item 11). */
+  const [revealed, setRevealed] = useState(false);
+  /** Jumps levels: a hint shows the A to Z strip for the rest of the puzzle (item 12). */
+  const [stripOn, setStripOn] = useState(false);
 
   useLayoutEffect(() => {
     const f = flight.current;
@@ -443,6 +511,7 @@ export function FillView({ prompt: p, active, onSlip, onProgress, onDone, hintRe
   const placeIn = (state: typeof fill, at: number) => {
     setFill(state);
     setLastPlaced(at);
+    setRevealed(false);
     hinting.clear();
     note.clear();
     sfx.tap();
@@ -450,9 +519,10 @@ export function FillView({ prompt: p, active, onSlip, onProgress, onDone, hintRe
     if (fillDone(p, state)) {
       setDone(true);
       // Solved on this tap: the dot fills and Next takes the tray's place. The sound and the word follow the tap.
+      // On the level's fourth solve the card's chime takes the good sound's place; the spoken cheer stays.
       onDone();
       later(() => {
-        sfx.good();
+        if (!lastPuzzle) sfx.good();
         if (p.word) say(p.word.word);
         else say(p.kind === 'train' ? 'Choo choo!' : 'You found them!');
       }, 650);
@@ -499,6 +569,7 @@ export function FillView({ prompt: p, active, onSlip, onProgress, onDone, hintRe
     if (r.result === 'wrong') {
       sfx.wrong();
       wiggle([id]);
+      if (train) setRevealed(true);
       onSlip();
       if (spelling) {
         note.show(`Not that one. Listen again: ${word}!`);
@@ -513,6 +584,9 @@ export function FillView({ prompt: p, active, onSlip, onProgress, onDone, hintRe
     const id = hintFill(p, fill);
     if (!id || done) return false;
     hinting.show([id]);
+    // A hint also shows the next letter on the train card, and on Jumps levels the A to Z strip.
+    if (train) setRevealed(true);
+    if (p.gaps) setStripOn(true);
     return true;
   };
 
@@ -524,21 +598,26 @@ export function FillView({ prompt: p, active, onSlip, onProgress, onDone, hintRe
   const slots = slotSize(p.cells.length, innerW);
   const tray = traySize(p.tray.length, innerW);
   const placedCount = fill.placed.filter(Boolean).length;
-  // Practice keeps its line up: any order goes in, so "What comes next?" would mislead.
-  const help = done ? solvedLine(p) : (helpOverride ?? note.note ?? (practice || placedCount === 0 ? instruction : MID_LINE));
+  // Practice keeps its line up: any order goes in, so "What comes next?" would mislead. Jumps levels keep theirs
+  // too: the missing letters are the point all the way along.
+  const help = done ? solvedLine(p) : (helpOverride ?? note.note ?? (practice || p.gaps || placedCount === 0 ? instruction : MID_LINE));
   const canPress = slots.w >= MIN_BUTTON;
+  const card = train ? trainCard(p, fill, { practice, revealed, strip: stripOn }) : null;
+  const minH = card ? trainMinViewHeight(slots.h, tray) : minViewHeight(slots.h, tray);
 
   return (
     <div
       ref={viewRef}
       className={`lb-view lb-fill lb-fill--${p.kind}${done ? ' is-done' : ''}`}
-      style={{ ...slotVars(slots), ...trayVars(tray), '--lb-min': px(minViewHeight(slots.h, tray)) } as CSSProperties}
+      style={{ ...slotVars(slots), ...trayVars(tray), '--lb-min': px(minH) } as CSSProperties}
     >
       <div className="lb-top">
         {spelling ? (
           <button type="button" className="lb-picture" aria-label={`Picture of a ${word}, tap to hear it`} onClick={() => say(word)}>
             <WordPicture word={word} emoji={p.word!.emoji} />
           </button>
+        ) : card ? (
+          <TrainCardView card={card} prompt={p} innerW={innerW} />
         ) : (
           <div className="lb-picture lb-picture--label">
             <span>{p.label}</span>

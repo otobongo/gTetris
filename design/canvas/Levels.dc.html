@@ -154,7 +154,8 @@ class Component extends DCLogic {
         { title: 'Alphabet Train', note: 'tap the letters in order', count: 7 },
         { title: 'Big and small', note: 'match A with a', count: 4 },
         { title: 'First sounds', note: 'what does it start with?', count: 4 },
-        { title: 'Spell it', note: 'build the word', count: 9 }
+        { title: 'Spell it', note: 'build the word', count: 9 },
+        { title: 'Letter jumps', note: 'some letters are missing', count: 2 }
       ] },
       mixer: { title: 'Color Mixer', board: 'Mixer', noun: 'Level', chapters: [
         { title: 'Mix two paints', note: 'red, yellow and blue', count: 3 },
@@ -304,8 +305,8 @@ class Component extends DCLogic {
       if (early && firsts[n]) return 'open';
       return 'locked';
     };
-    // Letter Builder's Spell it levels (16 to 24) count words built.
-    var spelling = function (n) { return md.gameKey === 'letters' && n >= 16; };
+    // Letter Builder's Spell it levels (16 to 24) count words built; Letter jumps (25 and 26) count puzzles.
+    var spelling = function (n) { return md.gameKey === 'letters' && n >= 16 && n <= 24; };
     var one = function (n) { return spelling(n) ? 'word' : 'puzzle'; };
     var many = function (n) { return spelling(n) ? 'words built' : 'puzzles solved'; };
     var arrival = md.cur === 0

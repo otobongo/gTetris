@@ -19,7 +19,6 @@ import {
 } from '../../shared/progress';
 import { isBandMove } from '../../shared/progress/model';
 import { go, replace, toHref } from '../../shared/router';
-import { sfx } from '../../shared/sound';
 import { letterName, say } from '../../shared/speech';
 import { Brick, IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, Screen, TopBar, useLayout, type BrickColor } from '../../shared/ui';
 import { breakBefore } from '../../screens/logic/session';
@@ -31,6 +30,7 @@ import {
   BACK_TO_GAMES,
   GAME_DONE_NOTE,
   GAME_DONE_TITLE,
+  GAP_LINE,
   gameDoneFact,
   levelFact,
   levelTitle,
@@ -40,6 +40,7 @@ import {
   playLabel,
   PRACTICE_LINE,
   PRACTICE_SPEECH,
+  spokenSolved,
   swapLine,
 } from './copy';
 import { LEVELS, isSpelling, makePuzzles, type Prompt } from './levels';
@@ -101,6 +102,8 @@ function promptText(p: Prompt, practice: boolean): { text: string; speech: strin
   if (practice && p.kind !== 'match' && p.kind !== 'sound') return { text: PRACTICE_LINE, speech: PRACTICE_SPEECH };
   switch (p.kind) {
     case 'train': {
+      // Jumps levels: the same words on screen and from the speaker (item 12).
+      if (p.gaps) return { text: GAP_LINE, speech: GAP_LINE };
       const a = p.cells[0];
       const b = p.cells[p.cells.length - 1];
       return { text: `Tap ${a} to ${b} in order.`, speech: `Tap the letters in order, from ${letterName(a)} to ${letterName(b)}.` };
@@ -209,8 +212,11 @@ function Play({ level, player }: { level: number; player: Player | null }) {
   const { text, speech } = promptText(prompt, practice);
   const playing = moment === 'play';
   const offer = playing && stuck.offer;
-  /** What the top bar speaker says now, and a tap on the help line too: the offer line while it shows. */
-  const spoken = offer ? offerLine(spelling) : speech;
+  /**
+   * What the top bar speaker says now, and a tap on the help line too: the offer line while it shows, and once
+   * the puzzle is solved its solved line, as the help line shows it (critique P1 item 4).
+   */
+  const spoken = offer ? offerLine(spelling) : playing ? speech : spokenSolved(prompt);
   const levelCount = LEVELS.length;
   const playerId = () => player?.id ?? progressStore.ensureActivePlayer();
   const stuckOn = (e: StuckEvent) => setStuck((s) => stuckStep(s, e, limit));
@@ -306,10 +312,8 @@ function Play({ level, player }: { level: number; player: Player | null }) {
     setMoment('levelDone');
     showSlot();
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      sfx.win();
-      setCardOpen(true);
-    }, LEVEL_CARD_DELAY_MS);
+    // The card plays its own completed chime when it opens (celebrate), so nothing plays here.
+    timer.current = window.setTimeout(() => setCardOpen(true), LEVEL_CARD_DELAY_MS);
   };
 
   const next = () => {
@@ -407,6 +411,8 @@ function Play({ level, player }: { level: number; player: Player | null }) {
     ) : undefined,
     practice,
     helpSpeech: voice ? spoken : null,
+    // The level's fourth solve: the card's chime follows, so the view leaves out its good sound.
+    lastPuzzle: run.solved.length === 3,
   };
 
   const solvedNow = moment !== 'play';
@@ -426,6 +432,7 @@ function Play({ level, player }: { level: number; player: Player | null }) {
           sticker={sticker}
           primary={{ label: BACK_TO_GAMES, href: toHref(HOME) }}
           onClose={closeCard}
+          celebrate="game"
         />
       );
     }
@@ -441,6 +448,7 @@ function Play({ level, player }: { level: number; player: Player | null }) {
         primary={{ label: playLabel(finish.next + 1), onClick: () => playNextLevel(finish.next!) }}
         secondary={{ label: BACK_TO_GAMES, href: toHref(HOME) }}
         onClose={closeCard}
+        celebrate="level"
       />
     );
   })();
@@ -461,6 +469,10 @@ function Play({ level, player }: { level: number; player: Player | null }) {
           )
         }
       />
+      {prompt.kind === 'train' && (
+        // Train levels: the run's name sits in a pill under the top bar, so the card below can show the next letter (item 11).
+        <p className="lb-runpill">{prompt.label}</p>
+      )}
       <PlayerStrip player={player} />
       <div className="lb-body" key={`${puzzle}:${nonce}`} ref={bodyRef}>
         {prompt.kind === 'match' ? (

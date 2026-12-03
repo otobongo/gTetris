@@ -73,14 +73,39 @@
 }
 div.sort-hole { cursor: default; }
 .sort-hole:focus-visible { outline: var(--bw-focus); outline-offset: var(--bw-focus-offset); }
-/* A hole is drawn in its own colour, sunk in so it still reads as empty. */
+/* An empty hole (critique P1 item 1): a dark recess cut to the piece's exact shape, the system's "inset is a
+   slot" colour, shaded at the top lip, with a 5px rim in the colour's light shade inside its edge. Play.tsx
+   draws it as one SVG; the 10px stroke is clipped by the same shape, so 5 frame px show at any size. */
+.sort-hole__outline {
+  display: block;
+  width: var(--sort-hole-shape, 70px);
+  height: var(--sort-hole-shape, 70px);
+  overflow: visible;
+}
+.sort-hole__lip { stop-color: var(--bw-display); }
+.sort-hole__deep { stop-color: var(--bw-well); }
+.sort-hole__rim {
+  fill: none;
+  stroke: var(--sort-rim);
+  stroke-width: 10px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+/* A landed piece fills the hole solid, at the hole's shape size, covering the rim; it settles in once. */
 .sort-hole .sort-shape { width: var(--sort-hole-shape, 70px); height: var(--sort-hole-shape, 70px); }
-.sort-shape.is-sunk {
-  box-shadow:
-    inset 0 10px 14px rgb(0 0 0 / 0.55),
-    inset 0 -2px 0 rgb(255 255 255 / 0.25);
+.sort-hole.is-filled .sort-shape { animation: sort-land var(--bw-base) var(--bw-ease); }
+@keyframes sort-land {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+@keyframes sort-land-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .sort-hole.is-filled { box-shadow: 0 0 0 3px rgb(255 255 255 / 0.6); }
+/* The solved moment (critique P1 item 4): the filled shapes inside the panel make one short hop, a rise and
+   settle with no overshoot (bw-hop in ui.css moves `translate`). The kit frame is is-solved once solved. */
+.bw-play.is-solved .sort-holes__grid { animation: bw-hop 320ms; }
 /* Wrong: a red ring and a red wash on the hole; the shake alternates two names so it restarts on the same hole. */
 .sort-hole.is-wrong {
   background: color-mix(in srgb, var(--bw-error-border) 35%, transparent);
@@ -246,6 +271,11 @@ div.sort-hole { cursor: default; }
   .sort-hole { transition-duration: 150ms !important; }
   .sort-hole.is-shake-a,
   .sort-hole.is-shake-b { animation: none; }
+  /* A landed piece does not scale: it fades in over 150ms. The outline itself never moves. */
+  .sort-hole.is-filled .sort-shape { animation: sort-land-fade 150ms linear; }
+  .sort-hole.is-filled .sort-shape { animation-duration: 150ms !important; }
+  /* The solved hop becomes two 150ms fades. */
+  .bw-play.is-solved .sort-holes__grid { animation: bw-hop-fade 300ms linear; animation-duration: 300ms !important; }
   .sort-piece[aria-pressed='true'] {
     border-radius: 18px;
     box-shadow: var(--bw-ring);

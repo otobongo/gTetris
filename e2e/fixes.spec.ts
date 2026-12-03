@@ -335,7 +335,7 @@ test('the finished state shows each game’s total stars, not the last level’s
       games: {
         escape: { stars: withLast3(31) },
         drop: { stars: withLast3(12) },
-        letters: { stars: withLast3(24) },
+        letters: { stars: withLast3(26) },
         mixer: { stars: withLast3(9) },
         sorter: { stars: withLast3(9) },
         numbers: { stars: withLast3(12) },
@@ -348,7 +348,7 @@ test('the finished state shows each game’s total stars, not the last level’s
   for (const [game, total] of [
     ['Brick Escape', '63 of 93 stars'],
     ['Brick Drop', '25 of 36 stars'],
-    ['Letter Builder', '49 of 72 stars'],
+    ['Letter Builder', '53 of 78 stars'],
     ['Color Mixer', '19 of 27 stars'],
     ['Shape Sorter', '19 of 27 stars'],
     ['Number Line-up', '25 of 36 stars'],

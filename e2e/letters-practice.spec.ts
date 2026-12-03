@@ -207,7 +207,7 @@ test('ages 3 to 4 on Level 1: a letter let go off the train goes back to the tra
   // Let go over the picture: back in the tray, where it was.
   const first = trayTile(page, answer[0]);
   const home = (await first.boundingBox())!;
-  await pointerDrag(page, first, page.locator('.lb-picture--label'));
+  await pointerDrag(page, first, page.locator('.lb-traincard'));
   await expect(first).toBeVisible();
   await expect(first).not.toHaveClass(/is-dragging/);
   const back = (await first.boundingBox())!;
@@ -437,7 +437,7 @@ test('ages 3 to 4 on Level 1: the train lights only while the brick is over it, 
   const answer = await lettersAnswer(page);
   const instruction = ((await help(page).textContent()) ?? '').trim();
   const rowBox = (await slots(page).boundingBox())!;
-  const picture = (await page.locator('.lb-picture--label').boundingBox())!;
+  const picture = (await page.locator('.lb-traincard').boundingBox())!;
 
   // Nothing is lit before a drag, nor while the letter is still near the tray.
   await expect(slots(page)).not.toHaveClass(/is-over/);
@@ -522,7 +522,7 @@ for (const ageBand of ['3-4', '5-6'] as Band[]) {
     const before = await taps();
 
     // Let go over the picture: the brick goes back, and on the practice level the child hears that it answered.
-    await pointerDrag(page, trayTile(page, answer[0]), page.locator('.lb-picture--label'));
+    await pointerDrag(page, trayTile(page, answer[0]), page.locator('.lb-traincard'));
     await expect(trayTile(page, answer[0])).not.toHaveClass(/is-dragging/);
     await expect.poll(taps).toBe(before + (practice ? 1 : 0));
     expect(await row(page)).toEqual(empty(answer));

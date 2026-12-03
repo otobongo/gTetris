@@ -64,9 +64,9 @@ describe('game registry: every card', () => {
     for (const g of GAMES) expect(g.noun, g.id).toBe(g.id === 'drop' ? 'Stage' : 'Level');
   });
 
-  it('ships 31 Brick Escape levels, 24 Letter Builder levels and the Brick Drop stages, with no empty chapter in the middle', () => {
+  it('ships 31 Brick Escape levels, 26 Letter Builder levels and the Brick Drop stages, with no empty chapter in the middle', () => {
     expect(getGame('escape')!.meta!.levelCount).toBe(31);
-    expect(getGame('letters')!.meta!.levelCount).toBe(24);
+    expect(getGame('letters')!.meta!.levelCount).toBe(26);
     for (const g of PLAYABLE) {
       const chapters = g.meta!.chapters;
       chapters.forEach((c, i) => {
