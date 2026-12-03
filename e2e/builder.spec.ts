@@ -317,9 +317,10 @@ test('a memory level: the look locks the board, Peek shows the picture, the bar 
 test('a grown-up picks a locked Picture Builder level and the child builds it', async ({ page }) => {
   await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
   await openSettings(page);
-  await page.getByRole('link', { name: 'Picture Builder for Maya: Level 1. Pick a level' }).click();
+  // Usability decision 10: a new 7-8 child starts Picture Builder at Level 3.
+  await page.getByRole('link', { name: 'Picture Builder for Maya: Level 3. Pick a level' }).click();
   await expect(page).toHaveURL(/#\/settings\/levels\/builder\/maya$/);
-  await expect(page.getByRole('status')).toHaveText('Maya is on Level 1.');
+  await expect(page.getByRole('status')).toHaveText('Maya is on Level 3.');
   // The chapters come from the game.
   for (const chapter of ['Copy it', 'From memory', 'Big pictures']) await expect(page.getByText(chapter, { exact: true })).toBeVisible();
 

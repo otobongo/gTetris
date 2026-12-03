@@ -527,7 +527,8 @@ test('Guess dims the wrong colour, never the two given slots', { tag: '@phone-on
 for (const band of BANDS) {
   test(`ages ${band}: every repeat tap on the wrong pot is answered, and repeats never bring the offer`, { tag: '@phone-only' }, async ({ page }) => {
     await page.clock.install();
-    await seed(page, [{ id: 'kid', name: 'Kid', ageBand: band }]);
+    // Usability decision 10: a new 9-10 child starts at Level 4, so a grown-up's pick holds every band on Level 1.
+    await seed(page, [{ id: 'kid', name: 'Kid', ageBand: band, games: { mixer: { current: 0 } } }]);
     await page.goto('/#/game/mixer');
     await expect(page).toHaveURL(/#\/game\/mixer\/1$/);
     const p = await mixerOnScreen(page);

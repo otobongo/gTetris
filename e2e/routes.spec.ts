@@ -65,9 +65,10 @@ test('the page title names the screen (app-core-10)', async ({ page }) => {
   await page.goto('/#/');
   await expect(page.getByRole('heading', { name: 'Hi Maya!' })).toBeVisible();
   await expect(page).toHaveTitle('Brickwise');
-  await page.goto('/#/game/sorter/1');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 1');
-  await expect(page).toHaveTitle('Shape Sorter, Level 1 · Brickwise');
+  // Usability decision 10: a new 7-8 child starts Shape Sorter at Level 4.
+  await page.goto('/#/game/sorter/4');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 4');
+  await expect(page).toHaveTitle('Shape Sorter, Level 4 · Brickwise');
   await page.evaluate(() => (location.hash = '#/stickers'));
   await expect(page).toHaveTitle('Sticker book · Brickwise');
   await page.evaluate(() => (location.hash = '#/'));
@@ -80,7 +81,8 @@ test('Enter on a Home card opens the game with focus on the new screen, not the 
   const card = homeCard(page, 'Shape Sorter');
   await card.focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/game\/sorter\/1$/);
+  // Usability decision 10: a new 7-8 child starts Shape Sorter at Level 4.
+  await expect(page).toHaveURL(/#\/game\/sorter\/4$/);
   await expect.poll(() => focusPlace(page)).toMatch(/^(h1|control in main)$/);
 });
 
@@ -94,8 +96,9 @@ test('tapping the sticker line opens the Sticker book with focus on the new scre
 
 test('two quick taps on a game’s Back stay on Home (app-core-2)', async ({ page }) => {
   await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
-  await page.goto('/#/game/sorter/1');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 1');
+  // Usability decision 10: a new 7-8 child starts Shape Sorter at Level 4.
+  await page.goto('/#/game/sorter/4');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 4');
   const box = await page.getByRole('link', { name: 'Back to home' }).boundingBox();
   if (!box) throw new Error('No Back button on the play screen');
   const x = box.x + box.width / 2;
@@ -179,12 +182,13 @@ test('a new screen that places focus itself keeps it: the grown-up check keeps i
 
 test('a screen drawn again after a redirect back to its own path still gets focus (a11y-cross-6)', async ({ page }) => {
   await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
-  await page.goto('/#/game/sorter/1');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 1');
-  // The game's own address opens its current level: App draws nothing for a moment, then Level 1 again.
+  // Usability decision 10: a new 7-8 child starts Shape Sorter at Level 4.
+  await page.goto('/#/game/sorter/4');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 4');
+  // The game's own address opens its current level: App draws nothing for a moment, then Level 4 again.
   await page.evaluate(() => (location.hash = '#/game/sorter'));
-  await expect(page).toHaveURL(/#\/game\/sorter\/1$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 1');
+  await expect(page).toHaveURL(/#\/game\/sorter\/4$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 4');
   await expect.poll(() => focusPlace(page)).toMatch(/^(h1|control in main)$/);
 });
 
@@ -192,9 +196,10 @@ test('the page title follows each redirect: a game’s address, an old path and 
   await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '7-8' }]);
   await page.goto('/#/');
   await expect(page.getByRole('heading', { name: 'Hi Maya!' })).toBeVisible();
+  // Usability decision 10: a new 7-8 child starts Shape Sorter at Level 4.
   await page.evaluate(() => (location.hash = '#/game/sorter'));
-  await expect(page).toHaveURL(/#\/game\/sorter\/1$/);
-  await expect(page).toHaveTitle('Shape Sorter, Level 1 · Brickwise');
+  await expect(page).toHaveURL(/#\/game\/sorter\/4$/);
+  await expect(page).toHaveTitle('Shape Sorter, Level 4 · Brickwise');
   await page.evaluate(() => (location.hash = '#/drop'));
   await expect(page).toHaveURL(/#\/game\/drop\/1$/);
   await expect(page).toHaveTitle('Brick Drop, Stage 1 · Brickwise');
@@ -238,8 +243,9 @@ for (const size of [
 
     test('two quick taps on a game’s Back stay on Home, and a later tap on the avatar opens Who’s playing (app-core-2)', { tag: '@phone-only' }, async ({ page }) => {
       await seed(page, [{ id: 'maya', name: 'Maya', ageBand: '9-10' }]);
-      await page.goto('/#/game/sorter/1');
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 1');
+      // Usability decision 10: a new 9-10 child starts Shape Sorter at Level 7.
+      await page.goto('/#/game/sorter/7');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Level 7');
       await tapAgain(page, 'Back to home', [250]);
       await page.waitForTimeout(1000);
       expect(hashOf(page)).toBe('#/');
