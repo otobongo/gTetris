@@ -434,7 +434,8 @@ class Component extends DCLogic {
   sums() { return [[23, 19], [31, 14], [17, 26]]; }
   // The app keeps an age band, never an exact age.
   bandLabel(age) { return age <= 4 ? '3 to 4' : age <= 6 ? '5 to 6' : age <= 8 ? '7 to 8' : '9 to 10'; }
-  factor(age) { return age <= 4 ? 0 : age <= 6 ? 2 : age <= 8 ? 1.5 : 1; }
+  // the clock by age (P1 item 6, src/games/clock.ts): ages 3 to 6 get the sand timer (factor 0)
+  factor(age) { return age <= 6 ? 0 : age <= 8 ? 1.5 : 1; }
   fmt(sec) { var m = Math.floor(sec / 60), s = Math.round(sec % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
   freshGames() { return { escape: [1, 0], drop: [1, 0], letters: [1, 0], mixer: [1, 0], sorter: [1, 0], pattern: [1, 0], numbers: [1, 0], builder: [1, 0], math: [1, 0] }; }
   // One row per playable game, in Home order (brief 7.3 and section 9; six-games brief 3.4). Letter Builder levels 16 to 24 are spelling levels, which count words.
@@ -481,8 +482,10 @@ class Component extends DCLogic {
     var levels = [{ level: 'Easy level', base: 30 }, { level: 'Middle level', base: 60 }, { level: 'Hard level', base: 90 }];
     var modeText = k.mode === 'off'
       ? 'No timer at all. Stars come from moves and mistakes only.'
-      : k.mode === 'relaxed' || f === 0
+      : k.mode === 'relaxed'
         ? 'A gentle sand timer for fun. It never ends a game or costs a star.'
+        : f === 0
+          ? 'Ages 3 to 6 get a gentle sand timer. It never ends a game or costs a star.'
         : 'Time is set by the level (harder levels get more) times ' + k.name + "'s age factor (x" + f + '). Running out never ends the game. The level can then get at most 2 stars.';
     var skillNames = ['Planning (Brick Escape)', 'Shapes and space (Brick Drop)', 'Letters and spelling', 'Colors and shapes', 'Numbers and math'];
     var skillColors = ['#5fe06e', '#c79bff', '#ffab5e', '#ff9fd4', '#6aeee4'];
