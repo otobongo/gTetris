@@ -3,7 +3,19 @@
  * every reader uses, and unlock points from saved stars.
  */
 import { describe, expect, it } from 'vitest';
-import { AGE_BANDS, STORAGE_KEY, createProgressStore, type AgeBand, type GameOverride, type KeyValueStorage, type Player } from '../shared/progress';
+import { mergeProgress } from '../shared/account/merge';
+import {
+  AGE_BANDS,
+  LEGACY_KEY,
+  STORAGE_KEY,
+  createProgressStore,
+  findPlayer,
+  totalStars,
+  type AgeBand,
+  type GameOverride,
+  type KeyValueStorage,
+  type Player,
+} from '../shared/progress';
 import {
   BAND_RULES,
   CHAPTER_POINTS,
@@ -434,5 +446,480 @@ describe('unlockPoints (2.2)', () => {
     expect(unlockPoints(loaded)).toBe(29);
     expect(unlockPoints(recorded)).toBe(29);
     expect(accessFor(loaded)).toEqual(accessFor(recorded));
+  });
+});
+
+/* ---------- Test review (batch 1): gaps and mutation survivors ---------- */
+
+/** A store with one active child of the band given, as the app keeps one. */
+function storeWith(band: AgeBand) {
+  const data = new Map<string, string>();
+  const storage: KeyValueStorage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
+  let n = 0;
+  const store = createProgressStore({ storage, now: () => NOON, newId: () => `id-${++n}`, events: null });
+  const leo = store.addPlayer({ name: 'Leo', ageBand: band, color: 'orange' });
+  store.setActivePlayer(leo.id);
+  const me = () => findPlayer(store.getState(), leo.id)!;
+  const record = (games: Record<string, { stars: Stars }>) => {
+    for (const [g, s] of Object.entries(games)) for (const [level, v] of Object.entries(s.stars)) store.recordStars(g, Number(level), v);
+  };
+  return { store, leo, me, record };
+}
+
+/** A copy of a player with one more level's stars. */
+function plusLevel(p: Player, game: GameId, level: number, stars: number): Player {
+  const games: Player['games'] = {};
+  for (const [g, v] of Object.entries(p.games)) games[g] = { ...v, stars: { ...v.stars } };
+  games[game] ??= { unlocked: 0, stars: {}, best: {} };
+  games[game].stars[level] = stars;
+  return { ...p, games };
+}
+
+const START_GAMES = ['sorter', 'pattern', 'letters', 'escape'] as const;
+const LATER_GAMES = ['mixer', 'numbers', 'builder', 'math', 'drop'] as const;
+
+describe('thresholds: one below, at and one above', () => {
+  it('each game waits one point below its threshold, and is open by points at it and one point above', () => {
+    for (const [id, n] of THRESHOLDS) {
+      expect(accessFor(at('3-4', n - 1))[id], `${id} at ${n - 1}`).toEqual({ state: 'hidden', why: 'waiting', at: n });
+      expect(accessFor(at('3-4', n))[id], `${id} at ${n}`).toEqual({ state: 'open', why: 'points', at: n });
+      expect(accessFor(at('3-4', n + 1))[id], `${id} at ${n + 1}`).toEqual({ state: 'open', why: 'points', at: n });
+    }
+  });
+
+  it('around every threshold, exactly the games at or under the points are open and the rest wait', () => {
+    for (const [, n] of THRESHOLDS) {
+      for (const points of [n - 1, n, n + 1]) {
+        const access = accessFor(at('3-4', points));
+        for (const [id, m] of THRESHOLDS) {
+          const want = points >= m ? { state: 'open', why: 'points', at: m } : { state: 'hidden', why: 'waiting', at: m };
+          expect(access[id], `${id} at ${points}`).toEqual(want);
+        }
+        for (const id of START_GAMES) expect(access[id], `${id} at ${points}`).toEqual({ state: 'open', why: 'age', at: null });
+      }
+    }
+  });
+
+  it('points change nothing at 5 to 10: no game waits, whatever the stars', () => {
+    for (const band of ['5-6', '7-8', '9-10'] as const) {
+      for (const points of [0, 24, 25, 175, 1062]) {
+        const t = accessTable(band, points, new Set(), {});
+        for (const id of GAME_IDS) expect(t[id], `${id} ${band} at ${points}`).toEqual({ state: TABLE[id][band], why: 'age', at: null });
+      }
+    }
+  });
+});
+
+describe('one finished level crossing a threshold', () => {
+  it('from one point below, every possible single level finish opens that game alone, or nothing', () => {
+    for (const [id, n] of THRESHOLDS) {
+      const before = at('3-4', n - 1);
+      let crossings = 0;
+      for (const game of START_GAMES) {
+        for (let level = 0; level < getGame(game)!.meta!.levelCount; level++) {
+          if (before.games[game]?.stars[level]) continue;
+          for (const s of [1, 2, 3]) {
+            const after = plusLevel(before, game, level, s);
+            const opened = openedBy(before, after);
+            const where = `${id}: ${game} level ${level} at ${s}`;
+            if (unlockPoints(after) >= n) {
+              crossings++;
+              expect(opened, where).toEqual([id]);
+              expect(newGameLine(opened), where).toBe(`New game: ${getGame(id)!.title}!`);
+            } else expect(opened, where).toEqual([]);
+          }
+        }
+      }
+      expect(crossings, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('Leo finishes Shape Sorter Level 3 through the store (brief 9): 21 to 29 points, and Color Mixer opens', () => {
+    const { store, me, record } = storeWith('3-4');
+    record({ pattern: { stars: { 0: 3, 1: 3, 2: 3 } }, sorter: { stars: { 0: 3, 1: 2 } }, letters: { stars: { 0: 2 } } });
+    const before = me();
+    expect(unlockPoints(before)).toBe(21);
+    store.recordStars('sorter', 2, 3);
+    const after = me();
+    expect(unlockPoints(after)).toBe(29);
+    expect(totalStars(after)).toBe(19);
+    expect(openedBy(before, after)).toEqual(['mixer']);
+    expect(isNewGame(after, 'mixer')).toBe(true);
+    expect(nextUnlock(after)).toEqual({ id: 'numbers', at: 55 });
+    expect(ids(homeGames(after).main)).toEqual(['sorter', 'pattern', 'letters', 'escape', 'mixer']);
+  });
+
+  it('the same finish opens nothing at 5 to 6, or when Color Mixer is set to Show or Hide', () => {
+    for (const setup of [
+      (s: ReturnType<typeof storeWith>) => s.store.updatePlayer(s.leo.id, { ageBand: '5-6' }),
+      (s: ReturnType<typeof storeWith>) => s.store.setGameOverride('mixer', 'show'),
+      (s: ReturnType<typeof storeWith>) => s.store.setGameOverride('mixer', 'hide'),
+    ]) {
+      const s = storeWith('3-4');
+      setup(s);
+      s.record({ pattern: { stars: { 0: 3, 1: 3, 2: 3 } }, sorter: { stars: { 0: 3, 1: 2 } }, letters: { stars: { 0: 2 } } });
+      const before = s.me();
+      s.store.recordStars('sorter', 2, 3);
+      expect(openedBy(before, s.me())).toEqual([]);
+    }
+  });
+
+  it('a better score on a level that already has stars, or a level that crosses nothing, opens nothing', () => {
+    const before = at('3-4', 20);
+    expect(openedBy(before, plusLevel(before, 'escape', 0, 3))).toEqual([]);
+    expect(openedBy(at('3-4', 25), plusLevel(at('3-4', 25), 'sorter', 8, 1))).toEqual([]);
+  });
+
+  it('a game that was open by its stars and then reaches its points is not opened again', () => {
+    // Color Mixer played (2 points), 21 points in all; one more finish reaches 25 or more: Color Mixer was already on Home.
+    const before = kid('3-4', { ...starsFor(19), mixer: { stars: { 0: 1 } } });
+    expect(unlockPoints(before)).toBe(21);
+    expect(accessFor(before).mixer.why).toBe('played');
+    const after = plusLevel(before, 'escape', 20, 3);
+    expect(unlockPoints(after)).toBe(27);
+    expect(accessFor(after).mixer.why).toBe('points');
+    expect(openedBy(before, after)).toEqual([]);
+  });
+});
+
+describe('two or more games at once', () => {
+  it('a jump across thresholds lists the games in rank order, never the registry order', () => {
+    expect(openedBy(at('3-4', 89), at('3-4', 175))).toEqual(['builder', 'math', 'drop']);
+    expect(openedBy(at('3-4', 0), at('3-4', 175))).toEqual(['mixer', 'numbers', 'builder', 'math', 'drop']);
+    expect(openedBy(at('3-4', 54), at('3-4', 90))).toEqual(['numbers', 'builder']);
+    expect(newGameLine(openedBy(at('3-4', 89), at('3-4', 175)))).toBe('New games: Picture Builder, Brick Calculator and Brick Drop!');
+  });
+
+  it('a sync merge that brings many stars at once opens two games', () => {
+    const local = storeWith('3-4');
+    local.record(starsFor(20));
+    const remote = storeWith('3-4');
+    remote.record(starsFor(60));
+    const before = local.me();
+    local.store.replace(mergeProgress(local.store.getState(), remote.store.getState()));
+    expect(unlockPoints(local.me())).toBeGreaterThanOrEqual(60);
+    expect(openedBy(before, local.me())).toEqual(['mixer', 'numbers']);
+  });
+
+  it('the rule itself opens every game the points reach, in one table', () => {
+    const t = accessTable('3-4', 60, new Set(), {});
+    expect(GAME_RANK.filter((id) => t[id].why === 'points')).toEqual(['mixer', 'numbers']);
+    const all = accessTable('3-4', 1062, new Set(), {});
+    expect(GAME_RANK.filter((id) => all[id].why === 'points')).toEqual([...LATER_GAMES]);
+  });
+});
+
+describe('a grown-up override against age, in each direction', () => {
+  it('Show opens every game in every band, in the main list, and keeps the band threshold in at', () => {
+    for (const band of AGE_BANDS) {
+      for (const id of GAME_IDS) {
+        const p = kid(band, {}, { [id]: 'show' });
+        const rule = BAND_RULES[band][id];
+        expect(accessFor(p)[id], `${id} ${band}`).toEqual({ state: 'open', why: 'shown', at: typeof rule === 'number' ? rule : null });
+        expect(ids(homeGames(p).main), `${id} ${band}`).toContain(id);
+        expect(ids(homeGames(p).extra), `${id} ${band}`).not.toContain(id);
+      }
+    }
+  });
+
+  it('Hide takes every game off Home in every band, also one open by points or played, and keeps at', () => {
+    for (const band of AGE_BANDS) {
+      for (const id of GAME_IDS) {
+        const p = kid(band, { ...starsFor(200), [id]: { stars: { 0: 3 } } }, { [id]: 'hide' });
+        const rule = BAND_RULES[band][id];
+        expect(accessFor(p)[id], `${id} ${band}`).toEqual({ state: 'hidden', why: 'hidden', at: typeof rule === 'number' ? rule : null });
+        const home = homeGames(p);
+        expect([...ids(home.main), ...ids(home.extra)], `${id} ${band}`).not.toContain(id);
+      }
+    }
+  });
+
+  it('an override changes only its own game', () => {
+    for (const band of AGE_BANDS) {
+      const plain = accessFor(kid(band));
+      for (const id of GAME_IDS) {
+        for (const value of ['show', 'hide'] as const) {
+          const access = accessFor(kid(band, {}, { [id]: value }));
+          for (const other of GAME_IDS) if (other !== id) expect(access[other], `${value} ${id}: ${other} ${band}`).toEqual(plain[other]);
+        }
+      }
+    }
+  });
+
+  it('By age again (the entry removed through the store) brings back the band rule', () => {
+    const { store, me } = storeWith('3-4');
+    store.setGameOverride('drop', 'show');
+    store.setGameOverride('sorter', 'hide');
+    expect(accessFor(me()).drop.why).toBe('shown');
+    expect(accessFor(me()).sorter.why).toBe('hidden');
+    store.setGameOverride('drop', null);
+    store.setGameOverride('sorter', null);
+    expect(accessFor(me())).toEqual(accessFor(kid('3-4')));
+  });
+
+  it('a game played while shown stays on Home after By age, as played', () => {
+    const { store, me } = storeWith('3-4');
+    store.setGameOverride('builder', 'show');
+    store.recordStars('builder', 0, 1);
+    store.setGameOverride('builder', null);
+    expect(accessFor(me()).builder).toEqual({ state: 'open', why: 'played', at: 90 });
+  });
+});
+
+describe('a game with stars stays open (open question 1)', () => {
+  it('a star of 1, 2 or 3 on the first or last real level of each later game opens it at 3 to 4, why played', () => {
+    for (const [id, n] of THRESHOLDS) {
+      const last = getGame(id)!.meta!.levelCount - 1;
+      for (const level of [0, last]) {
+        for (const s of [1, 2, 3]) {
+          const p = kid('3-4', { [id]: { stars: { [level]: s } } });
+          expect(unlockPoints(p), `${id} ${level} ${s}`).toBeLessThan(n);
+          expect(accessFor(p)[id], `${id} ${level} ${s}`).toEqual({ state: 'open', why: 'played', at: n });
+          expect(ids(homeGames(p).main), `${id} ${level} ${s}`).toContain(id);
+        }
+      }
+    }
+  });
+
+  it('a saved 0, a star past the last level, a negative level or a broken value is not a star', () => {
+    const broken: Stars[] = [{ 0: 0 }, { 12: 3 }, { 99: 1 }, { [-1]: 3 }, { 0: 4 }, { 0: 1.5 }, { 0: -1 }, { 0: '1' as unknown as number }, { 0: Number.NaN }];
+    for (const stars of broken) {
+      const p = kid('3-4', { drop: { stars } });
+      expect(playedGames(p).has('drop'), JSON.stringify(stars)).toBe(false);
+      expect(accessFor(p).drop.state, JSON.stringify(stars)).toBe('hidden');
+    }
+  });
+
+  it('a child moved down from 5 to 6 to 3 to 4 keeps the games with stars; the others hide, in rank order', () => {
+    const { store, leo, me } = storeWith('5-6');
+    store.recordStars('drop', 0, 1);
+    store.recordStars('numbers', 0, 1);
+    const before = me();
+    expect(hiddenBy(before, before)).toEqual([]);
+    store.updatePlayer(leo.id, { ageBand: '3-4' });
+    const after = me();
+    expect(unlockPoints(after)).toBe(5);
+    expect(accessFor(after).drop.why).toBe('played');
+    expect(accessFor(after).numbers.why).toBe('played');
+    // In the new band's Home order (rank), not the old band's registry order.
+    expect(hiddenBy(before, after)).toEqual(['mixer', 'builder', 'math']);
+    expect(ids(homeGames(after).main)).toEqual(['sorter', 'pattern', 'letters', 'escape', 'numbers', 'drop']);
+  });
+});
+
+describe('a reset can hide games again (open question 7)', () => {
+  it('Reset progress hides the games opened by points or by stars, and keeps the ones a grown-up showed', () => {
+    const { store, leo, me, record } = storeWith('3-4');
+    record(starsFor(60));
+    store.recordStars('drop', 0, 1);
+    store.setGameOverride('builder', 'show');
+    const before = me();
+    expect(ids(homeGames(before).main)).toEqual(['sorter', 'pattern', 'letters', 'escape', 'mixer', 'numbers', 'builder', 'drop']);
+    store.resetPlayerProgress(leo.id);
+    const after = me();
+    expect(unlockPoints(after)).toBe(0);
+    expect(hiddenBy(before, after)).toEqual(['mixer', 'numbers', 'drop']);
+    expect(ids(homeGames(after).main)).toEqual(['sorter', 'pattern', 'letters', 'escape', 'builder']);
+    expect(nextUnlock(after)).toEqual({ id: 'mixer', at: 25 });
+  });
+
+  it('Start <game> over hides a later game at 3 to 4 when its own stars kept it open', () => {
+    const { store, me } = storeWith('3-4');
+    store.recordStars('drop', 0, 3);
+    const before = me();
+    store.resetGame('drop');
+    expect(hiddenBy(before, me())).toEqual(['drop']);
+  });
+
+  it('Start <game> over of a start game can take the points under a threshold and hide the game it opened', () => {
+    const { store, me, record } = storeWith('3-4');
+    record(starsFor(30));
+    expect(accessFor(me()).mixer.why).toBe('points');
+    const before = me();
+    store.resetGame('escape');
+    expect(unlockPoints(me())).toBeLessThan(25);
+    expect(hiddenBy(before, me())).toEqual(['mixer']);
+    // The start game itself stays: it is open by age.
+    expect(accessFor(me()).escape.why).toBe('age');
+  });
+
+  it('at 5 to 10 a reset hides nothing', () => {
+    for (const band of ['5-6', '7-8', '9-10'] as const) {
+      const { store, leo, me, record } = storeWith(band);
+      record(starsFor(60));
+      const before = me();
+      store.resetPlayerProgress(leo.id);
+      expect(hiddenBy(before, me()), band).toEqual([]);
+    }
+  });
+});
+
+describe('hidden games keep their stars (7.5)', () => {
+  it('Hide changes neither the star total nor the unlock points', () => {
+    const p = kid('3-4', { ...starsFor(30), drop: { stars: { 0: 3, 1: 2 } } });
+    const hidden: Player = { ...p, gameOverrides: { drop: 'hide', escape: 'hide', sorter: 'hide' } };
+    expect(totalStars(hidden)).toBe(totalStars(p));
+    expect(totalStars(hidden, 'drop')).toBe(5);
+    expect(unlockPoints(hidden)).toBe(unlockPoints(p));
+    expect(accessFor(hidden).drop.state).toBe('hidden');
+  });
+
+  it('the points of a hidden game still open the next game', () => {
+    const p = kid('3-4', { drop: { stars: { 0: 3, 1: 3, 2: 3 } } }, { drop: 'hide' });
+    expect(unlockPoints(p)).toBe(9 * 3 + 5 * 3);
+    expect(accessFor(p).drop.state).toBe('hidden');
+    expect(accessFor(p).mixer).toEqual({ state: 'open', why: 'points', at: 25 });
+  });
+
+  it('a game hidden by age, with stars past its last level, keeps them in the total and gives no points', () => {
+    const p = kid('3-4', { drop: { stars: { 12: 3, 13: 2 } } });
+    expect(totalStars(p)).toBe(5);
+    expect(unlockPoints(p)).toBe(0);
+    expect(accessFor(p).drop.state).toBe('hidden');
+  });
+});
+
+describe('discoveryGame per band, and with no child', () => {
+  it('is the band game while it is shown, and null only when that game is hidden', () => {
+    for (const band of AGE_BANDS) {
+      const game = DISCOVERY[band];
+      expect(discoveryGame(kid(band)), band).toBe(game);
+      expect(discoveryGame(kid(band, {}, { [game]: 'show' })), band).toBe(game);
+      expect(discoveryGame(kid(band, {}, { [game]: 'hide' })), band).toBeNull();
+      for (const other of GAME_IDS) if (other !== game) expect(discoveryGame(kid(band, {}, { [other]: 'hide' })), `${band} ${other}`).toBe(game);
+    }
+  });
+
+  it('with no child it is Color Mixer, the discovery before this brief', () => {
+    expect(discoveryGame(null)).toBe('mixer');
+    expect(discoveryGame(undefined)).toBe('mixer');
+  });
+});
+
+describe('a broken band reads as 5 to 6, the band a broken record loads as', () => {
+  const broken = (band: unknown) => ({ ...kid('3-4'), ageBand: band as AgeBand });
+
+  it('every game open, the registry order, the Color Mixer discovery and nothing waiting', () => {
+    for (const band of ['', '2-3', 'x', null, undefined, 4]) {
+      const p = broken(band);
+      for (const id of GAME_IDS) expect(accessFor(p)[id], `${id} ${String(band)}`).toEqual({ state: 'open', why: 'age', at: null });
+      expect(homeOrder(band as AgeBand)).toEqual(GAME_IDS);
+      expect(homeGames(p)).toEqual({ main: [...GAMES], extra: [] });
+      expect(discoveryGame(p), String(band)).toBe('mixer');
+      expect(nextUnlock(p), String(band)).toBeNull();
+      expect(gameAccess('drop', band as AgeBand, 0, false)).toEqual({ state: 'open', why: 'age', at: null });
+    }
+  });
+
+  it('a grown-up Hide still applies with a broken band', () => {
+    const p = { ...broken('x'), gameOverrides: { mixer: 'hide' as const } };
+    expect(accessFor(p).mixer.state).toBe('hidden');
+    expect(discoveryGame(p)).toBeNull();
+  });
+});
+
+describe('unknown game ids and old keys', () => {
+  it('an unknown id has no access entry, is never shown and never new', () => {
+    const access = accessFor(kid('3-4'));
+    expect(Object.keys(access).sort()).toEqual([...GAME_IDS].sort());
+    for (const id of ['chess', 'slide', 'toString', '__proto__', 'constructor', '']) {
+      expect(Object.hasOwn(access, id), id).toBe(false);
+      expect(isShown(Object.hasOwn(access, id) ? access[id as GameId] : undefined), id).toBe(false);
+      expect(isNewGame(at('3-4', 30), id as GameId), id).toBe(false);
+    }
+  });
+
+  it('stored overrides for unknown games or old keys change nothing', () => {
+    const odd = { chess: 'show', slide: 'hide', drops: 'show', mixers: 'show' } as Record<string, GameOverride>;
+    expect(accessFor(kid('3-4', {}, odd))).toEqual(accessFor(kid('3-4')));
+    expect(accessFor(kid('7-8', {}, odd))).toEqual(accessFor(kid('7-8')));
+  });
+
+  it("the store reads the old key 'slide' as Brick Escape, for stars and for Show or Hide", () => {
+    const { store, me } = storeWith('7-8');
+    store.recordStars('slide', 0, 3);
+    expect(unlockPoints(me())).toBe(6);
+    store.setGameOverride('slide', 'hide');
+    expect(me().gameOverrides).toEqual({ escape: 'hide' });
+    expect(accessFor(me()).escape).toEqual({ state: 'hidden', why: 'hidden', at: null });
+    store.setGameOverride('slide', null);
+    expect(accessFor(me()).escape).toEqual({ state: 'open', why: 'age', at: null });
+  });
+
+  it("stars saved under the old key 'slide' itself (never written by this build) add nothing", () => {
+    expect(unlockPoints(kid('3-4', { slide: { stars: { 0: 3, 1: 3 } } }))).toBe(0);
+    expect(playedGames(kid('3-4', { slide: { stars: { 0: 3 } } })).size).toBe(0);
+  });
+});
+
+describe('only own entries count', () => {
+  it('a stars map or games map with inherited keys adds nothing and plays nothing', () => {
+    const p = kid('3-4');
+    p.games.drop = { unlocked: 0, stars: Object.create({ 0: 3, 1: 3, 2: 3 }) as Stars, best: {} };
+    expect(unlockPoints(p)).toBe(0);
+    expect(playedGames(p).size).toBe(0);
+    expect(accessFor(p).drop.state).toBe('hidden');
+
+    const inherited = Object.create({ drop: { unlocked: 0, stars: { 0: 3 }, best: {} }, sorter: { unlocked: 0, stars: { 0: 3, 1: 3, 2: 3 }, best: {} } });
+    const q: Player = { ...kid('3-4'), games: inherited };
+    expect(unlockPoints(q)).toBe(0);
+    expect(playedGames(q).size).toBe(0);
+    expect(accessFor(q).drop.state).toBe('hidden');
+  });
+
+  it('a whole-number star only: 1.5 and 2.5 add nothing', () => {
+    const p = kid('3-4', { sorter: { stars: { 0: 1.5, 1: 2.5, 2: 3 } } });
+    expect(unlockPoints(p)).toBe(3);
+    expect(playedGames(kid('3-4', { drop: { stars: { 0: 2.5 } } })).size).toBe(0);
+  });
+
+  it('accessTable reads a null, text, number or array overrides value as no overrides', () => {
+    const plain = accessTable('3-4', 0, new Set(), {});
+    for (const o of [null, undefined, 'show', 3, ['show'], true]) {
+      expect(accessTable('3-4', 0, new Set(), o as unknown as Record<string, GameOverride>), String(o)).toEqual(plain);
+    }
+    for (const o of [null, 'show', ['hide']]) {
+      expect(accessFor({ ...kid('3-4'), gameOverrides: o as unknown as Record<string, GameOverride> }), String(o)).toEqual(accessFor(kid('3-4')));
+    }
+  });
+});
+
+describe('the order of the change lists', () => {
+  it('hiddenBy lists in the after band Home order: registry order at 7 to 8', () => {
+    const before = kid('7-8');
+    const after = kid('7-8', {}, { sorter: 'hide', letters: 'hide', drop: 'hide', math: 'hide' });
+    expect(hiddenBy(before, after)).toEqual(['drop', 'letters', 'sorter', 'math']);
+  });
+
+  it('hiddenBy at 3 to 4 lists in rank order', () => {
+    const before = kid('3-4', {}, { drop: 'show', builder: 'show' });
+    const after = kid('3-4', {}, { sorter: 'hide', letters: 'hide' });
+    expect(hiddenBy(before, after)).toEqual(['sorter', 'letters', 'builder', 'drop']);
+  });
+
+  it('openedBy at 9 to 10 is rank order too: Hide taken off three games', () => {
+    const before = kid('9-10', {}, { drop: 'hide', sorter: 'hide', builder: 'hide' });
+    const after = kid('9-10');
+    expect(openedBy(before, after)).toEqual(['sorter', 'builder', 'drop']);
+  });
+});
+
+describe('migration: a v1 record', () => {
+  it("loads the v1 stars ('slide:N' as Brick Escape) as a 5 to 6 child with no overrides; its points count after a move to 3 to 4", () => {
+    const v1 = { stars: { 'slide:0': 3, 'slide:1': 3, 'slide:2': 3, 'slide:3': 3, 'slide:4': 1, 'drop:0': 2 }, best: { 'drop:0': 900 }, settings: { sound: true, voice: false } };
+    const data = new Map<string, string>([[LEGACY_KEY, JSON.stringify(v1)]]);
+    const storage: KeyValueStorage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
+    const store = createProgressStore({ storage, now: () => NOON, newId: () => 'kid', events: null });
+    const p = store.getState().players[0];
+    expect(p.ageBand).toBe('5-6');
+    expect('gameOverrides' in p).toBe(false);
+    expect(unlockPoints(p)).toBe(13 * 2 + 2 * 3);
+    expect(JSON.parse(data.get(STORAGE_KEY)!).version).toBe(4);
+    for (const id of GAME_IDS) expect(isShown(accessFor(p)[id]), id).toBe(true);
+    store.updatePlayer('kid', { ageBand: '3-4' });
+    const young = store.getState().players[0];
+    expect(accessFor(young).mixer).toEqual({ state: 'open', why: 'points', at: 25 });
+    expect(accessFor(young).drop).toEqual({ state: 'open', why: 'played', at: 175 });
+    expect(accessFor(young).numbers).toEqual({ state: 'hidden', why: 'waiting', at: 55 });
   });
 });
