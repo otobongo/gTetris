@@ -107,6 +107,6 @@ describe('the new-game row in ui.css', () => {
     expect(reduced).toContain('.bw-levelcard__newgame { animation-duration: 150ms !important; }');
     // Still the last block: nothing opens another one after it.
     expect(css.indexOf('@media (prefers-reduced-motion: reduce)', last + 1)).toBe(-1);
-    expect(css).not.toMatch(/[–—]/);
+    expect(css).not.toMatch(/[\u2013\u2014]/);
   });
 });

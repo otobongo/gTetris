@@ -330,6 +330,6 @@ describe('support (5.8)', () => {
     leoAt29();
     const html = panel(settings());
     expect(html.toLowerCase()).not.toContain('unlock');
-    expect(html).not.toMatch(/[–—]/);
+    expect(html).not.toMatch(/[\u2013\u2014]/);
   });
 });
