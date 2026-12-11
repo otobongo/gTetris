@@ -208,6 +208,25 @@ test.describe('Settings', () => {
   });
 });
 
+test('ages 9 to 10: Extra play lays its cards out like the main list, two to a row on the tablet and one on the phone', async ({ page }, info) => {
+  await seed(page, [THEO]);
+  await page.goto('/#/');
+  await expect(page.getByRole('heading', { name: 'Extra play', level: 2 })).toBeVisible();
+  const lists = page.locator('ul.sc-games');
+  const tops = async (n: number) => {
+    const cards = lists.nth(n).locator('.sc-gamecard');
+    return [(await cards.nth(0).boundingBox())!.y, (await cards.nth(1).boundingBox())!.y];
+  };
+  const [main, extra] = [await tops(0), await tops(1)];
+  if (info.project.name === 'tablet') {
+    expect(main[0]).toBe(main[1]);
+    expect(extra[0]).toBe(extra[1]);
+  } else {
+    expect(main[1]).toBeGreaterThan(main[0]);
+    expect(extra[1]).toBeGreaterThan(extra[0]);
+  }
+});
+
 test('the sticker book’s speaker counts the child’s own book: 0 of 27 at ages 3 to 4', async ({ page }) => {
   await seed(page, [{ id: 'leo', name: 'Leo', ageBand: '3-4', gameOverrides: {} }]);
   await stubSpeech(page);
