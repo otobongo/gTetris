@@ -508,6 +508,10 @@ button.sc-tile { cursor: pointer; }
   text-decoration: none;
   color: var(--bw-text);
 }
+/* A row brought into view (scrolled to the top, or reached by focus) stops 4px inside the scroller, as the first
+   row does at rest. Flush with the edge, the iPad's 1.4 zoom snaps the scroller a fraction of a pixel short and
+   the scroller's edge clips the row's top. The same place comes back after the level picker (settingsScroll.ts). */
+.sc-gamerow { scroll-margin-block: var(--bw-sp-1); }
 /* Square ends, so the 2px divider runs straight across like Support's legal rows. */
 .sc-gamerow + .sc-gamerow { border-top: 2px solid var(--bw-well); }
 .sc-gamerow__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
