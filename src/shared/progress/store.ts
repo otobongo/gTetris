@@ -10,6 +10,7 @@ import * as m from './model';
 import {
   LEGACY_KEY,
   STORAGE_KEY,
+  type GameOverride,
   type LevelRun,
   type NewPlayer,
   type Player,
@@ -80,6 +81,12 @@ export interface ProgressStore {
   pickLevel(gameId: string, level: number, levelCount: number, playerId?: string): void;
   /** Settings "Start <game> over" for one child: that game only; stickers stay. */
   resetGame(gameId: string, playerId?: string): void;
+
+  /**
+   * A grown-up's choice for one game on a child's Home (age-split brief 7.3): 'show', 'hide', or null for
+   * by age. Settings is its only caller, behind the grown-up check.
+   */
+  setGameOverride(gameId: string, value: GameOverride | null, playerId?: string): void;
 
   setSetting(key: SettingKey, value: boolean): void;
   /** Replace the whole state (used after a sync merge). */
@@ -236,6 +243,8 @@ export function createProgressStore(options: ProgressStoreOptions = {}): Progres
     },
     pickLevel: (g, level, count, p) => commit(m.pickLevel(state, target(p), g, level, count)),
     resetGame: (g, p) => commit(m.resetGame(state, target(p), g)),
+
+    setGameOverride: (g, value, p) => commit(m.setGameOverride(state, target(p), g, value, now())),
 
     setSetting: (key, value) => commit(m.setSetting(state, key, value, now())),
     replace: (next) => commit(m.sanitize(next, now())),

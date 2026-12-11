@@ -19,6 +19,9 @@ function setup(band: AgeBand) {
   const store = createProgressStore({ storage, now: () => NOON, newId: () => `id-${++n}`, events: null });
   const added = store.addPlayer({ name: 'Maya', ageBand: band, color: 'blue', dailyLimit: 30 });
   store.setActivePlayer(added.id);
+  // Age-split brief (design/briefs/age-split.md, 11.1 row 3): at ages 3 to 4 these five games start
+  // hidden, so a grown-up shows them here. This file tests start levels, not the age split.
+  if (band === '3-4') for (const id of ['mixer', 'numbers', 'builder', 'math', 'drop']) store.setGameOverride(id, 'show', added.id);
   const maya = () => findPlayer(store.getState(), added.id)!;
   const plan = (hash: string) => planRoute(splitPath(hash), store.getState(), NOON);
   return { store, maya, plan };
