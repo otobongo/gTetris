@@ -42,6 +42,25 @@ export interface PlayerSeed {
   /** Minutes already played today. */
   minutesToday?: number;
   games?: Record<string, GameSeed>;
+  /**
+   * A grown-up's Show or Hide per game (age-split brief 7.1). Left out at ages 3 to 4, the seed shows
+   * every game that starts hidden there; pass `{}` for the age rule as it ships.
+   */
+  gameOverrides?: Record<string, 'show' | 'hide'>;
+}
+
+/** The games that start hidden at ages 3 to 4 (age-split brief 1.2). */
+const HIDDEN_AT_3_4 = ['mixer', 'numbers', 'builder', 'math', 'drop'] as const;
+
+/**
+ * The overrides a seed writes (age-split brief 11.1 row 4): its own when given; otherwise, at ages 3 to 4,
+ * Show for the five games that start hidden (a grown-up has shown every game: the state the journeys
+ * before the age split were written for); otherwise none.
+ */
+function seedOverrides(p: PlayerSeed): Record<string, 'show' | 'hide'> | undefined {
+  if (p.gameOverrides) return p.gameOverrides;
+  if (p.ageBand === '3-4') return Object.fromEntries(HIDDEN_AT_3_4.map((id) => [id, 'show' as const]));
+  return undefined;
 }
 
 /** Stars on levels 0 to count-1, three each: a child whose frontier is level `count` (0-based). */
@@ -59,7 +78,7 @@ function gameRecord(seed: GameSeed) {
 
 /**
  * Write a progress record before the app's first load in this tab, as a v3 record of `players`
- * (the first one active). Later reloads keep whatever the app saved since: the seed is written once per tab.
+ * (the first one active), so every journey also loads through the version 3 path. Later reloads keep whatever the app saved since: the seed is written once per tab.
  */
 export async function seed(page: Page, players: PlayerSeed[], active = players[0]?.id ?? null) {
   const now = Date.now();
@@ -78,6 +97,7 @@ export async function seed(page: Page, players: PlayerSeed[], active = players[0
       games: Object.fromEntries(Object.entries(p.games ?? {}).map(([id, g]) => [id, gameRecord(g)])),
       stickers: {},
       today: { day: '', minutes: p.minutesToday ?? 0, extraMinutes: 0 },
+      gameOverrides: seedOverrides(p),
     })),
     activePlayerId: active,
     settings: { sound: false, music: false, voice: true, alerts: false },
@@ -137,7 +157,15 @@ export interface SavedGame {
 
 export interface SavedState {
   activePlayerId: string | null;
-  players: { id: string; name: string; ageBand: Band; dailyLimit: number; games: Record<string, SavedGame>; stickers: Record<string, unknown> }[];
+  players: {
+    id: string;
+    name: string;
+    ageBand: Band;
+    dailyLimit: number;
+    games: Record<string, SavedGame>;
+    stickers: Record<string, unknown>;
+    gameOverrides?: Record<string, 'show' | 'hide'>;
+  }[];
 }
 
 export async function savedGame(page: Page, game: string, playerId?: string): Promise<SavedGame | null> {
