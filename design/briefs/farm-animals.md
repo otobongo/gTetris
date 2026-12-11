@@ -1,15 +1,15 @@
-# Brief: Brick Farm, the farm animals game (design and build)
+# Brief: Farm Sounds, the farm animals game (design and build)
 
-Status: **draft, waiting for the owner's approval. Nothing is built until it is approved.** Date 2026-12-11, branch `fix/usability-pass` at `5890e44`.
+Status: **draft, waiting for the owner's approval. Nothing is built until it is approved.** Date 2026-12-11, branch `fix/usability-pass` at `5890e44`; updated the same day on `farm/boards` for the owner's decisions 8 to 15 (the name, the photos and the answers to open questions 2 to 7).
 Surface: the web app (`src/`, React 19, Vite, TypeScript, Vitest, Playwright) and its design canvas (`design/canvas/*.dc.html`), phone 390x844 (and 375x667), tablet 834x1194 (inner frame 596x853 at zoom 1.4). Children 3 to 10, mostly iPad and iPhone in Safari. Progress is saved on the device in local storage. No server.
 
-Sources: the owner's decisions `brickwise-usability-wip/farm-animals-2026-12-11/decisions.md` (1 to 7); the sounds and their licences in `farm-animals-2026-12-11/sounds-raw/` (`SOURCES.md` and 12 raw files); the voice sample script `scratchpad/voice-sample/sample.mjs` and the owner's Aoede sample (`age-split-2026-12-11/voice-Aoede.wav`); the earlier decisions `brickwise-usability-wip/decisions.md` (1 to 41), `critique-2026-12-02/decisions-p1.md` (1 to 8) and `age-split-2026-12-11/decisions.md` (1 to 7), none undone here except where section 0 says so; the house briefs `six-games.md`, `four-puzzle-levels.md`, `critique-p1.md`, `age-split.md`; the code on this branch.
+Sources: the owner's decisions `brickwise-usability-wip/farm-animals-2026-12-11/decisions.md` (1 to 15; 5 is replaced by 12 and 15); the animal photos in `farm-animals-2026-12-11/images-sample/` (18 animals, two views each); the sounds and their licences in `farm-animals-2026-12-11/sounds-raw/` (`SOURCES.md` and 12 raw files); the voice sample script `scratchpad/voice-sample/sample.mjs` and the owner's Aoede sample (`age-split-2026-12-11/voice-Aoede.wav`); the earlier decisions `brickwise-usability-wip/decisions.md` (1 to 41), `critique-2026-12-02/decisions-p1.md` (1 to 8) and `age-split-2026-12-11/decisions.md` (1 to 7), none undone here except where section 0 says so; the house briefs `six-games.md`, `four-puzzle-levels.md`, `critique-p1.md`, `age-split.md`; the code on this branch.
 
-**How this brief was checked.** The art in section 4 was drawn and rendered with the app's own brick CSS and looked at, at both sizes the game uses. The sound recipe in section 3.3 was run on the 12 raw files with ffmpeg 9.0.2, and its measured results are in the table. The existing-test edits in section 9.1 were applied to a scratch copy of the repo with the registry, access, run, sticker and copy changes of this brief: with them, `npx tsc --noEmit` passes, all 4153 unit tests pass, and the affected journey files pass in Playwright at phone and tablet size. Nothing in the repo was changed, and no API was called.
+**How this brief was checked.** The photo sizes in section 4 were converted with `cwebp` 1.6.0 and measured, and the cards of section 6 were drawn as plain HTML at 390x844, 375x667 and the tablet frame and looked at in a headless browser. The sound recipe in section 3.3 was run on the 12 raw files with ffmpeg 9.0.2, and its measured results are in the table. The existing-test edits in section 9.1 were applied to a scratch copy of the repo with the registry, access, run, sticker and copy changes of this brief: with them, `npx tsc --noEmit` passes, all 4153 unit tests pass, and the affected journey files pass in Playwright at phone and tablet size. Nothing in the repo was changed, and no API was called.
 
-**Guide pack.** Batch C (screens and art) and batch D (boards) load `impeccable` once, before starting: run `/Users/anita/.claude/skills/impeccable/scripts/impeccable context --target <the folder you edit>` from the repo, then read only `reference/craft-floor.md`. The context step reports no PRODUCT.md and an incumbent visual system: `src/styles/tokens.css`, the boards and this brief are the authority. Do not run init. Batches A (audio) and B (logic and data), the test agents and the security agent load nothing. No nativefit (web app). The brick world stays as it is: purple ground, studded bricks, Baloo 2, the existing tokens. No new colour token, font, radius or gradient (section 4.1 explains the two existing dark tones the art uses as faces). No emoji. No em or en dashes in copy, code comments, boards or clip texts. No design review afterwards unless the owner asks.
+**Guide pack.** Batch C (screens and photos) and batch D (boards) load `impeccable` once, before starting: run `/Users/anita/.claude/skills/impeccable/scripts/impeccable context --target <the folder you edit>` from the repo, then read only `reference/craft-floor.md`. The context step reports no PRODUCT.md and an incumbent visual system: `src/styles/tokens.css`, the boards and this brief are the authority. Do not run init. Batches A (audio) and B (logic and data), the test agents and the security agent load nothing. No nativefit (web app). The brick world stays as it is: purple ground, studded bricks, Baloo 2, the existing tokens. The photos sit in it as cream tiles inside purple cards (section 6.4), never as a bare photo grid. No new colour token, font, radius or gradient. No emoji. No em or en dashes in copy, code comments, boards or clip texts. No design review afterwards unless the owner asks.
 
-**What approving this brief approves:** the design and values in sections 1 to 8, the scripts and the API use in section 3 (about 1,250 characters of speech, a few cents at the owner's 2026-11-16 price estimate), and exactly the existing-test edits in section 9.1. No other existing test may be changed, skipped or loosened. Section 11 holds the open questions; the build follows each recommended answer unless the owner answers otherwise. Items marked **(R)** go beyond the owner's words and are recommendations for the owner to approve.
+**What approving this brief approves:** the design and values in sections 1 to 8, the scripts and the API use in section 3 (about 1,250 characters of speech, a few cents at the owner's 2026-11-16 price estimate), the photo processing in section 4 (no API call: the owner makes and approves the photos), and exactly the existing-test edits in section 9.1. No other existing test may be changed, skipped or loosened. Section 11 holds the open questions; the build follows each recommended answer unless the owner answers otherwise. Items marked **(R)** go beyond the owner's words and are recommendations for the owner to approve.
 
 ---
 
@@ -17,14 +17,15 @@ Sources: the owner's decisions `brickwise-usability-wip/farm-animals-2026-12-11/
 
 | Earlier rule | Where | Change | Why |
 |---|---|---|---|
-| "Nothing is read aloud unless the child taps a speaker"; "speech only after a tap"; "nothing plays by itself" | four-puzzle 3.2, 7.1 and 10; six-games 9.1 | In Brick Farm only, a puzzle's spoken or sound prompt plays 300 ms after the puzzle appears. Every puzzle appears right after the child's own tap (the Home card, Play Level, Next puzzle, New puzzle), so it still follows a tap. Nothing plays on the level card or at a level's end. | The prompt is the puzzle. A child who cannot read cannot start a listening puzzle without hearing it (open question 2). |
-| "All sounds are synthesized with WebAudio, so the app ships no audio files" | `src/shared/sound.ts:3` | Brick Farm ships recorded clips: 12 animal sounds and the Aoede voice clips (section 3). The other sounds stay synthesized. | Owner decisions 3, 4, 7 |
-| Speech uses the device voice (`say()`) | `src/shared/speech.ts` | Every spoken line in Brick Farm is a recorded Aoede clip, the stuck offer line included. The device voice is not used in this game. Other games are unchanged. | One voice in the game; owner decision 7 |
-| "Hide the speaker when Voice is off" | decision 20 | In Brick Farm the speaker shows when Voice or Sounds is on, because it also replays the animal's sound (section 6.3). | Decision 20's reason (a tap would play nothing) still holds: with both off there is no speaker. |
-| "Extra play" exists at ages 9 to 10 only | age-split 1.2, 4.1 | Brick Farm is Extra play at 7 to 8 and 9 to 10. Home at 7 to 8 shows an "Extra play" heading with one card. | Owner decision 6 |
-| Ages 3 to 4 start with four games; Home lists them easiest first | age-split 1.2, 4.1 | Five start games. Brick Farm is rank 1, so it is the first card at 3 to 4 (open question 6). | Owner decision 6; it is the easiest game |
-| Six kit games (`SLIP_GAMES`) | `src/games/run.ts:12` | Seven: Brick Farm is a kit game that counts slips. | It uses the kit's level, star and stuck rules |
-| The sticker book holds 40 (27 at the start of ages 3 to 4) | age-split 6.2 | 45 (32 at the start of ages 3 to 4): five Brick Farm stickers, one per chapter (open question 7). | Every new game's chapter gives a sticker (six-games 3.4) |
+| "Nothing is read aloud unless the child taps a speaker"; "speech only after a tap"; "nothing plays by itself" | four-puzzle 3.2, 7.1 and 10; six-games 9.1 | In Farm Sounds only, a puzzle's spoken or sound prompt plays 300 ms after the puzzle appears. Every puzzle appears right after the child's own tap (the Home card, Play Level, Next puzzle, New puzzle), so it still follows a tap. Nothing plays on the level card or at a level's end. | The prompt is the puzzle. A child who cannot read cannot start a listening puzzle without hearing it. Approved: owner decision 9. |
+| "All sounds are synthesized with WebAudio, so the app ships no audio files" | `src/shared/sound.ts:3` | Farm Sounds ships recorded clips: 12 animal sounds and the Aoede voice clips (section 3). The other sounds stay synthesized. | Owner decisions 3, 4, 7 |
+| Speech uses the device voice (`say()`) | `src/shared/speech.ts` | Every spoken line in Farm Sounds is a recorded Aoede clip, the stuck offer line included. The device voice is not used in this game. Other games are unchanged. | One voice in the game; owner decision 7 |
+| "Hide the speaker when Voice is off" | decision 20 | In Farm Sounds the speaker shows when Voice or Sounds is on, because it also replays the animal's sound (section 6.3). | Decision 20's reason (a tap would play nothing) still holds: with both off there is no speaker. |
+| "Extra play" exists at ages 9 to 10 only | age-split 1.2, 4.1 | Farm Sounds is Extra play at 7 to 8 and 9 to 10. Home at 7 to 8 shows an "Extra play" heading with one card. | Owner decision 6 |
+| Ages 3 to 4 start with four games; Home lists them easiest first | age-split 1.2, 4.1 | Five start games. Farm Sounds is rank 1, so it is the first card at 3 to 4. | Owner decisions 6 and 13; it is the easiest game |
+| Six kit games (`SLIP_GAMES`) | `src/games/run.ts:12` | Seven: Farm Sounds is a kit game that counts slips. | It uses the kit's level, star and stuck rules |
+| The sticker book holds 40 (27 at the start of ages 3 to 4) | age-split 6.2 | 45 (32 at the start of ages 3 to 4): five Farm Sounds stickers, one per chapter. | Owner decision 14; every new game's chapter gives a sticker (six-games 3.4) |
+| The app's pictures are drawn in code (bricks in CSS, inline SVG); the only image file is `public/icon.svg` | `src/` | Farm Sounds ships photo files for the first time: 36 WebP photos, a face view and a side view of each of the 18 animals (section 4). They are static build assets, like the clips. Every other picture in the app, Farm Sounds' stickers included, stays drawn in code; the Home art is a crop of one photo **(R)** (section 1). | Owner decisions 12 and 15: real-looking animals, made by AI and approved one by one by the owner |
 | Settings toggles: "Taps and brick sounds", "Reads letters and words aloud" | `Settings.tsx:86-87` | "Taps, bricks and animal sounds", "Reads letters, words and animal names aloud" | The switches now control the farm clips too |
 
 Kept as they are: decisions 1 to 41, P1 decisions 1 to 8 and the age-split answers 1 to 8. In particular: the four-puzzle level rules (6 puzzles a level, 4 solved finish it, the stuck offer swaps for free, Break at a puzzle boundary, children never see a level grid); the stars by slips (3 stars at 1 slip or none, 2 at 4 or fewer); decision 8 (the offer's one chime and 2 s ring at ages 3 to 4); decision 24's pattern (a free target ring at ages 3 to 6, here after a second wrong tap, section 2.8); P1 decision 3 (the level card's confetti and `sfx.done`, no speech on the card); the small solve burst on every solved puzzle (owner, 2026-12-11); the hop; Today's discovery per band (Shape Sorter at 3 to 4); unlock points from saved stars only; no new storage key and no schema change.
@@ -35,27 +36,24 @@ Kept as they are: decisions 1 to 41, P1 decisions 1 to 8 and the age-split answe
 
 | Where | Copy |
 |---|---|
-| Home card title (registry `title`) | **Brick Farm** |
+| Home card title (registry `title`) | **Farm Sounds** (owner decision 8) |
 | Home card sub (registry `sub`) | **Hear the animals, then find them** |
-| Game id, route, CSS prefix, set | `farm`, `#/game/farm`, `farm-`, `farm:1` |
+| Game id, route, CSS prefix, set | `farm`, `#/game/farm`, `farm-`, `farm:1` (unchanged) |
 | Top bar in play | "Level {n}" (kit) |
 
-Why: two words, like Brick Escape, Brick Drop and Brick Calculator; it says what is on the card (a farm made of bricks); Home's speaker reads "Brick Farm." to a child who cannot read. The sub names both halves of the play, hearing and finding, in 32 characters, the length of Color Mixer's. Alternatives are in open question 1.
+Why: the animals are photos, not bricks, so the name leaves the "Brick" family and says what the game is about. Home's speaker reads "Farm Sounds." to a child who cannot read. The sub still fits: it names both halves of the play, hearing and finding, in 32 characters, the length of Color Mixer's.
 
-**Home art** (registry `art`, the 56x44 box, pieces drawn in this order): a yellow brick duck.
+**Home art (R): a crop of the cow's face photo**, in the 56x44 art box.
 
-| Piece | Kind | Colour | x, y, w, h | Extra |
-|---|---|---|---|---|
-| Tail | triangle | yellow | 0, 12, 10, 12 | |
-| Body | brick | yellow | 2, 20, 40, 16 | stud 8 |
-| Head | brick | yellow | 28, 6, 16, 16 | stud 8 |
-| Bill | brick | orange | 44, 12, 12, 7 | no stud |
-| Eye | disc | black | 36, 10, 4, 4 | |
-| Feet | tile | orange | 12, 38, 8, 5 and 28, 38, 8, 5 | radius 2 |
+| Part | Value |
+|---|---|
+| Source | `cow-face.webp` (the 480x480 face file of section 4.3), no extra file |
+| Crop | `object-fit: cover`, `object-position: 50% 38%`: the eyes, the white blaze and the pink muzzle fill the box; the ears are cut at the sides |
+| Box | 56x44, radius `--bw-r-brick` (5 px, the art's own small radius), `box-shadow: var(--bw-brick-face)` so it sits like the other art's bricks |
+| Accessibility | `alt=""` and `aria-hidden`, as every game's art; the card's title names the game |
+| Registry | `ArtPiece` gains a kind `photo` (`{ kind: 'photo', src, x, y, w, h, position }`), drawn by `GameArt` as an `img` with `decoding="async"`; every existing kind and art is unchanged. At `scale` 1.25 and 3 (the new-game row and Coming soon) it scales like the other pieces. |
 
-It was rendered at 56x44 and at the level card's 1.25 scale and reads as a duck at both. No other game's art uses a bird.
-
----
+Why the cow: in the contact sheet (section 7) the cow's black and white face reads at 56 px wide; the duck's white head almost disappears into the cream ground and only the bill shows. A photo also tells a child of 3 what the game holds: the same animals they meet inside. The other choice, a simple brick duck drawn in code for Home only, is open question 8.
 
 ## 2. The play loop
 
@@ -63,20 +61,20 @@ It was rendered at 56x44 and at the level card's 1.25 scale and reads as a duck 
 
 The owner: "Children will see an animal and touch the name and the sound or name of the animal will play out."
 
-- **Meet** is exactly that: one big brick animal with its name under it. A tap on the animal or its name plays the name, then the animal's sound. Nothing can go wrong. Meet levels open each set (Levels 1, 4, 7).
-- **Read** is the same words for children who read: the animal shows, the child touches its name among three or four names, and the name and sound play (Levels 11, 12).
-- **(R) Find** (hear the name, tap the animal), **(R) Listen** (hear the sound, tap the animal) and **(R) the baby chapter** (match a baby to its mother, find a baby by name) turn the meeting into puzzles with a right answer, so the level system, stars, stickers and unlock points work, and a child who has met the animals uses what they learned. The four-puzzle rules need a right answer to solve and slip (six-games decision 1: every screen is a puzzle).
+- **Meet** is exactly that: one big photo of the animal, seen from the side, with its name under it. A tap on the animal or its name plays the name, then the animal's sound. Nothing can go wrong. Meet levels open each set (Levels 1, 4, 7).
+- **Read** is the same words for children who read: the animal's side photo shows, the child touches its name among three or four names, and the name and sound play (Levels 11, 12).
+- **Find** (hear the name, tap the animal), **Listen** (hear the sound, tap the animal) and **the baby chapter** (match a baby to its mother, find a baby by name; chapter 5, Levels 13 and 14), all approved by the owner (decisions 10 and 11), turn the meeting into puzzles with a right answer, so the level system, stars, stickers and unlock points work, and a child who has met the animals uses what they learned. The four-puzzle rules need a right answer to solve and slip (six-games decision 1: every screen is a puzzle).
 
 ### 2.2 The six forms
 
 | Form | On screen | The child | Right when | Choices |
 |---|---|---|---|---|
-| Meet | one big animal card with its name | taps the card (animal or name) | always: the puzzle is solved after the name and sound play | 1 |
-| Find **(R)** | 2 to 4 animal cards, names hidden | hears "Find the cow.", taps the cow | the tapped card is the target | 2, 3 or 4 |
-| Listen **(R)** | 2 to 4 animal cards, names hidden | hears "Who makes this sound?" and a moo, taps the cow | the tapped card is the target | 2, 3 or 4 |
-| Read | one animal card, no name; 3 or 4 name tiles below | taps the animal's name | the tapped word is the animal's name | 3 or 4 words |
-| Mother **(R)** | a baby card with its name, and 3 adult cards | hears "Who is the lamb’s mother?", taps the sheep | the tapped card is the baby's mother | 3 |
-| Baby **(R)** | 4 baby cards, names hidden | hears "Find the lamb.", taps the lamb | the tapped card is the target | 4 |
+| Meet | one stage card: the side photo and the name | taps the card (animal or name) | always: the puzzle is solved after the name and sound play | 1 |
+| Find | 2 to 4 animal cards (face photos), names hidden | hears "Find the cow.", taps the cow | the tapped card is the target | 2, 3 or 4 |
+| Listen | 2 to 4 animal cards (face photos), names hidden | hears "Who makes this sound?" and a moo, taps the cow | the tapped card is the target | 2, 3 or 4 |
+| Read | one stage card (the side photo), no name; 3 or 4 name tiles below | taps the animal's name | the tapped word is the animal's name | 3 or 4 words |
+| Mother | a baby tile (its face photo and name), and 3 adult cards (face photos) | hears "Who is the lamb’s mother?", taps the sheep | the tapped card is the baby's mother | 3 |
+| Baby | 4 baby cards (face photos), names hidden | hears "Find the lamb.", taps the lamb | the tapped card is the target | 4 |
 
 ### 2.3 Levels and chapters: 14 levels x 6 puzzles, 5 chapters
 
@@ -94,13 +92,13 @@ The owner: "Children will see an animal and touch the name and the sound or name
 | 10 | 4. All twelve · sounds alike, then read the names | Listen | all 12 | all 12, always with the target's look-alike | 4 |
 | 11 | | Read | all 12 | all 12, first letters different from the target's | 3 words |
 | 12 | | Read | all 12 | all 12, with a same-first-letter word when one exists, else the look-alike | 4 words |
-| 13 | 5. Baby animals · find each baby and its mother **(R)** | Mother | calf, piglet, lamb, chick, foal, kid | the mother plus 2 other adults, one the mother's look-alike (chick: duck) | 3 |
+| 13 | 5. Baby animals · find each baby and its mother | Mother | calf, piglet, lamb, chick, foal, kid | the mother plus 2 other adults, one the mother's look-alike (chick: duck) | 3 |
 | 14 | | Baby | the 6 babies | the other babies | 4 |
 
 - **Sets** (owner decision 2): set 1 cow, pig, sheep, duck; set 2 horse, hen, dog, cat; set 3 goat, donkey, rooster, turkey. Babies: calf (cow), piglet (pig), lamb (sheep), chick (hen), foal (horse), kid (goat).
 - **Look-alikes** (one table, `LOOK_ALIKE` in `animals.ts`): sheep and goat, horse and donkey, hen and rooster, duck and turkey, cow and pig, dog and cat, each both ways. Same first letters: cow and cat; dog, duck and donkey; hen and horse.
 - **Why this order.** Each set is met, then found by name, then found by sound: the sound is harder than the word. Choices grow by set (2, 3, 4). Chapter 4 mixes all twelve with look-alike sounds, then reading. The baby chapter is last, so leaving it out (or adding it later) moves no saved level (the Letter Builder lesson, critique-p1 item 12).
-- **Without the baby chapter** (open question 4): 12 levels, 4 chapters, 4 stickers; every number that depends on it is given in section 5.4.
+- **The baby chapter is built now** (owner decision 11). Section 5.4 keeps the numbers without it, for the record only.
 
 ### 2.4 Puzzle content (`src/games/farm/puzzles.ts`)
 
@@ -132,8 +130,8 @@ A child of 3 or 4 meets 2 choices first, and 3 only after meeting four more anim
 
 A right tap (or any tap on Meet) starts **the reveal**; the puzzle is solved when the reveal ends.
 
-1. At once: the card shows its right state (the kit's ring and lift, `ChoiceRow` "right"), its name label appears, every other card locks.
-2. The name clip plays (the label turns `--bw-accent` while it plays), then **250 ms**, then the animal's sound (the art does one talk pulse, 4.3). Mother: the mother's name, then her sound. Baby: the baby's name, then the mother's sound.
+1. At once: the card shows its right state (the kit's ring and lift, `ChoiceRow` "right"), its name label appears, every other card locks, and **its face photo cross-fades to the animal's side photo** over `--bw-base` (200 ms), so the child sees the whole animal it found (owner decision 15). Meet and Read already show the side photo and do not change. Mother: the mother's card turns to her side photo. Baby: the baby's card turns to the baby's side photo.
+2. The name clip plays (the label turns `--bw-accent` while it plays), then **250 ms**, then the animal's sound (the photo does one talk pulse, 4.5). Mother: the mother's name, then her sound. Baby: the baby's name, then the mother's sound.
 3. When the reveal's time is up, the game calls `run.solve()`: the kit records the result, plays `sfx.win`, fires the small burst from the card, the card hops, the help line shows the solved line, and Next puzzle takes the controls slot.
 
 The reveal's time comes from the clip lengths in the manifest (3.7), not from audio events: the played steps' lengths plus their gaps plus 300 ms, at least 600 ms and at most 4500 ms. With Sounds and Voice both off it is 600 ms, so the right card's ring and name show before Next. A timer makes the solve certain on every device and testable with fake timers.
@@ -337,249 +335,98 @@ Why: a grown-up who turns Sounds off in a quiet place expects no moo, and one wh
 
 ---
 
-## 4. The brick animals
+## 4. The animal photos
 
-### 4.1 How they are built
+### 4.1 The photo set (owner decisions 12 and 15)
 
-- **Like the stickers:** each animal is a grid of strings in `src/games/farm/art.ts`, **16 columns x 12 rows**, facing right. Each row is split into bricks: runs of one colour cut into pieces of at most 4 studs, starting 2 studs in on odd rows (a brick bond), so the animal reads as built, not as pixels. Each brick is the shared `Brick` with `stud={cell}`, `cols={length}`, `radius={2}`; gap 1 px (2 px when a cell is 16 px or more). Decorative (`aria-hidden`); the card carries the name.
-- **Grass:** every card stands its animal on 2 rows of green studded bricks, full card width, in the same bond. The grass is part of the card (`Animal` draws it), not of each grid.
-- **Legend:** `.` empty, `w` white, `x` black, `k` pink, `y` yellow, `o` orange, `r` red, `b` blue, `t` teal, `g` green, plus two faces: **`a` tan** and **`s` grey**.
-- **Tan and grey use existing tokens, no new value.** Farm animals need brown and grey, which the 10 brick colours lack. `a` draws a yellow brick with its dark tone as the face (`--c: var(--brick-yellow-dark)`, `--cl: var(--brick-yellow)`, `--cd: var(--brick-yellow-dark)`); `s` draws a white brick with its dark tone (`--brick-white-dark`, highlight `--brick-white`). The variables go on the brick's inline style; no token, rule or shared component changes. Open question 5 offers the strict 10 colours instead.
-- **Contrast on the card** (`--bw-panel` #30257a, section 6.4): white 10.9:1, yellow 7.8:1, grey 6.2:1, teal 6.0:1, orange 4.8:1, pink 4.5:1, tan 4.4:1, blue 3.8:1, red 3.2:1, green grass 4.5:1. Black is 0.9:1, so black is never a whole silhouette: it marks eyes and patches inside lighter bricks, hooves on the grass, and small parts that touch the panel (the sheep's and lamb's faces, manes and tails, tail tufts, the cow's top patch, nostrils and the dog's nose), which the brick's lit edge (`--cl` and the white top inset) shows, as the renders confirm. At most 28% of an animal's bricks are black (the lamb). Orange-dark (2.6:1) is not used.
+Each of the 18 animals has two photos, made by the owner with Gemini `gemini-3-pro-image` in one matching look: a real-looking animal on a plain cream background, lit the same way. The owner approved the look from four samples (cow, pig, sheep, duck) and approves each image. No brick animal is drawn; the tan and grey question is gone.
 
-### 4.2 The grids and what makes each one recognisable
+| View | Source file | What it shows | Where it shows |
+|---|---|---|---|
+| Face | `<name>-face.jpg` | a head portrait looking at the camera, filling the frame | every choice card (Find, Listen, Mother, Baby), the Mother baby tile, the Home art (the cow, section 1) |
+| Side | `<name>.jpg` | the whole animal standing, facing right, with cream space around it | the Meet stage, the Read stage, the right card from the reveal on (2.6), the finished state's stage |
 
-Drafts, rendered and checked at 160 px (a phone choice card) and 320 px (a Meet card). The art agent may move single bricks; every distinguishing feature listed must stay. The owner approves them on the `FarmAnimals` contact sheet before the game uses them (8.2).
+Names: cow, pig, sheep, duck, horse, hen, dog, cat, goat, donkey, rooster, turkey, calf, piglet, lamb, chick, foal, kid. Sources are 1024x1024 JPEGs in the owner's folder `farm-animals-2026-12-11/images-sample/`; they are not committed (about 0.5 MB each).
 
-**Cow** · white body with black patches, front-facing head with two grey horns, ears out, two eyes, a big pink muzzle with nostrils, pink udder, tail with a black tuft.
-```
-..........s...s.
-.........wwwwwww
-..........wxwxw.
-.wwwxxxwwwwwwww.
-w.wxxxxwwwkkkkk.
-w.wwxxwwwwkxkxk.
-w.wwwwwxxwwkkk..
-w.wwwwxxxww.....
-x.wwwwwwwww.....
-..ww.kk..ww.....
-..ww.....ww.....
-..xx.....xx.....
-```
-**Pig** · all pink and round, a flat snout with two black nostrils, a pointed ear, a curly tail, short legs.
-```
-................
-............kk..
-.k.....kkkkkkk..
-k...kkkkkkkkkkk.
-.k.kkkkkkkkkxkkk
-..kkkkkkkkkkkkkx
-..kkkkkkkkkkkkkx
-..kkkkkkkkkkkkk.
-..kkkkkkkkkkkk..
-...kkkkkkkkkk...
-...kk.....kk....
-...kk.....kk....
-```
-**Sheep** · a white woolly cloud with a bumpy top (the studs are the wool), a black face with one white eye, thin black legs.
-```
-................
-...w.w.w.w......
-..wwwwwwwwww....
-.wwwwwwwwwwwwxx.
-wwwwwwwwwwwxxxxx
-.wwwwwwwwwwxxwxx
-wwwwwwwwwwwxxxxx
-.wwwwwwwwwwwxxx.
-..wwwwwwwwwww...
-...w.w.w.w.w....
-...x.x...x.x....
-...x.x...x.x....
-```
-**Duck** · yellow, a flat orange bill pointing forward, a tan wing, a tail that points up, orange feet.
-```
-................
-..........yyy...
-.........yyyyy..
-.........yyxyyoo
-.........yyyyooo
-..........yyy...
-y.........yyy...
-yy....yyyyyyyy..
-yyyyyyaaayyyyyy.
-yyyyyyyaaayyyyy.
-.yyyyyyyyyyyyy..
-....oo....oo....
-```
-**Horse** · tan, long legs, a long neck with a black mane, a long face with a white nose, two ears, a black tail, black hooves.
-```
-...........aa...
-..........xaaa..
-.........xaaxaa.
-.........xaaaaaa
-........xaaa.aaw
-........xaaa....
-..aaaaaaaaaa....
-xaaaaaaaaaaa....
-xaaaaaaaaaaa....
-x.aa......aa....
-x.a.a....a.a....
-..x.x....x.x....
-```
-**Hen** · white and round, a red comb on top and a red wattle, a yellow beak, white tail feathers up, two thin yellow legs.
-```
-................
-..........rr....
-.........rwww...
-.w.......wwxwy..
-ww.......wwwwyy.
-www......wwwr...
-wwwwwwwwwwww....
-wwwwwwwwwwww....
-.wwwwwwwwww.....
-..wwwwwwww......
-.....y..y.......
-....yy.yy.......
-```
-**Dog** · orange, a floppy tan ear, a black nose at the end of the snout, a pink tongue, a red collar, a tail up.
-```
-................
-..........ooo...
-.........ooooo..
-.........ooxoooo
-o........aooooox
-.o.......aaooo..
-..o......rrrk...
-..ooooooooooo...
-..ooooooooooo...
-..ooooooooooo...
-..oo.o....o.oo..
-..oo.o....o.oo..
-```
-**Cat** · grey, sitting, two pointed ears, green eyes, a pink nose, black stripes, a long tail along the ground.
-```
-.........s...s..
-.........ss.ss..
-.........sssss..
-........ssgsgss.
-........sssksss.
-.........sssss..
-........sssssss.
-.......ssxssxss.
-.......sssssssss
-.s.....sxssssxss
-.ss....sssssssss
-..sssssssss.ss..
-```
-**Goat** · white and slim, grey horns that curve back, an ear out to the side, a grey beard under the chin, a short tail up, black hooves.
-```
-.........ss.....
-..........ss....
-...........wwww.
-..........wwwxww
-...........wwwww
-..........www.s.
-.w.......www..s.
-wwwwwwwwwwww....
-.wwwwwwwwwww....
-.wwwwwwwwwww....
-..w.w...w.w.....
-..x.x...x.x.....
-```
-**Donkey** · grey, two very long upright ears, a white nose and belly, a black tail tuft, black hooves.
-```
-..........s.s...
-..........s.s...
-..........s.s...
-.........ssssss.
-.........ssxssw.
-........sss.sww.
-..ssssssss......
-xsssssssss......
-..wwwwwwss......
-..s.s...s.s.....
-..s.s...s.s.....
-..x.x...x.x.....
-```
-**Rooster** · red, standing tall, a big red comb, a yellow head and beak, a tall arched teal tail, yellow legs.
-```
-..........rrr...
-.t.......rrrr...
-tt......yyyyy...
-tt......yyxyyy..
-tt.t....yyyyr...
-tttt...yyyyrr...
-.ttrrrrrrrr.....
-..rrrrrrrrr.....
-...rrrrrrr......
-....rrrrr.......
-.....y.y........
-....yy.yy.......
-```
-**Turkey** · a big fanned tail in rings of orange, red and yellow behind a tan body, a blue head with a red wattle, yellow legs.
-```
-..ooooo.........
-.orrrrro........
-orryyyrro...bb..
-orryaayrro.bbxb.
-oryaaaayro.bbbbr
-oryaaaayro..bb.r
-oryaaaaaaaaab...
-.ryaaaaaaaaa....
-..aaaaaaaaaa....
-....aaaaaaa.....
-......y..y......
-.....yy.yy......
-```
-**Chapter 5, the babies** · drawn smaller on the same grid, standing on the same grass, with a bigger head and shorter body than their mother: **calf** (white, one black patch, pink muzzle, no horns), **piglet** (a small pink pig), **lamb** (a small woolly sheep with a black face), **chick** (a round yellow ball with a tan wing and an orange beak), **foal** (tan, very long legs, a short black mane), **kid** (a small white goat, one horn bud, no beard).
-```
-calf             piglet           lamb             chick            foal             kid
-................ ................ ................ ................ ................ ................
-................ ................ ................ ................ ................ ................
-................ ................ ................ ................ ...........aa... ................
-..........w...w. ................ ................ ................ ..........xaaa.. ...........s....
-..........wwwww. ................ ....w.w.w....... .........yyy.... ..........aaxaa. ..........wwww..
-..........wxwxw. ..........kk.... ...wwwwwwww.xx.. ........yyyyy... .........xaaaaaw .........wwwxw..
-..wxxwwwwwwwwww. .k....kkkkkkk... ..wwwwwwwwwxxxx. ........yyxyyo.. .........xaa.... ..........wwwww.
-..xxxwwwwwkkkkk. k...kkkkkkkkxkk. ..wwwwwwwwwxwxx. .......yyyyyyoo. ...aaaaaaaaa.... .w.......www....
-..wwwwwwwwkxkxk. .k.kkkkkkkkkkkkx ..wwwwwwwwwwxx.. ......yyaayyy... ..xaaaaaaaaa.... ..wwwwwwwwww....
-...wwwwwwww..... ...kkkkkkkkkkkkx ...wwwwwwww..... ......yyyaayy... ..x.a.a..a.a.... ..wwwwwwwwww....
-...w.w..w.w..... ....kkkkkkkkkk.. ....x.x..x.x.... .......yyyyy.... ....a.a..a.a.... ...w.w...w.w....
-...x.x..x.x..... ....kk.....kk... ....x.x..x.x.... ........o.o..... ....x.x..x.x.... ...x.x...x.x....
-```
-(In `art.ts` each baby is its own 12-row array of 16-character strings, as above.)
+**Why the face on the cards:** at 140 to 236 px a head tells a cow from a pig; a whole body in a small square is mostly background. **Why the side on the stage and the reveal:** it is the whole animal, and the same facing-right pose across all 18 makes the set read as one book. The swap on the reveal turns the found face into the whole animal: the reward is seeing it.
 
-**Kept apart on purpose:** in each set no two animals share a main colour except cow and sheep, which differ in shape and face (a front-facing white head with a pink muzzle, against a black face in a wool cloud). The look-alike pairs keep a visible difference: sheep (wool, black face) and goat (slim, horns, beard); horse (tan, mane) and donkey (grey, long ears); hen (white, small) and rooster (red, tall tail); duck (yellow, flat bill) and turkey (fan tail).
+### 4.2 What the owner checks in each photo
 
-### 4.3 Sizes
+The owner approves every image on the `FarmAnimals` contact sheet (section 7). A photo passes when the animal is the only subject, the background is plain cream with no text, frame or second animal, and these features show:
 
-`cell` is the stud size in frame px; the art is 16 x 12 cells, the grass 2 rows of cells.
+| Animal | Face must show | Side must show |
+|---|---|---|
+| Cow | black and white patches, the pink muzzle | the patched body, the udder, the tail |
+| Pig | the flat snout with two nostrils | the round pink body, short legs |
+| Sheep | the face inside its wool | the woolly cloud of a body, thin legs |
+| Duck | the flat orange bill | the bill, the tail up, the webbed feet |
+| Horse | the long face, the mane | long legs, the mane and the tail |
+| Hen | the red comb and wattle, the beak | a round body, thin legs |
+| Dog | the snout and nose, the ears | four legs and a tail; a farm dog, not a toy breed |
+| Cat | pointed ears, whiskers | sitting or standing, the long tail |
+| Goat | the horns, the beard | slim body, horns, beard |
+| Donkey | very long ears, the pale nose | long ears, grey coat |
+| Rooster | a big red comb | the tall arched tail |
+| Turkey | the bare head and wattle | the fanned tail |
+| Calf | a young cow face, no horns | a small cow with long legs |
+| Piglet | a small pink snout | a small pink pig |
+| Lamb | a young sheep face | a small woolly lamb |
+| Chick | a round fluffy head, a small beak | a round yellow ball of a chick |
+| Foal | a young horse face | very long legs, a short mane |
+| Kid | a young goat face, small or no horns | a small goat |
 
-| Use | Formula | Phone 390x844 | Short phone 375x667 | Tablet frame 596x853 (x1.4 on screen) |
-|---|---|---|---|---|
-| Meet and Read stage (one card) | `min(floor((W - 32) / 16), floor((H - 80) / 14))`, 10 to 28 | 20 (art 320x240) | 19 | 28 (art 448x336) |
-| Choice card (2 columns) | `floor((cardW - 20) / 16)`, and the rows must fit the body: 6 to 16 | 9 (card 172 wide, art 144x108) | 9 (card 164 wide) | 15 (card 275 wide, art 240x180) |
+**Look-alike pairs** (2.3) must stay easy to tell apart in the face view: sheep and goat, horse and donkey, hen and rooster, duck and turkey, cow and pig, dog and cat. Each baby must look younger and smaller than its mother in the side view.
 
-`W` and `H` are the body's width and height, measured (`ResizeObserver`), never guessed. Body heights from the kit's frame: about 582 px on the phone, 405 on the short phone, 591 on the tablet frame. Four cards (two rows) need 370 px on the phone (24 + 14 x cell + a 28 px name row each, 14 px gap) and 538 on the tablet frame, so nothing scrolls on any of the three. A shorter screen (iPhone landscape) scrolls the body, as every game does (decision 4).
+### 4.3 Processing: `scripts/farm-photos.ts`
 
-### 4.4 Motion and reduced motion
+Run by hand on the developer's Mac (`npm run farm:photos -- <source folder>`), never in CI or `npm run build`. Node built-ins and `cwebp` (libwebp; `brew install webp`): ffmpeg 9.0.2 on this Mac has no WebP encoder. `cwebp` runs with argument arrays, never a shell string.
+
+1. Reads the recipe `scripts/farm-photos.json`: per source file its name, view and SHA-256, taken when the owner approves the image. A hash mismatch stops the run, so every shipped photo traces back to the approved file.
+2. Encodes each source, square in and square out, with no crop, no cut-out and no alpha (the cream ground is the tile's ground):
+
+| View | Command (the variable parts) | Output | Why this size |
+|---|---|---|---|
+| Face | `cwebp -q 80 -m 6 -resize 480 480 -metadata none` | `src/games/farm/photos/<name>-face.webp` | the card photo is at most 156 css px on the phone (468 device px at 3x) and 236 on the tablet frame (472 at 2x) |
+| Side | `cwebp -q 80 -m 6 -resize 960 960 -metadata none` | `src/games/farm/photos/<name>-side.webp` **(R)** | the Meet stage photo is at most 342 css px on the phone (1026 at 3x); the source is 1024, so a bigger file adds bytes, not detail |
+
+3. `-metadata none` drops EXIF and XMP, so no tool or user metadata ships. The record of origin lives in `SOURCES.md` (4.4).
+4. Writes `src/games/farm/photos/photos.json`: per file `{ source, sha256, view, w, h, bytes }`, and prints one line per photo.
+5. **Size budget:** each face at most 25 KB, each side at most 40 KB, all 36 at most 1.0 MB. Measured on the first 32 sources with the commands above: faces 9 to 17 KB, sides 13 to 25 KB, **{TOTAL}** in all (section 7 boards use the same files). A test checks the budget (9.2).
+6. Output file names say the view (`-face`, `-side`) **(R)**, so code never guesses from a bare name.
+
+### 4.4 Files, loading and accessibility
+
+| File | What |
+|---|---|
+| `src/games/farm/photos/*.webp` | the 36 photos, committed |
+| `src/games/farm/photos/photos.json` | the manifest, written only by the script |
+| `src/games/farm/photos/SOURCES.md` | the record: made with Gemini `gemini-3-pro-image` by the owner on 2026-12-11, each source's name and SHA-256, the owner's approval date, the processing; no licence is needed for the owner's own generated images |
+| `src/games/farm/photos.ts` | `import.meta.glob('./photos/*.webp', { eager: true, query: '?url', import: 'default' })`; `photoFor(animal, view)`; `photosFor(level)` lists one level's faces (every animal in its pool) and sides (its targets; on Level 13 the mothers too) |
+
+- **Build:** Vite knows `.webp` as an asset; every file is over the 4 KB inline limit, so each gets a hashed URL in `dist/assets/`. `vite.config.ts` does not change. Nothing is fetched from another origin.
+- **Preload:** when a level opens, `preloadPhotos(photosFor(level))` creates an `Image` per URL and calls `decode()`. Puzzle 1 shows when its own photos are decoded or after 1500 ms **(R)**, whichever comes first; the prompt clip waits for the puzzle (3.7). When the level card opens, the next level's photos preload. Level 10, the largest, loads 12 faces and 6 sides: about 0.3 MB.
+- **Markup:** `<img src width height alt="" decoding="async" draggable="false">` inside the tile of 6.4, with its size fixed by the layout, so nothing moves when it arrives. Until then, and if a file fails, the tile shows its plain ground; the card still works by its name; one `console.warn` per URL.
+- **Accessibility unchanged (6.6):** on cards and tiles the photo is decorative (`alt=""`) because the button carries the animal's name; the Read stage keeps `role="img"` with "Picture of a {cow}". The photos hold no text.
+- **The face to side swap** (2.6) keeps both `img` elements in the tile and fades the side one in, so the swap never waits for a download: the target's side photo is in `photosFor(level)`.
+
+### 4.5 Motion and reduced motion
 
 | Moment | Full motion | Reduced motion |
 |---|---|---|
-| Idle | none: animals stand still | none |
-| Talk (each time the animal's sound starts) | the art pulses once: `scale` 1 to 1.05 to 1 over 260 ms, `transform-origin: 50% 100%` (it grows from its feet), `--bw-ease` | no scale; the card shows `--bw-ring` for the length of the sound |
+| Idle | none: the photos stand still | none |
+| Talk (each time the animal's sound starts) | the photo inside its tile pulses once: `scale` 1 to 1.04 to 1 over 260 ms, `transform-origin: 50% 70%`, `--bw-ease`; the tile's edge stays still, so the animal seems to lean in | no scale; the card shows `--bw-ring` for the length of the sound |
 | Name spoken | the label's colour turns `--bw-accent` for the name clip | the same (a colour change, no motion) |
-| Right tap | the kit's `ChoiceRow` right: ring and 6 px lift | ring, no lift (kit) |
+| Right tap | the kit's `ChoiceRow` right: ring and 6 px lift; the face photo cross-fades to the side photo over `--bw-base` | ring, no lift (kit); the cross-fade over 150 ms, linear |
 | Wrong tap | the kit's `ChoiceRow` wrong: dim, tilt, back over 500 ms | dim only (kit) |
 | Target ring (2.8) | static ring | the same |
-| Solved | `bw-hop` 320 ms on `.bw-play.is-solved .farm-card.is-right .farm-art` and `.bw-play.is-solved .farm-stage .farm-art`; the small burst from the same card | `bw-hop-fade 300ms linear`, inside `farm.css`'s reduced-motion block with the `!important` duration pattern of `sorter.css` |
+| Solved | `bw-hop` 320 ms on `.bw-play.is-solved .farm-card.is-right .farm-photo` and `.bw-play.is-solved .farm-stage .farm-photo`; the small burst from the same card | `bw-hop-fade 300ms linear`, inside `farm.css`'s reduced-motion block with the `!important` duration pattern of `sorter.css` |
 | Name row appearing | 150 ms opacity fade | the same |
 
 Only `transform`, `scale`, `translate`, `opacity` and `box-shadow` change.
 
-### 4.5 Stickers: one per chapter
+### 4.6 Stickers: one per chapter
 
-In `src/screens/logic/stickers.ts`, after `c2`, in the sticker legend (r y g b p o k t):
+Owner decision 14: five, one per chapter, drawn in the app's brick sticker style like every other sticker. In `src/screens/logic/stickers.ts`, after `c2`, in the sticker legend (r y g b p o k t):
 
 | Id | Chapter | Name | Art | Read check |
 |---|---|---|---|---|
@@ -599,7 +446,7 @@ All five were rendered at the book's 10 px and the card's 24 px cells. A Nest wa
 
 | Game | Rank | Weight | 3 to 4 | 5 to 6 | 7 to 8 | 9 to 10 |
 |---|---|---|---|---|---|---|
-| **Brick Farm** | **1** | **1** | **open** | **open** | **extra** | **extra** |
+| **Farm Sounds** | **1** | **1** | **open** | **open** | **extra** | **extra** |
 | Shape Sorter | 2 | 1 | open | open | open | extra |
 | Pattern Train | 3 | 1 | open | open | open | extra |
 | Letter Builder | 4 | 1 | open | open | open | open |
@@ -616,10 +463,10 @@ export const GAME_WEIGHT = { ..., farm: 1 };
 // BAND_RULES: '3-4' farm 'open', '5-6' farm 'open', '7-8' farm 'extra', '9-10' farm 'extra'
 ```
 
-- **Registry:** `'farm'` is added **last** in `GAME_IDS` and `GAMES`, so the registry order (Home at 5 to 10, missing-screens 3.6) keeps every known card in place; at 5 to 6 Brick Farm is the last card, at 7 to 10 it sits under Extra play (last at 9 to 10).
+- **Registry:** `'farm'` is added **last** in `GAME_IDS` and `GAMES`, so the registry order (Home at 5 to 10, missing-screens 3.6) keeps every known card in place; at 5 to 6 Farm Sounds is the last card, at 7 to 10 it sits under Extra play (last at 9 to 10).
 - **Rank 1:** the easiest game (one tap, nothing to drag, plan or read, two choices first). At 3 to 4 it is the first card. Existing children of 3 to 4 see it at the top once; every known card moves down one place and keeps its order and art (open question 6).
 - **Weight 1:** like the other one-tap games.
-- **Thresholds unchanged** (25, 55, 90, 130, 175). Brick Farm is open at 3 to 4, so it never waits, is never in `openedBy`, and never gets the New pill.
+- **Thresholds unchanged** (25, 55, 90, 130, 175). Farm Sounds is open at 3 to 4, so it never waits, is never in `openedBy`, and never gets the New pill.
 - **Discovery unchanged:** Shape Sorter at 3 to 4, Color Mixer at 5 to 8, Brick Escape at 9 to 10.
 - Comments in `access.ts` and `Home.tsx` that say Extra play is for 9 to 10 say 7 to 10.
 
@@ -627,7 +474,7 @@ export const GAME_WEIGHT = { ..., farm: 1 };
 
 Most points: 14 levels x 3 stars x 1 + 5 chapters x 5 x 1 = **67** (12 levels and 4 chapters: 56). All ten games: **1129** (1118). One finish still adds at most 24 points (a level and a chapter of a game of weight 3), under every step between thresholds, so one finish never opens two games.
 
-**Effect on the play model** (age-split 2.3): a typical child of 3 to 4 going round the five start games, one level each at 2 stars, earns about 2 to 4 points more per session than before (a Meet level takes about a minute and always gives 3 stars). Color Mixer still opens in session 2. A keen child who plays nothing but Brick Farm reaches 25 points in about 8 minutes (Levels 1 to 6 with two chapters) and opens Color Mixer in session 1, the same kind of exception the age-split brief accepted for Pattern Train.
+**Effect on the play model** (age-split 2.3): a typical child of 3 to 4 going round the five start games, one level each at 2 stars, earns about 2 to 4 points more per session than before (a Meet level takes about a minute and always gives 3 stars). Color Mixer still opens in session 2. A keen child who plays nothing but Farm Sounds reaches 25 points in about 8 minutes (Levels 1 to 6 with two chapters) and opens Color Mixer in session 1, the same kind of exception the age-split brief accepted for Pattern Train.
 
 ### 5.3 Stickers and the book
 
@@ -643,20 +490,20 @@ Most points: 14 levels x 3 stars x 1 + 5 chapters x 5 x 1 = **67** (12 levels an
 
 ### 5.4 Without the baby chapter (open question 4)
 
-12 levels, 4 chapters, stickers f1 to f4, 52 voice clips, no baby art. Every Brick Farm sticker count above drops by one (31 at the start of 3 to 4, 44 for 5 to 10), Brick Farm's most points are 56 and the total 1118. The existing-test edits of 9.1 then use those numbers; nothing else changes.
+12 levels, 4 chapters, stickers f1 to f4, 52 voice clips, no baby art. Every Farm Sounds sticker count above drops by one (31 at the start of 3 to 4, 44 for 5 to 10), Farm Sounds's most points are 56 and the total 1118. The existing-test edits of 9.1 then use those numbers; nothing else changes.
 
 ### 5.5 Settings, Help and Home copy
 
 | Where | Today | New |
 |---|---|---|
 | `gamesLines`, ages 3 to 4, first line | "Ages 3 to 4 start with four games. ..." | "Ages 3 to 4 start with five games. Next to open: {Color Mixer} at {25} points." / "Ages 3 to 4 start with five games. No game is waiting for points." |
-| `gamesLines`, ages 7 to 8 | "Every game is open at ages 7 to 8." | "At ages 7 to 8, Brick Farm sits under Extra play." |
+| `gamesLines`, ages 7 to 8 | "Every game is open at ages 7 to 8." | "At ages 7 to 8, Farm Sounds sits under Extra play." |
 | `gamesLines`, ages 9 to 10 | "At ages 9 to 10, four easier games sit under Extra play." | "At ages 9 to 10, five easier games sit under Extra play." |
 | `gamesLines`, ages 5 to 6 | "Every game is open at ages 5 to 6." | unchanged |
 | Help FAQ, "Why does my child see only some games?" | "Ages 3 to 4 start with four games, ... Ages 9 to 10 find four easier games under Extra play. ..." | "Ages 3 to 4 start with five games, and more open as your child earns stars. Ages 7 to 10 find easier games under Extra play. In Settings, under your child’s games, you can show or hide any game." |
 | Settings toggles | "Taps and brick sounds" / "Reads letters and words aloud" | "Taps, bricks and animal sounds" / "Reads letters, words and animal names aloud" |
-| Settings games panel | nine rows | ten rows, in the child's Home order (Brick Farm first at 3 to 4, last at 5 to 10) |
-| Home's speaker | the titles on Home | the same rule; "Brick Farm." joins in screen order |
+| Settings games panel | nine rows | ten rows, in the child's Home order (Farm Sounds first at 3 to 4, last at 5 to 10) |
+| Home's speaker | the titles on Home | the same rule; "Farm Sounds." joins in screen order |
 
 The FAQ no longer counts the Extra play games, so the next new game does not change it again.
 
@@ -758,15 +605,15 @@ Focus: after Next, the first card (Meet: the stage; Read: the first tile); on a 
 | `FarmAnimals` (new, 834x1194) | the contact sheet: the 18 animals in 6 columns at the choice card's size (cell 9) with their names, then the 12 adults at the stage size (cell 20) in 3 columns; under each, its distinguishing features from 4.2. The owner approves it before the game code uses the art (8.2). |
 | Thin wrappers, phone | `FarmMeet` (level 1, play), `FarmFind` (level 2, play), `FarmListen` (level 9, prompt), `FarmRead` (level 12, play), `FarmMother` (level 13, play), `FarmSlip` (level 5, slip), `FarmTarget` (level 3, target, band 3-4), `FarmSolved` (level 8, solved), `FarmStuck` (level 9, stuck), `FarmDone` (level 3, levelDone, sticker new), `FarmQuiet` (level 6, play, audio off: "Who says meow?", no speaker), `FarmShort` (level 8, play, phoneShort 375x667: four cards fit) |
 | Thin wrapper, tablet | `FarmDoneTablet` (level 3, levelDone, sticker new) |
-| `LevelsFarm` (new, phone) | the grown-up picker for Brick Farm: 5 chapters, 14 tiles |
+| `LevelsFarm` (new, phone) | the grown-up picker for Farm Sounds: 5 chapters, 14 tiles |
 | `Levels` | the `game` lever gains `farm` |
-| `Hub`, `HubTablet` | Brick Farm's card in every `kid` value: `leo4` and `leo4new` first ("Level 1"); `maya7` gains the "Extra play" heading with Brick Farm ("Level 7"); `theo10`'s Extra play gains Brick Farm last; the sticker line totals of 5.3 ("16 stars · 1/32 stickers", "19 stars · 2/35 stickers", Maya and Theo "/45") |
+| `Hub`, `HubTablet` | Farm Sounds's card in every `kid` value: `leo4` and `leo4new` first ("Level 1"); `maya7` gains the "Extra play" heading with Farm Sounds ("Level 7"); `theo10`'s Extra play gains Farm Sounds last; the sticker line totals of 5.3 ("16 stars · 1/32 stickers", "19 stars · 2/35 stickers", Maya and Theo "/45") |
 | `Stickers` | the five stickers on the Games page; Leo "2 of 35 stickers", the others 45 |
 | `Grownups`, `GrownupsTablet` | the games panel with ten rows and the 5.5 lines; the toggles' new notes |
 | `Help` | the FAQ of 5.5 |
-| `canvas.json` | note `row17` at x 0, y 24900, kind `title1`, `maxW` 9242: "17. Brick Farm: meet, find, listen, read and the baby animals". Boards at y 25200: `Farm` 0, `FarmMeet` 470, `FarmFind` 940, `FarmListen` 1410, `FarmRead` 1880, `FarmMother` 2350, `FarmSlip` 2820, `FarmTarget` 3290, `FarmSolved` 3760, `FarmStuck` 4230, `FarmDone` 4700, `FarmQuiet` 5170, `FarmShort` 5640 (375x667), `LevelsFarm` 6110, then `FarmTablet` 6580, `FarmDoneTablet` 7494, `FarmAnimals` 8408. Appended to `order`, all `is_interactive: true`. No existing board moves. |
+| `canvas.json` | note `row17` at x 0, y 24900, kind `title1`, `maxW` 9242: "17. Farm Sounds: meet, find, listen, read and the baby animals". Boards at y 25200: `Farm` 0, `FarmMeet` 470, `FarmFind` 940, `FarmListen` 1410, `FarmRead` 1880, `FarmMother` 2350, `FarmSlip` 2820, `FarmTarget` 3290, `FarmSolved` 3760, `FarmStuck` 4230, `FarmDone` 4700, `FarmQuiet` 5170, `FarmShort` 5640 (375x667), `LevelsFarm` 6110, then `FarmTablet` 6580, `FarmDoneTablet` 7494, `FarmAnimals` 8408. Appended to `order`, all `is_interactive: true`. No existing board moves. |
 
-Boards are silent: the sound review is the reel (3.6). Titles follow the house: "Brick Farm: puzzle solved (phone)".
+Boards are silent: the sound review is the reel (3.6). Titles follow the house: "Farm Sounds: puzzle solved (phone)".
 
 ---
 
@@ -838,7 +685,7 @@ The owner's approval covers exactly these edits. Line numbers are today's. Every
 | 8 | `src/games/registry.test.ts:6-12` | "lists the nine Home games in board order, all of them playable" | nine playable ids | renamed "ten"; `'farm'` added last |
 | 9 | `src/games/run.test.ts:131-141` | shared `table` of "the STUCK table (3.1)", read by "holds the brief’s limits" (`:148`) | nine rows (a type error) | adds `farm: [[3, 30], [3, 40], [4, 50], [4, 60]]` |
 | 10 | `run.test.ts:433-435` | "lists the six kit games" | six ids | renamed "seven"; `['builder','farm','math','mixer','numbers','pattern','sorter']` |
-| 11 | `src/games/kit/levelRun.test.ts:62-69` | shared `GAME_FOR: Record<SlipGame, ...>`, read by the two STUCK loops (`:366`, `:379`) | six games (a type error) | adds `farm: kitGame({ id: 'farm', meta: meta(14), title: 'Brick Farm', set: () => 'farm:1' })` |
+| 11 | `src/games/kit/levelRun.test.ts:62-69` | shared `GAME_FOR: Record<SlipGame, ...>`, read by the two STUCK loops (`:366`, `:379`) | six games (a type error) | adds `farm: kitGame({ id: 'farm', meta: meta(14), title: 'Farm Sounds', set: () => 'farm:1' })` |
 | 12 | `src/games/kit/levelRun.review.test.ts:45-52` | the same shared `GAME_FOR` | six games (a type error) | the same line |
 | 13 | `src/screens/homeAccess.test.ts:65-77` | "a new child of 3 to 4: four cards easiest first, ..., 0/27 stickers" | four cards; "0 stars · 0/27 stickers" | renamed "five cards ..., 0/32 stickers"; `['farm','sorter','pattern','letters','escape']`; "0 stars · 0/32 stickers" |
 | 14 | `homeAccess.test.ts:79-88` | "at 29 points Color Mixer joins last with the yellow New pill" | five cards; "19 stars · 0/30 stickers" | `['farm', ..., 'mixer']`; "19 stars · 0/35 stickers" |
@@ -847,34 +694,34 @@ The owner's approval covers exactly these edits. Line numbers are today's. Every
 | 17 | `homeAccess.test.ts:131-137` | "Show on an Extra play game moves it into the main list" | extra `['mixer','pattern','numbers']` | `[..., 'farm']` |
 | 18 | `homeAccess.test.ts:139-143` | "Show on Brick Drop at 3 to 4 puts it last" | five cards | `['farm', ..., 'drop']` |
 | 19 | `homeAccess.test.ts:177-187` | "Hide on every shown game: the Games heading, the line for grown-ups, ..." | hides the four start games | hides `'farm'` too |
-| 20 | `homeAccess.test.ts:198-201` | "a new child of 3 to 4: "Pick a game." and the four titles" | five lines | renamed "five titles"; `'Brick Farm.'` after "Pick a game." |
-| 21 | `homeAccess.test.ts:203-210` | "ages 9 to 10: the main list, then Extra play, never a hidden game" | eight titles | `'Brick Farm'` added last |
-| 22 | `homeAccess.test.ts:212-215` | "a 7 to 8 child hears all nine titles, as before" | length 9 | renamed "hears the nine main titles, then Brick Farm under Extra play"; length 10, the tenth "Brick Farm" |
+| 20 | `homeAccess.test.ts:198-201` | "a new child of 3 to 4: "Pick a game." and the four titles" | five lines | renamed "five titles"; `'Farm Sounds.'` after "Pick a game." |
+| 21 | `homeAccess.test.ts:203-210` | "ages 9 to 10: the main list, then Extra play, never a hidden game" | eight titles | `'Farm Sounds'` added last |
+| 22 | `homeAccess.test.ts:212-215` | "a 7 to 8 child hears all nine titles, as before" | length 9 | renamed "hears the nine main titles, then Farm Sounds under Extra play"; length 10, the tenth "Farm Sounds" |
 | 23 | `homeAccess.test.ts:217-221` | "no game on Home: nothing to read" | hides the four start games | hides `'farm'` too |
 | 24 | `src/screens/homeAccess.review.test.ts:83-90` | "Show on Shape Sorter moves it into the main list at its registry place" | extra of three | `['mixer','pattern','numbers','farm']` |
 | 25 | `homeAccess.review.test.ts:92-100` | "Hide on an Extra play game ...; the other three stay under Extra play" | three stay; 8 titles | renamed "the other four stay"; `['mixer','sorter','numbers','farm']`; 9 titles |
 | 26 | `homeAccess.review.test.ts:102-109` | "Hide on all four Extra play games: no Extra play heading and one list" | hides four | renamed "all five"; hides `'farm'` too |
 | 27 | `homeAccess.review.test.ts:111-118` | "Show on all four Extra play games: nine cards in one list" | shows four | renamed "all five ... ten cards"; shows `'farm'` too |
-| 28 | `homeAccess.review.test.ts:120-128` | "only Extra play games left: the speaker still shows and reads them" | four extra, four titles | `'farm'` and `'Brick Farm'` added last |
+| 28 | `homeAccess.review.test.ts:120-128` | "only Extra play games left: the speaker still shows and reads them" | four extra, four titles | `'farm'` and `'Farm Sounds'` added last |
 | 29 | `homeAccess.review.test.ts:132-136` | "24 points: Color Mixer has no card yet" | four cards | `['farm','sorter','pattern','letters','escape']` |
 | 30 | `homeAccess.review.test.ts:138-145` | "exactly 25 points: Color Mixer joins last with New" | five cards | `['farm', ..., 'mixer']` |
 | 31 | `homeAccess.review.test.ts:160-168` | "two games open at once (60 points, no visit)" | six cards | `['farm', ..., 'mixer','numbers']` |
-| 32 | `homeAccess.review.test.ts:191-199` | "a star in Brick Drop at 3 points: Brick Drop is on Home, last in rank order" | five cards and titles | `'farm'` and `'Brick Farm'` first |
-| 33 | `homeAccess.review.test.ts:210-229` | "7 to 8, then 3 to 4, then 9 to 10: the cards, the discovery, the sticker line and the speaker follow the band" | "0/40", four cards, "0/27", four titles, four extra, "0/40" | "0/45"; `'farm'` first; "0/32"; `'Brick Farm'` first; extra `[..., 'farm']`; "0/45" |
+| 32 | `homeAccess.review.test.ts:191-199` | "a star in Brick Drop at 3 points: Brick Drop is on Home, last in rank order" | five cards and titles | `'farm'` and `'Farm Sounds'` first |
+| 33 | `homeAccess.review.test.ts:210-229` | "7 to 8, then 3 to 4, then 9 to 10: the cards, the discovery, the sticker line and the speaker follow the band" | "0/40", four cards, "0/27", four titles, four extra, "0/40" | "0/45"; `'farm'` first; "0/32"; `'Farm Sounds'` first; extra `[..., 'farm']`; "0/45" |
 | 34 | `homeAccess.review.test.ts:231-238` | "a Show set at 3 to 4 still counts after a move to 9 to 10" | extra of three | `['sorter','pattern','numbers','farm']` |
-| 35 | `src/screens/homeRead.test.ts:29-32` | "is "Pick a game." and then the nine titles" | 9 titles; `TEN_LINES` | renamed "ten titles"; 10; `[...TEN_LINES, 'Brick Farm.']` (`TEN_LINES` stays for the reading tests) |
+| 35 | `src/screens/homeRead.test.ts:29-32` | "is "Pick a game." and then the nine titles" | 9 titles; `TEN_LINES` | renamed "ten titles"; 10; `[...TEN_LINES, 'Farm Sounds.']` (`TEN_LINES` stays for the reading tests) |
 | 36 | `src/screens/settingsGames.test.ts:94-102` | "ages 3 to 4: "Leo’s games", his points, the next game to open" | "four games" | "five games" |
 | 37 | `settingsGames.test.ts:117-121` | "with no game waiting for points it says so" | "four games" | "five games" |
-| 38 | `settingsGames.test.ts:122-135` | `it.each` band lines | 7-8 "Every game is open at ages 7 to 8."; 9-10 "four easier games" | 7-8 "At ages 7 to 8, Brick Farm sits under Extra play."; 9-10 "At ages 9 to 10, five easier games sit under Extra play." |
-| 39 | `settingsGames.test.ts:148-164` | "what a grown-up sees for Leo, 4, at 29 points" | nine statuses; 9 "By age" | `['Brick Farm','On Home']` first; 10 |
+| 38 | `settingsGames.test.ts:122-135` | `it.each` band lines | 7-8 "Every game is open at ages 7 to 8."; 9-10 "four easier games" | 7-8 "At ages 7 to 8, Farm Sounds sits under Extra play."; 9-10 "At ages 9 to 10, five easier games sit under Extra play." |
+| 39 | `settingsGames.test.ts:148-164` | "what a grown-up sees for Leo, 4, at 29 points" | nine statuses; 9 "By age" | `['Farm Sounds','On Home']` first; 10 |
 | 40 | `settingsGames.test.ts:320-327` | `it.each` "the question follows "How does my child replay a level?"" | the FAQ answer | the 5.5 answer |
-| 41 | `src/screens/settingsGames.review.test.ts:85-99` | "Leo (3 to 4) plays; the grown-up picks Maya (7 to 8)" | "Every game is open at ages 7 to 8." | "At ages 7 to 8, Brick Farm sits under Extra play." |
+| 41 | `src/screens/settingsGames.review.test.ts:85-99` | "Leo (3 to 4) plays; the grown-up picks Maya (7 to 8)" | "Every game is open at ages 7 to 8." | "At ages 7 to 8, Farm Sounds sits under Extra play." |
 | 42 | `settingsGames.review.test.ts:103-110` | "24 points: Color Mixer is next at 25" | `rows(html)[4]` | `rows(html)[5]` |
 | 43 | `settingsGames.review.test.ts:112-119` | "exactly 25 points: Color Mixer is on Home" | `[4]`, `[5]` | `[5]`, `[6]` |
 | 44 | `settingsGames.review.test.ts:121-133` | "175 points and more: no game waits" | "four games"; `slice(4)` | "five games"; `slice(5)` |
 | 45 | `settingsGames.review.test.ts:135-141` | "Hide on the next game: it reads "Hidden"" | `[4]`; "four games" | `[5]`; "five games" |
 | 46 | `settingsGames.review.test.ts:143-150` | "a star in a waiting game: "On Home, played before"" | `[4]` | `[5]` |
-| 47 | `settingsGames.review.test.ts:158-166` | "a hidden game keeps its row in its place: nine rows, Shape Sorter first" | 9 rows; row 0 Shape Sorter | renamed "ten rows, Shape Sorter second"; 10; row 0 `['Brick Farm','On Home']`, row 1 `['Shape Sorter','Hidden']` |
+| 47 | `settingsGames.review.test.ts:158-166` | "a hidden game keeps its row in its place: nine rows, Shape Sorter first" | 9 rows; row 0 Shape Sorter | renamed "ten rows, Shape Sorter second"; 10; row 0 `['Farm Sounds','On Home']`, row 1 `['Shape Sorter','Hidden']` |
 | 48 | `src/screens/logic/screens.test.ts:111-115` | "has the 40 board stickers with unique ids and 5 x 5 art" | 40, 40 | renamed "has the 45 stickers ..."; 45, 45 |
 | 49 | `src/games/letters/jumpsProgress.test.ts:268`, `:275-276` | describe "stickers: the fifth chapter gives none, and the book stays at 40"; "has 40 stickers in the book, 4 of them Letter Builder’s" | 40 | describe renamed "... and Letter Builder keeps its four"; "has 45 stickers ..."; 45. Letter Builder's four and no fifth-chapter sticker stay asserted. |
 | 50 | `src/screens/logic/stickerBook.review.test.ts:60-65` | "24 points: 27" | 27 | renamed "32"; 32 |
@@ -904,30 +751,30 @@ The owner's approval covers exactly these edits. Line numbers are today's. Every
 
 | # | File:line | Test | Asserts today | New assertion |
 |---|---|---|---|---|
-| 70 | `e2e/age-home.spec.ts:53-62` | "a new child sees four cards easiest first, and the discovery opens Shape Sorter Level 1" | four titles; "0 of 27 stickers" | renamed "five cards"; `'Brick Farm'` first; "0 of 32 stickers" |
-| 71 | `age-home.spec.ts:64-67` | "the speaker reads five lines and rings the four cards" | four titles | renamed "six lines ... five cards"; `'Brick Farm'` first |
-| 72 | `age-home.spec.ts:77-88` | "five main cards, then "Extra play" with four" | extra of four | renamed "with five"; `'Brick Farm'` last in the Extra play list |
-| 73 | `age-home.spec.ts:90-93` | "the ring walks the main list, then Extra play" | nine titles | `'Brick Farm'` added last |
-| 74 | `age-home.spec.ts:146-168` | "Show on Brick Drop puts it last on Home; Hide on Shape Sorter ...; By age brings both back" | the two Home lists at `:156` and `:166` | both start with `'Brick Farm'` |
-| 75 | `age-home.spec.ts:180-192` | "starting Shape Sorter over names Color Mixer, and Home no longer shows it" | four titles at `:191` | `'Brick Farm'` first |
+| 70 | `e2e/age-home.spec.ts:53-62` | "a new child sees four cards easiest first, and the discovery opens Shape Sorter Level 1" | four titles; "0 of 27 stickers" | renamed "five cards"; `'Farm Sounds'` first; "0 of 32 stickers" |
+| 71 | `age-home.spec.ts:64-67` | "the speaker reads five lines and rings the four cards" | four titles | renamed "six lines ... five cards"; `'Farm Sounds'` first |
+| 72 | `age-home.spec.ts:77-88` | "five main cards, then "Extra play" with four" | extra of four | renamed "with five"; `'Farm Sounds'` last in the Extra play list |
+| 73 | `age-home.spec.ts:90-93` | "the ring walks the main list, then Extra play" | nine titles | `'Farm Sounds'` added last |
+| 74 | `age-home.spec.ts:146-168` | "Show on Brick Drop puts it last on Home; Hide on Shape Sorter ...; By age brings both back" | the two Home lists at `:156` and `:166` | both start with `'Farm Sounds'` |
+| 75 | `age-home.spec.ts:180-192` | "starting Shape Sorter over names Color Mixer, and Home no longer shows it" | four titles at `:191` | `'Farm Sounds'` first |
 | 76 | `age-home.spec.ts:194-208` | "the panel fits: every row’s control keeps "By age" on one line" | 9 rows | 10 rows |
-| 77 | `e2e/age-review.spec.ts:100-113` | "a move from 7 to 8 down to 3 to 4: the cards, the discovery, the sticker line and the speaker follow at once" | 9 cards, then 4; four titles; "0 of 27" | 10 cards (Brick Farm under Extra play), then 5; `'Brick Farm'` first in the titles and the reading; "0 of 32" |
-| 78 | `age-review.spec.ts:115-125` | "a Hide from another tab: the card goes and the speaker skips it" | 9 cards, then 7; seven titles | 10, then 8; `'Brick Farm'` last in the reading |
-| 79 | `age-review.spec.ts:129-144` | "a new age in the age panel changes the games panel at once, and Home follows" | "Every game is open at ages 7 to 8."; first row Shape Sorter; four titles | "At ages 7 to 8, Brick Farm sits under Extra play."; first row Brick Farm; `'Brick Farm'` first |
-| 80 | `age-review.spec.ts:164-193` | "the reset confirms say games hide again only for a child who would lose one" | four titles at `:192` | `'Brick Farm'` first |
-| 81 | `age-review.spec.ts:195-208` | "ages 9 to 10: Show on Shape Sorter moves it into the main list, and the speaker reads it there" | extra of three; nine titles | extra `[..., 'Brick Farm']`; `'Brick Farm'` last in the reading |
+| 77 | `e2e/age-review.spec.ts:100-113` | "a move from 7 to 8 down to 3 to 4: the cards, the discovery, the sticker line and the speaker follow at once" | 9 cards, then 4; four titles; "0 of 27" | 10 cards (Farm Sounds under Extra play), then 5; `'Farm Sounds'` first in the titles and the reading; "0 of 32" |
+| 78 | `age-review.spec.ts:115-125` | "a Hide from another tab: the card goes and the speaker skips it" | 9 cards, then 7; seven titles | 10, then 8; `'Farm Sounds'` last in the reading |
+| 79 | `age-review.spec.ts:129-144` | "a new age in the age panel changes the games panel at once, and Home follows" | "Every game is open at ages 7 to 8."; first row Shape Sorter; four titles | "At ages 7 to 8, Farm Sounds sits under Extra play."; first row Farm Sounds; `'Farm Sounds'` first |
+| 80 | `age-review.spec.ts:164-193` | "the reset confirms say games hide again only for a child who would lose one" | four titles at `:192` | `'Farm Sounds'` first |
+| 81 | `age-review.spec.ts:195-208` | "ages 9 to 10: Show on Shape Sorter moves it into the main list, and the speaker reads it there" | extra of three; nine titles | extra `[..., 'Farm Sounds']`; `'Farm Sounds'` last in the reading |
 | 82 | `age-review.spec.ts:230-237` | "the sticker book’s speaker counts the child’s own book: 0 of 27 at ages 3 to 4" | "0 of 27" twice | renamed "0 of 32"; "0 of 32" twice |
 | 83 | `age-review.spec.ts:332-347` | "Settings: every "By age", "Show" and "Hide" label sits on one line" | 27 items | 30 items |
 | 84 | `e2e/age-unlock.spec.ts:69-100` | "the card names Color Mixer with its art ...; Back to games finds it last on Home with New" | 5 cards | 6 cards; Color Mixer still last |
-| 85 | `e2e/home-read.spec.ts:9-20` | shared `TEN_LINES` (Maya, 7 to 8), read by "the speaker reads the ten lines and rings each card in order" (`:34-56`) and "a tap on a card mid-read opens that game" (`:84-95`) | ten lines | `'Brick Farm.'` added last (it sits under Extra play at 7 to 8); the constant is renamed `HOME_LINES` and the test at `:34` "the speaker reads the eleven lines ..." |
+| 85 | `e2e/home-read.spec.ts:9-20` | shared `TEN_LINES` (Maya, 7 to 8), read by "the speaker reads the ten lines and rings each card in order" (`:34-56`) and "a tap on a card mid-read opens that game" (`:84-95`) | ten lines | `'Farm Sounds.'` added last (it sits under Extra play at 7 to 8); the constant is renamed `HOME_LINES` and the test at `:34` "the speaker reads the eleven lines ..." |
 | 86 | `home-read.spec.ts:339-362` | "with the speaker in the row, the sticker line breaks after the stars and keeps "0/40 stickers" together" | "0 stars · 0/40 stickers" | renamed "0/45"; "0 stars · 0/45 stickers" |
 | 87 | `e2e/screens-r2.spec.ts:388-396` | "a child with game stickers reads the coming-soon line on Discoveries, not 0 of 12" (run four times by `discoveryCases`) | `/^\d+ of 28 on this page$/` | `/^\d+ of 33 on this page$/` |
 
-**Journey count: 18 edits** in 5 files: 17 test definitions (most run at phone and tablet size; row 87 runs four times) and 1 shared constant (row 85). Like the unit rows, every one only adds Brick Farm where the app now shows it, or raises a count.
+**Journey count: 18 edits** in 5 files: 17 test definitions (most run at phone and tablet size; row 87 runs four times) and 1 shared constant (row 85). Like the unit rows, every one only adds Farm Sounds where the app now shows it, or raises a count.
 
 **Total: 87 existing-test edits** (69 unit, 18 journeys) in 19 files. If the owner declines the baby chapter, the same rows change with the numbers of 5.4.
 
-Checked and left unchanged on purpose: `e2e/start-level.spec.ts` (its game list is fixed and has no Brick Farm), `e2e/kit-r2.spec.ts` (its own list of six kit games), `e2e/postmerge-kit.spec.ts` (it counts `STICKERS.length`), `e2e/card-moments.spec.ts` and `e2e/solve-burst.spec.ts` (their own maps of nine games; five full-motion solve-burst runs missed their timing under the load of a parallel run, on games this brief does not touch, and all pass with three workers), `e2e/settings-children.spec.ts`, `e2e/frame-short.spec.ts`, `e2e/screens-r2.spec.ts` apart from row 87, `e2e/routes.spec.ts`, `e2e/fixes.spec.ts`, `e2e/shell.spec.ts`, `e2e/mixer.spec.ts`, `e2e/solved-moment.spec.ts`, `e2e/help-support.spec.ts`, `e2e/settings.spec.ts`, `e2e/grownups.spec.ts`, `e2e/postmerge-letters.spec.ts` and `e2e/age-routes.spec.ts`: they pass with the change. The other 35 journey files (one game each, or the account and Break screens) were not run; a search shows that none reads Home's cards, the sticker totals, the games panel or the FAQ. The full `npm run test:e2e` after the build still runs every one (section 12).
+Checked and left unchanged on purpose: `e2e/start-level.spec.ts` (its game list is fixed and has no Farm Sounds), `e2e/kit-r2.spec.ts` (its own list of six kit games), `e2e/postmerge-kit.spec.ts` (it counts `STICKERS.length`), `e2e/card-moments.spec.ts` and `e2e/solve-burst.spec.ts` (their own maps of nine games; five full-motion solve-burst runs missed their timing under the load of a parallel run, on games this brief does not touch, and all pass with three workers), `e2e/settings-children.spec.ts`, `e2e/frame-short.spec.ts`, `e2e/screens-r2.spec.ts` apart from row 87, `e2e/routes.spec.ts`, `e2e/fixes.spec.ts`, `e2e/shell.spec.ts`, `e2e/mixer.spec.ts`, `e2e/solved-moment.spec.ts`, `e2e/help-support.spec.ts`, `e2e/settings.spec.ts`, `e2e/grownups.spec.ts`, `e2e/postmerge-letters.spec.ts` and `e2e/age-routes.spec.ts`: they pass with the change. The other 35 journey files (one game each, or the account and Break screens) were not run; a search shows that none reads Home's cards, the sticker totals, the games panel or the FAQ. The full `npm run test:e2e` after the build still runs every one (section 12).
 
 ### 9.2 New tests, per item
 
@@ -953,7 +800,7 @@ Test work runs on its own agent per code batch (Opus 5.5 at xhigh), separate fro
 
 **Item 4, the art** (`src/games/farm/art.test.ts`): 18 grids of 12 rows x 16 characters, legend characters only; no two grids equal; every distinguishing feature of 4.2 present by colour and place (for example the cow's pink muzzle cells in its head, the pig's two black nostrils at its front edge, the donkey's two grey columns at least 3 tall above its head, the turkey's blue head and its fan of orange, red and yellow); each baby has fewer filled cells than its mother; brick runs of 4 or less with the odd-row offset; black is under 30% of every animal's filled cells (the lamb has the most, 28%).
 
-**Item 5, age and access** (`src/games/farm/access.test.ts`): Brick Farm's access per band (open, open, extra, extra; why `age`), rank 1 and weight 1; never waiting, never in `openedBy`, never New; Home at 7 to 8 shows one Extra play card and its speaker reads it last; the five farm stickers map to the five chapters and award on Levels 3, 6, 9, 12 and 14; the book totals of 5.3 for each band; with Hide, Brick Farm's route goes Home and its unearned stickers leave the book.
+**Item 5, age and access** (`src/games/farm/access.test.ts`): Farm Sounds's access per band (open, open, extra, extra; why `age`), rank 1 and weight 1; never waiting, never in `openedBy`, never New; Home at 7 to 8 shows one Extra play card and its speaker reads it last; the five farm stickers map to the five chapters and award on Levels 3, 6, 9, 12 and 14; the book totals of 5.3 for each band; with Hide, Farm Sounds's route goes Home and its unearned stickers leave the book.
 
 **Item 6, the screens** (`src/games/farm/screens.test.ts`, server-rendered with a test store): every form's markup and group name; the card and tile names of 6.6; the name row hidden in play and shown after the reveal; the speaker's name, `pressed` while a sequence plays, and its absence by 3.2; Meet holds the time; the controls slot heights for Read; the finished state's empty stage; `PlayScreen` without the new `speaker` fields, and `ChoiceRow` without `lead`, render exactly today's markup.
 
@@ -962,10 +809,10 @@ Test work runs on its own agent per code batch (Opus 5.5 at xhigh), separate fro
 `e2e/audio.ts`: an `AudioContext` stub installed before the page loads, which records each buffer started (its url and start time) and fires `ended` from the manifest length; like `e2e/speech.ts`. A "solve like a child" helper `solveFarmPuzzle(page)` in `e2e/app.ts` reads the target from the help line (Find, Mother, Baby), the stage's image name (Read) or the stub's last played sound (Listen), and taps by accessible name.
 
 `e2e/farm.spec.ts` (phone and tablet unless tagged):
-- A new child of 3 to 4: Brick Farm is the first card; it opens `#/game/farm/1`; four Meet taps play `name-<a>` then `sound-<a>` 250 ms apart (the stub's log); the level card shows "You finished Level 1", 3 stars, "4 puzzles, no slips."; Play Level 2.
+- A new child of 3 to 4: Farm Sounds is the first card; it opens `#/game/farm/1`; four Meet taps play `name-<a>` then `sound-<a>` 250 ms apart (the stub's log); the level card shows "You finished Level 1", 3 stars, "4 puzzles, no slips."; Play Level 2.
 - Level 2: the prompt `find-<a>` plays about 300 ms after the puzzle shows; a card tap during it does nothing; a wrong tap logs the tapped name, then the prompt, and the help line goes "That is the {x}." and back; the second wrong tap rings the right card; the third brings the offer and `line-offer` on the speaker; New puzzle brings a different puzzle. **@phone-only**
 - Level 3 with Sounds off: the help line reads "Who says {moo}?" and `who-<a>` plays; with Voice off only the sound plays; with both off there is no speaker and the puzzle still solves by tapping. **@phone-only**
-- A child of 7 to 8: Home shows "Extra play" with Brick Farm, which opens Level 7.
+- A child of 7 to 8: Home shows "Extra play" with Farm Sounds, which opens Level 7.
 - Reduced motion: the talk shows the ring and no scale; the solve runs `bw-hop-fade`.
 - Fit: on the phone and the tablet four cards fit with no scroll; @phone-only at 375x667 too.
 - The last level gives the game-done card, then the finished state on a later visit.
@@ -988,13 +835,13 @@ Test work runs on its own agent per code batch (Opus 5.5 at xhigh), separate fro
 | The page goes hidden mid-reveal | audio stops; the solve still happens on the timer | `play.test.ts` |
 | Leaving mid-reveal | audio stops; nothing is recorded; the puzzle comes back | `play.test.ts` |
 | Every band | start levels 1, 1, 7, 7; STUCK rows; the target ring at 3 to 6 only; the offer cue at 3 to 4 | `meta.test.ts`, `play.test.ts` |
-| A grown-up hides Brick Farm | its route goes Home (age-split 8.1), its unearned stickers leave the book | `src/games/farm/access.test.ts` |
+| A grown-up hides Farm Sounds | its route goes Home (age-split 8.1), its unearned stickers leave the book | `src/games/farm/access.test.ts` |
 
 ---
 
 ## 10. Security and privacy
 
-The app stays local: no new storage key, no schema change (Brick Farm's runs are a new game id under `games`, which `sanitize` already keys by string), no runtime call to any other origin (the clips are the app's own hashed assets). The new risk is the build-time key. A focused review runs before the PR is marked ready: a separate Opus 5.5 agent at xhigh, `/security-review` on the branch plus these checks, with critical and high findings fixed first.
+The app stays local: no new storage key, no schema change (Farm Sounds's runs are a new game id under `games`, which `sanitize` already keys by string), no runtime call to any other origin (the clips are the app's own hashed assets). The new risk is the build-time key. A focused review runs before the PR is marked ready: a separate Opus 5.5 agent at xhigh, `/security-review` on the branch plus these checks, with critical and high findings fixed first.
 
 1. **The key:** read only through `execFile` with no shell from the Keychain item `gemini-api-key`; held in memory; never logged, printed, cached, written, in a URL, in argv or in a child's environment; sent only in the `x-goog-api-key` header over HTTPS to `generativelanguage.googleapis.com`; error output never shows request headers.
 2. **The repo:** `scripts/.voice-cache` and `scripts/.farm-review` are git-ignored; no key or token in `clips.json`, `SOURCES.md` or the scripts; gitleaks passes on every new file. If gitleaks flags a binary `.m4a`, the builder stops and asks the owner; no allow rule is added without the owner.
@@ -1007,11 +854,11 @@ The app stays local: no new storage key, no schema change (Brick Farm's runs are
 ## 11. Open questions for the owner (recommended answer first)
 
 1. **The name.**
-   - **Brick Farm (recommended):** two words, one of the "Brick" family, and the art is a farm of bricks.
+   - **Farm Sounds (recommended):** two words, one of the "Brick" family, and the art is a farm of bricks.
    - Farm Sounds: says the hearing half only.
    - Farm Friends: warmer, less concrete.
 2. **Prompts that play by themselves** (section 0).
-   - **Yes, in Brick Farm only (recommended):** the prompt plays 300 ms after each puzzle appears, which always follows the child's own tap. A child who cannot read needs to hear the question.
+   - **Yes, in Farm Sounds only (recommended):** the prompt plays 300 ms after each puzzle appears, which always follows the child's own tap. A child who cannot read needs to hear the question.
    - No: the child taps the speaker first. Most children of 3 will not find it, and Find and Listen then become guessing.
 3. **The Find and Listen levels, beyond your words.**
    - **Approve them (recommended):** Meet stays the start of every set, and Find and Listen give the levels a right answer, stars, stickers and points.
@@ -1023,18 +870,18 @@ The app stays local: no new storage key, no schema change (Brick Farm's runs are
 5. **Brown and grey animals.**
    - **Use the existing dark tones as faces, tan and grey (recommended):** a tan horse, dog ear and turkey, a grey cat and donkey; no new colour value or token (4.1).
    - Strict 10 brick colours: the horse orange like the dog, the dog's ear and the turkey's body orange, the donkey and the cat white; they look less like themselves, and two animals of set 2 share a colour.
-6. **Brick Farm's place on Home at ages 3 to 4.**
+6. **Farm Sounds's place on Home at ages 3 to 4.**
    - **First, as the easiest game (recommended):** new children meet the gentlest game first; existing children see every card move down one place, once.
    - Fifth, after the four games they know: no known card moves, but the rank no longer means "easiest first".
 7. **Stickers.**
-   - **Five Brick Farm stickers, one per chapter (recommended):** the book becomes 45 (32 at the start of 3 to 4); 22 of the 69 unit-test edits exist only for the sticker totals.
-   - No stickers: the book stays at 40 and 27 and those 22 edits go, but a child finishing a Brick Farm chapter gets nothing on the card.
+   - **Five Farm Sounds stickers, one per chapter (recommended):** the book becomes 45 (32 at the start of 3 to 4); 22 of the 69 unit-test edits exist only for the sticker totals.
+   - No stickers: the book stays at 40 and 27 and those 22 edits go, but a child finishing a Farm Sounds chapter gets nothing on the card.
 
 ---
 
 ## 12. Done when
 
-- Brick Farm is on Home: first at 3 to 4, last at 5 to 6, under Extra play at 7 to 10, with its duck art; its route plays the current level, and the finished state shows after the last level.
+- Farm Sounds is on Home: first at 3 to 4, last at 5 to 6, under Extra play at 7 to 10, with its duck art; its route plays the current level, and the finished state shows after the last level.
 - All 14 levels (12 without chapter 5) play as section 2: Meet, Find, Listen, Read, Mother and Baby, with the reveal, the gentle slip, the target ring at 3 to 6, the stuck offer, stars, the chapter stickers, the small burst, the hop, the level card and the game-done card.
 - The 88 clips (64 without chapter 5) are in `src/games/farm/audio/` with `clips.json` and `SOURCES.md`, made by the two scripts from the recipe, the hashes and `VOICE_LINES`; the owner has approved the reel; every clip meets 3.3 and 3.4; the total is under 1.1 MB.
 - Sounds and Voice behave as the 3.2 table on iPhone and iPad Safari; the first prompt plays after the Home card tap on iOS.

@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Farm Sounds</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0} button:focus-visible, a:focus-visible { outline: 3px solid #ffc21a; outline-offset: 2px; } @keyframes bw-fade { from { opacity: 0; } } @keyframes bw-sticker-in { from { opacity: 0; transform: scale(0.92); } } @keyframes bw-card-in { from { opacity: 0; transform: scale(0.96); } } @keyframes bw-hop { 0% { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 40% { translate: 0 -8px; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } 100% { translate: 0 0; } } @keyframes bw-hop-fade { 50% { opacity: 0.6; } } @keyframes farm-talk { 50% { transform: scale(1.04); } } @keyframes bw-confetti { 0% { transform: translate(0, 0) rotate(0deg); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); } 8% { opacity: 1; } 35% { transform: translate(calc(var(--x) * 0.55), var(--y)) rotate(calc(var(--r) / 3)); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4); } 80% { opacity: 1; } 100% { transform: translate(var(--x), calc(var(--y) + var(--fall))) rotate(var(--r)); opacity: 0; } } @keyframes bw-fade-out { to { opacity: 0; } } .bw-confetti__piece { position: absolute; left: calc(50% + var(--x0)); top: var(--top); width: 14px; height: 9px; margin-left: -7px; border-radius: 2px; background: var(--c); box-shadow: inset 0 -2px 0 var(--cd), inset 0 1px 0 var(--cl); animation: bw-confetti var(--t) linear var(--d) both; } .bw-confetti__piece::before { content: ''; position: absolute; left: 2px; top: -3px; width: 4px; height: 3px; border-radius: 1.5px 1.5px 0 0; background: var(--c); box-shadow: 6px 0 0 var(--c); } .bw-confetti__piece.is-one { width: 8px; margin-left: -4px; } .bw-confetti__piece.is-one::before { box-shadow: none; } .bw-confetti__piece.is-still { transform: rotate(var(--r)); animation: bw-fade 150ms linear both, bw-fade-out 150ms linear calc(var(--t) - 150ms) forwards; } .bw-appear { animation: bw-fade 150ms linear; } .bw-card { animation: bw-card-in 200ms cubic-bezier(0.16,1,0.3,1); } .bw-dot { transition: width 200ms cubic-bezier(0.16,1,0.3,1); } .bw-dot-fill { transition: transform 350ms cubic-bezier(0.16,1,0.3,1); } .bw-burst { position: absolute; left: 0; right: 0; top: 0; height: 0; overflow: visible; pointer-events: none; z-index: 0; } .farm-card { position: relative; border: 0; margin: 0; cursor: pointer; font-family: inherit; color: #ffffff; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; border-radius: 20px; background: #30257a; transition: transform 200ms cubic-bezier(0.16,1,0.3,1), opacity 200ms cubic-bezier(0.16,1,0.3,1), box-shadow 200ms cubic-bezier(0.16,1,0.3,1); } .farm-card:active:not([aria-disabled='true']) { transform: translateY(3px); } .farm-photo { position: relative; display: block; flex-shrink: 0; border-radius: 12px; overflow: hidden; background: #1d1550; } .farm-photo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.35); pointer-events: none; } .farm-photo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; transition: opacity 200ms cubic-bezier(0.16,1,0.3,1); } .farm-photo.is-talk img { animation: farm-talk 260ms cubic-bezier(0.16,1,0.3,1); transform-origin: 50% 70%; } .farm-name { display: flex; align-items: center; justify-content: center; font-weight: 800; line-height: 1.1; transition: color 150ms linear; } .farm-name.is-in { animation: bw-fade 150ms linear; } .farm-word { border: 0; cursor: pointer; font-family: inherit; box-sizing: border-box; min-height: 60px; padding: 0 8px; border-radius: 16px; color: #ffffff; font-size: 24px; font-weight: 800; line-height: 1.1; background: linear-gradient(180deg, #5444b8, #3a2d8f); transition: transform 200ms cubic-bezier(0.16,1,0.3,1), opacity 200ms cubic-bezier(0.16,1,0.3,1), box-shadow 200ms cubic-bezier(0.16,1,0.3,1); } .is-hop { animation: bw-hop 320ms; } @media (prefers-reduced-motion: reduce) { .bw-card { animation: bw-fade 150ms linear; } .bw-dot { transition: none; } .bw-dot-fill { transition: opacity 150ms linear; } .farm-card, .farm-word { transform: none !important; transition: opacity 150ms linear !important; } .farm-photo img { transition: opacity 150ms linear !important; } .farm-photo.is-talk img { animation: none; } .is-hop { animation: bw-hop-fade 300ms linear; } }</style>
+</helmet>
+<div style="width: {{w}}px; height: {{h}}px; overflow: hidden; background: radial-gradient(120% 80% at 50% 15%, #33278a, #1a1246); font-family: 'Baloo 2', system-ui, sans-serif; color: #ffffff;">
+<div style="zoom: {{z}}; width: {{iw}}px; height: {{ih}}px; box-sizing: border-box; padding: 20px 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 14px; position: relative;">
+
+<div style="width: 100%; display: grid; grid-template-columns: 54px 1fr 54px; align-items: center; gap: 10px; flex-shrink: 0;">
+<a href="{{hubHref}}" aria-label="Back to home" style="width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; color: #ffffff; background: linear-gradient(180deg, #5444b8, #3a2d8f); box-shadow: 0 5px 0 #241a63;">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="text-align: center; line-height: 1.1; min-width: 0;">
+<div style="font-size: 24px; font-weight: 800;">{{title}}</div>
+<sc-if value="{{showDots}}" hint-placeholder-val="{{ true }}">
+<div role="img" aria-label="{{dotsLabel}}" style="display: flex; justify-content: center; gap: 6px; margin-top: 4px;">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="4">
+<span class="bw-dot" style="display: block; width: {{d.w}}px; height: 10px; border-radius: 999px; overflow: hidden; background: {{d.bg}}; box-shadow: {{d.ring}};"><span class="bw-dot-fill" style="display: block; width: 100%; height: 100%; background: #ffc21a; transform-origin: left center; transform: scaleX({{d.fill}}); opacity: {{d.fill}};"></span></span>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<div style="display: grid;">
+<sc-if value="{{showSpeaker}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{speak}}" aria-label="{{speakLabel}}" aria-pressed="{{speakPressed}}" style="border: 0; cursor: pointer; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; color: #ffffff; background: linear-gradient(180deg, #5444b8, #3a2d8f); transition: transform 100ms cubic-bezier(0.16,1,0.3,1), box-shadow 100ms cubic-bezier(0.16,1,0.3,1); {{speakStyle}}">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16.5 9.5a3.5 3.5 0 0 1 0 5"></path><path d="M19 7a7 7 0 0 1 0 10"></path></svg>
+</button>
+</sc-if>
+</div>
+</div>
+
+<sc-if value="{{showPlayArea}}" hint-placeholder-val="{{ true }}">
+<div style="width: 100%; min-height: 54px; flex-shrink: 0; display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; align-items: center; gap: 10px;">
+<p role="status" style="grid-column: 2; grid-row: 1; margin: 0; font-size: 18px; font-weight: 800; line-height: 1.3; color: #ffffff; text-align: center; text-wrap: balance; overflow-wrap: anywhere;">{{help}}</p>
+<div style="grid-column: 1; grid-row: 1; display: grid;">
+<sc-if value="{{showOffer}}" hint-placeholder-val="{{ false }}">
+<button class="bw-appear" onClick="{{swap}}" aria-label="New puzzle" style="border: 0; cursor: pointer; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; color: #063510; background: linear-gradient(180deg, #5fe06e, #1fb53c); box-shadow: 0 5px 0 #0f7a26; {{cueStyle}}">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h12M13 5l3 3-3 3"></path><path d="M20 16H8M11 13l-3 3 3 3"></path></svg>
+</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<div style="flex: 1 1 auto; min-height: 0; width: 100%; display: grid; place-items: center;">
+
+<sc-if value="{{showMeet}}" hint-placeholder-val="{{ true }}">
+<button class="farm-card" onClick="{{tapStage}}" aria-label="{{stageLabel}}" aria-disabled="{{stageOff}}" style="padding: 8px 8px 0; {{stageStyle}}">
+<sc-if value="{{burstStage}}" hint-placeholder-val="{{ false }}"><span class="bw-burst" aria-hidden="true"><sc-for list="{{burst}}" as="c" hint-placeholder-count="12"><span class="bw-confetti__piece {{c.cls}}" style="{{c.style}}"></span></sc-for></span></sc-if>
+<span class="farm-photo {{stagePhotoCls}}" aria-hidden="true" style="width: {{stageP}}px; height: {{stageP}}px;"><img src="{{stageSrc}}" alt="" width="{{stageP}}" height="{{stageP}}" decoding="async" draggable="false"></span>
+<span class="farm-name" style="height: 46px; font-size: 32px; color: {{stageNameColor}};">{{stageName}}</span>
+</button>
+</sc-if>
+
+<sc-if value="{{showFigure}}" hint-placeholder-val="{{ false }}">
+<div class="farm-card" role="img" aria-label="{{figureLabel}}" style="cursor: default; padding: 8px; {{figureStyle}}">
+<sc-if value="{{burstFigure}}" hint-placeholder-val="{{ false }}"><span class="bw-burst" aria-hidden="true"><sc-for list="{{burst}}" as="c" hint-placeholder-count="12"><span class="bw-confetti__piece {{c.cls}}" style="{{c.style}}"></span></sc-for></span></sc-if>
+<span class="farm-photo {{stagePhotoCls}}" style="width: {{stageP}}px; height: {{stageP}}px;"><img src="{{stageSrc}}" alt="" width="{{stageP}}" height="{{stageP}}" decoding="async" draggable="false"></span>
+</div>
+</sc-if>
+
+<sc-if value="{{showEmpty}}" hint-placeholder-val="{{ false }}">
+<div class="farm-card" aria-hidden="true" style="cursor: default; padding: 8px 8px 0; box-shadow: inset 0 0 0 3px #5444b8, 0 5px 0 #241a63;">
+<span class="farm-photo" style="width: {{stageP}}px; height: {{stageP}}px;"></span>
+<span style="display: block; height: 46px;"></span>
+</div>
+</sc-if>
+
+<sc-if value="{{showGrid}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Animals" style="display: grid; grid-template-columns: repeat(2, {{cardW}}px); gap: 14px; justify-content: center; align-content: center;">
+<sc-if value="{{showLead}}" hint-placeholder-val="{{ false }}">
+<button class="farm-card" onClick="{{tapLead}}" aria-label="{{leadLabel}}" style="padding: 8px 8px 0; background: #1d1550; box-shadow: inset 0 3px 6px rgba(0,0,0,0.35);">
+<span class="farm-photo" aria-hidden="true" style="width: {{cardP}}px; height: {{cardP}}px;"><img src="{{leadSrc}}" alt="" width="{{cardP}}" height="{{cardP}}" decoding="async" draggable="false"></span>
+<span class="farm-name" style="height: 34px; font-size: 22px; color: #ffffff;">{{leadName}}</span>
+</button>
+</sc-if>
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="4">
+<button class="farm-card" onClick="{{c.tap}}" aria-label="{{c.label}}" aria-disabled="{{c.off}}" data-farm-card="{{c.id}}" style="padding: 8px 8px 0; {{c.style}}">
+<sc-if value="{{c.burst}}" hint-placeholder-val="{{ false }}"><span class="bw-burst" aria-hidden="true"><sc-for list="{{burst}}" as="b" hint-placeholder-count="12"><span class="bw-confetti__piece {{b.cls}}" style="{{b.style}}"></span></sc-for></span></sc-if>
+<span class="farm-photo {{c.photoCls}}" aria-hidden="true" style="width: {{cardP}}px; height: {{cardP}}px;">
+<img src="{{c.face}}" alt="" width="{{cardP}}" height="{{cardP}}" decoding="async" draggable="false" style="opacity: {{c.faceOp}};">
+<img src="{{c.side}}" alt="" width="{{cardP}}" height="{{cardP}}" decoding="async" draggable="false" style="opacity: {{c.sideOp}};">
+</span>
+<span class="farm-name {{c.nameCls}}" style="height: 34px; font-size: 22px; visibility: {{c.nameVis}}; color: {{c.nameColor}};">{{c.name}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+</div>
+
+<div style="width: 100%; flex-shrink: 0; min-height: {{slotMin}}px; display: grid; place-items: center;">
+<sc-if value="{{showWords}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Names" style="grid-area: 1 / 1; width: 100%; display: grid; grid-template-columns: {{wordCols}}; gap: 14px; visibility: {{wordsVis}};">
+<sc-for list="{{words}}" as="t" hint-placeholder-count="3">
+<button class="farm-word" onClick="{{t.tap}}" aria-label="{{t.word}}" aria-disabled="{{t.off}}" style="{{t.style}}">{{t.word}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{showNext}}" hint-placeholder-val="{{ false }}">
+<button class="bw-appear" onClick="{{next}}" style="grid-area: 1 / 1; border: 0; cursor: pointer; font-family: inherit; min-width: 220px; height: 58px; padding: 0 20px; box-sizing: border-box; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; color: #063510; font-size: 20px; font-weight: 800; line-height: 1.15; background: linear-gradient(180deg, #5fe06e, #1fb53c); box-shadow: 0 5px 0 #0f7a26;">Next puzzle<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"></path></svg></button>
+</sc-if>
+</div>
+
+<sc-if value="{{cardOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(10,6,30,0.65); display: grid; place-items: center; padding: 16px;">
+<!-- Brick confetti (critique P1 item 3): the scrim's first child, behind the card, once when a level's card opens. It never
+     covers a button or takes a tap. The finished state of a later visit (gameDone) has none. -->
+<sc-if value="{{showConfetti}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;">
+<sc-for list="{{confetti}}" as="c" hint-placeholder-count="24">
+<span class="bw-confetti__piece {{c.cls}}" style="{{c.style}}"></span>
+</sc-for>
+</div>
+</sc-if>
+<div class="bw-card" role="dialog" aria-modal="true" aria-labelledby="farm-card-title" aria-describedby="{{cardDescribedBy}}" style="position: relative; z-index: 1; width: 100%; max-width: 330px; box-sizing: border-box; text-align: center; padding: 24px 20px 20px; border-radius: 26px; background: linear-gradient(180deg, #5444b8, #3a2d8f); box-shadow: 0 8px 0 #241a63; color: #ffffff;">
+<h2 id="farm-card-title" style="margin: 0; font-size: 32px; font-weight: 800; line-height: 1.1; text-wrap: balance;">{{cardTitle}}</h2>
+<div role="img" aria-label="{{starsLabel}}" style="display: flex; justify-content: center; align-items: center; gap: {{starsgap}}px; margin: 10px 0;">
+<sc-for list="{{stars}}" as="s" hint-placeholder-count="3">
+<svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="{{s.fill}}"></path></svg>
+</sc-for>
+<sc-if value="{{showTotal}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="font-size: 24px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;">{{totalText}}</span>
+</sc-if>
+</div>
+<sc-if value="{{showSticker}}" hint-placeholder-val="{{ false }}">
+<div id="farm-card-sticker" style="display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 10px; {{stickerMotion}}">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(5, 13px); grid-auto-rows: 13px; gap: 1px; width: 69px; height: 69px; flex-shrink: 0;">
+<sc-for list="{{stickerCells}}" as="c" hint-placeholder-count="25">
+<span style="display: block; border-radius: 2px; {{c.style}}"></span>
+</sc-for>
+</div>
+<span style="font-size: 18px; font-weight: 800; line-height: 1.2; text-align: left;">New sticker: {{stickerName}}.</span>
+</div>
+</sc-if>
+<p id="farm-card-fact" style="margin: 0; font-size: 16px; font-weight: 700; line-height: 1.35; text-wrap: balance;">{{cardFact}}</p>
+<sc-if value="{{showRule}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 6px 0 0; font-size: 14px; font-weight: 700; line-height: 1.35; text-wrap: balance;">3 stars: 1 slip or none. 2 stars: 4 slips or fewer.</p>
+</sc-if>
+<sc-if value="{{showNote}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 6px 0 0; font-size: 14px; font-weight: 700; line-height: 1.35; text-wrap: balance;">A grown-up can pick a level to play again.</p>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
+<sc-if value="{{showPlayNext}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{playNext}}" style="border: 0; cursor: pointer; font-family: inherit; width: 100%; min-height: 56px; padding: 14px 20px; box-sizing: border-box; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #063510; font-size: 20px; font-weight: 800; line-height: 1.15; background: linear-gradient(180deg, #5fe06e, #1fb53c); box-shadow: 0 5px 0 #0f7a26;">{{playLabel}}</button>
+<a href="{{hubHref}}" style="width: 100%; min-height: 48px; padding: 10px 18px; box-sizing: border-box; border-radius: 16px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #ffffff; font-size: 17px; font-weight: 800; line-height: 1.15; background: linear-gradient(180deg, #6b5bd0, #4b3eaa); box-shadow: 0 5px 0 #241a63;">Back to games</a>
+</sc-if>
+<sc-if value="{{showFinal}}" hint-placeholder-val="{{ false }}">
+<a href="{{hubHref}}" style="width: 100%; min-height: 56px; padding: 14px 20px; box-sizing: border-box; border-radius: 16px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #063510; font-size: 20px; font-weight: 800; line-height: 1.15; background: linear-gradient(180deg, #5fe06e, #1fb53c); box-shadow: 0 5px 0 #0f7a26;">Back to games</a>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","phoneShort","tablet"],"default":"phone"},"level":{"editor":"enum","options":["1","2","3","5","6","8","9","10","11","12","13","14"],"default":"2"},"puzzle":{"editor":"enum","options":["1","2","3","4"],"default":"1"},"moment":{"editor":"enum","options":["play","prompt","reveal","slip","target","solved","stuck","levelDone","gameDone"],"default":"play"},"audio":{"editor":"enum","options":["both","voiceOff","soundsOff","off"],"default":"both"},"sticker":{"editor":"enum","options":["none","new"],"default":"none"},"motion":{"editor":"enum","options":["full","reduced"],"default":"full"},"band":{"editor":"enum","options":["3-4","7-8"],"default":"3-4"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.fromLever();
+  }
+  // The 18 animals (brief 2.3 and 3.1): the sound word of the solved line, and each baby's mother.
+  animals() {
+    return {
+      cow: { says: 'moo' }, pig: { says: 'oink' }, sheep: { says: 'baa' }, duck: { says: 'quack' },
+      horse: { says: 'neigh' }, hen: { says: 'cluck' }, dog: { says: 'woof' }, cat: { says: 'meow' },
+      goat: { says: 'maa' }, donkey: { says: 'hee-haw' }, rooster: { says: 'cock-a-doodle-doo' }, turkey: { says: 'gobble gobble' },
+      calf: { mother: 'cow' }, piglet: { mother: 'pig' }, lamb: { mother: 'sheep' }, chick: { mother: 'hen' }, foal: { mother: 'horse' }, kid: { mother: 'goat' }
+    };
+  }
+  // The photos (brief 4.3): a 640px face view and a 1024px side view per animal, WebP, beside the boards in farm-img/.
+  photo(name, view) { return 'farm-img/' + name + '-' + view + '.webp'; }
+  // Sample puzzles for all 14 levels (brief 2.3 and 2.4): t is the target, c the choices in screen order. Meet levels
+  // hold their set in the table's order; Read levels list the name tiles; Mother puzzles name the baby, the target is
+  // its mother. Each level's choices follow its row: distractors from the column, look-alikes on Level 10, first
+  // letters on Levels 11 and 12, the mother's look-alike on Level 13 (chick: duck).
+  levels() {
+    var meet = function (names) { return names.map(function (n) { return { t: n, c: [n] }; }); };
+    var P = function (t, c, baby) { return { t: t, c: c, baby: baby || null }; };
+    return {
+      1: { form: 'meet', puzzles: meet(['cow', 'pig', 'sheep', 'duck']) },
+      2: { form: 'find', puzzles: [P('pig', ['cow', 'pig']), P('duck', ['duck', 'sheep']), P('cow', ['sheep', 'cow']), P('sheep', ['sheep', 'pig'])] },
+      3: { form: 'listen', puzzles: [P('cow', ['cow', 'duck']), P('sheep', ['pig', 'sheep']), P('duck', ['duck', 'cow']), P('pig', ['sheep', 'pig'])] },
+      4: { form: 'meet', puzzles: meet(['horse', 'hen', 'dog', 'cat']) },
+      5: { form: 'find', puzzles: [P('hen', ['dog', 'hen', 'cow']), P('horse', ['horse', 'cat', 'pig']), P('cat', ['sheep', 'dog', 'cat']), P('dog', ['hen', 'dog', 'duck'])] },
+      6: { form: 'listen', puzzles: [P('cat', ['horse', 'cat', 'duck']), P('dog', ['dog', 'hen', 'sheep']), P('horse', ['pig', 'cat', 'horse']), P('hen', ['hen', 'dog', 'cow'])] },
+      7: { form: 'meet', puzzles: meet(['goat', 'donkey', 'rooster', 'turkey']) },
+      8: { form: 'find', puzzles: [P('donkey', ['goat', 'donkey', 'cow', 'hen']), P('turkey', ['turkey', 'duck', 'horse', 'rooster']), P('goat', ['pig', 'sheep', 'goat', 'donkey']), P('rooster', ['cat', 'rooster', 'turkey', 'hen'])] },
+      9: { form: 'listen', puzzles: [P('goat', ['sheep', 'cow', 'goat', 'dog']), P('rooster', ['rooster', 'hen', 'pig', 'cat']), P('turkey', ['duck', 'horse', 'turkey', 'sheep']), P('donkey', ['donkey', 'horse', 'goat', 'hen'])] },
+      10: { form: 'listen', puzzles: [P('sheep', ['goat', 'sheep', 'cat', 'horse']), P('hen', ['rooster', 'dog', 'hen', 'pig']), P('donkey', ['cow', 'donkey', 'horse', 'duck']), P('dog', ['dog', 'cat', 'turkey', 'sheep'])] },
+      11: { form: 'read', puzzles: [P('horse', ['goat', 'horse', 'cat']), P('duck', ['sheep', 'pig', 'duck']), P('rooster', ['rooster', 'cow', 'dog']), P('cat', ['hen', 'cat', 'turkey'])] },
+      12: { form: 'read', puzzles: [P('cow', ['cat', 'cow', 'pig', 'goat']), P('donkey', ['dog', 'donkey', 'duck', 'rooster']), P('hen', ['horse', 'sheep', 'hen', 'turkey']), P('goat', ['goat', 'cat', 'sheep', 'pig'])] },
+      13: { form: 'mother', puzzles: [P('sheep', ['goat', 'sheep', 'cow'], 'lamb'), P('hen', ['hen', 'duck', 'pig'], 'chick'), P('horse', ['donkey', 'cow', 'horse'], 'foal'), P('pig', ['cow', 'pig', 'dog'], 'piglet')] },
+      14: { form: 'baby', puzzles: [P('calf', ['lamb', 'calf', 'kid', 'chick']), P('foal', ['foal', 'piglet', 'calf', 'lamb']), P('kid', ['chick', 'kid', 'foal', 'piglet']), P('chick', ['kid', 'lamb', 'chick', 'calf'])] }
+    };
+  }
+  // The five chapter stickers (brief 4.6), in the sticker legend, awarded on Levels 3, 6, 9, 12 and 14.
+  stickerFor(level) {
+    return {
+      3: { name: 'Barn', art: ['..r..', '.rrr.', 'rrrrr', 'rr.rr', 'rr.rr'] },
+      6: { name: 'Carrot', art: ['...gg', '..gg.', '.oo..', 'oo...', 'o....'] },
+      9: { name: 'Corn', art: ['..y..', '.yyy.', 'gyyyg', 'gyyyg', '.ggg.'] },
+      12: { name: 'Pumpkin', art: ['..g..', '.ooo.', 'ooooo', 'ooooo', '.ooo.'] },
+      14: { name: 'Chick', art: ['..yy.', '.yyyo', 'yyyy.', 'yyyy.', '.o.o.'] }
+    }[level] || null;
+  }
+  // A 13px mosaic brick: the --brick-* light, base and dark tones.
+  brickCell(ch) {
+    var t = { r: ['#ff7a6e', '#f03a3a', '#b51f27'], y: ['#ffe266', '#ffc21a', '#d48a00'], g: ['#5fe06e', '#1fb53c', '#0f7a26'], o: ['#ffab5e', '#ff7a1a', '#c4500a'] }[ch];
+    if (!t) return 'background: transparent;';
+    return 'background: linear-gradient(180deg, ' + t[0] + ', ' + t[1] + '); box-shadow: inset 0 -2px 0 ' + t[2] + ';';
+  }
+  // STUCK.farm (brief 2.9): wrong taps before the offer, by band.
+  limit(band) { return band === '7-8' ? 4 : 3; }
+  bandOf(p) { return p.band === '7-8' ? '7-8' : '3-4'; }
+  levelOf(p) { var n = parseInt(p.level, 10); return n >= 1 && n <= 14 ? n : 2; }
+  audioOf(p) { return ['both', 'voiceOff', 'soundsOff', 'off'].indexOf(p.audio) >= 0 ? p.audio : 'both'; }
+  leverKey() {
+    var p = this.props || {};
+    return [p.device, p.level, p.puzzle, p.moment, p.audio, p.sticker, p.motion, p.band].join('|');
+  }
+  // The motion lever, or the viewer's own Reduce Motion setting.
+  still() {
+    if ((this.props || {}).motion === 'reduced') return true;
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  freshPuzzle() { return { moment: 'play', wrongId: null, slipName: null, wrongTaps: 0, seen: {}, offer: false, note: '', talk: false, speaking: false }; }
+  fromLever() {
+    var p = this.props || {};
+    var level = this.levelOf(p);
+    var L = this.levels()[level];
+    var puzzle = Math.min(4, Math.max(1, parseInt(p.puzzle, 10) || 1));
+    var moment = ['play', 'prompt', 'reveal', 'slip', 'target', 'solved', 'stuck', 'levelDone', 'gameDone'].indexOf(p.moment) >= 0 ? p.moment : 'play';
+    var band = this.bandOf(p);
+    // Meet has no slips, no ring and no offer (brief 2.8): those moments show play.
+    if (L.form === 'meet' && (moment === 'slip' || moment === 'target' || moment === 'stuck')) moment = 'play';
+    if (moment === 'solved' && puzzle === 4) moment = 'levelDone';
+    if (moment === 'levelDone' || moment === 'gameDone') puzzle = 4;
+    var s = Object.assign(this.freshPuzzle(), { lever: this.leverKey(), level: level, puzzle: puzzle, order: [0, 1, 2, 3, 4, 5], slips: L.form === 'meet' ? 0 : 1 });
+    var P0 = L.puzzles[puzzle - 1];
+    // The sample wrong tap: the first choice that is not the target.
+    var wrong = P0.c.filter(function (n) { return n !== P0.t; })[0];
+    if (moment === 'prompt') s.speaking = true;
+    if (moment === 'reveal') { s.moment = 'reveal'; s.speaking = true; s.talk = true; }
+    if (moment === 'slip') { s.wrongId = wrong; s.slipName = wrong; s.wrongTaps = 1; s.seen[wrong] = true; s.speaking = true; }
+    // Ages 3 to 6 get the ring after a second wrong tap (brief 2.8); the band lever shows 7 to 8 without it.
+    if (moment === 'target') { s.wrongTaps = 2; s.slips = 2; s.seen[wrong] = true; }
+    if (moment === 'stuck') { s.wrongTaps = this.limit(band); s.slips = this.limit(band); s.offer = true; s.seen[wrong] = true; }
+    if (moment === 'solved' || moment === 'levelDone' || moment === 'gameDone') s.moment = moment;
+    return s;
+  }
+  // The state to render: the last interaction, unless a lever changed since.
+  st() {
+    var key = this.leverKey();
+    if (this.pending && this.pending.lever === key) return this.pending;
+    if (this.state && this.state.lever === key) return this.state;
+    this.pending = this.fromLever();
+    return this.pending;
+  }
+  put(patch) {
+    var next = Object.assign({}, this.st(), patch, { lever: this.leverKey() });
+    this.pending = next;
+    this.setState(next);
+  }
+  componentWillUnmount() { (this.timers || []).forEach(clearTimeout); }
+  later(fn, ms) { this.timers = this.timers || []; this.timers.push(setTimeout(fn, ms)); }
+  clearLater() { (this.timers || []).forEach(clearTimeout); this.timers = []; }
+  cur() { var cs = this.st(); var L = this.levels()[cs.level]; return { L: L, P: L.puzzles[cs.order[cs.puzzle - 1] % L.puzzles.length] }; }
+  // A right tap (any tap on Meet) starts the reveal: ring, name, side photo, then the solve (brief 2.6). The board is
+  // silent: the reveal's 1400 ms stands in for the clips' length.
+  reveal() {
+    var self = this;
+    var cs = this.st();
+    if (cs.moment !== 'play') return;
+    this.clearLater();
+    this.put({ moment: 'reveal', wrongId: null, slipName: null, offer: false, note: '', speaking: true, talk: false });
+    this.later(function () { self.put({ talk: true }); }, 500);
+    this.later(function () {
+      var last = self.st().puzzle === 4;
+      self.put({ moment: last ? 'lastSolved' : 'solved', speaking: false, talk: false });
+      if (last) self.later(function () { self.put({ moment: 'levelDone' }); }, 600);
+    }, 1400);
+  }
+  // A wrong tap: the card dims and tilts for 500 ms, the help line names it, then the prompt returns (brief 2.7).
+  slip(id) {
+    var self = this;
+    var cs = this.st();
+    if (cs.moment !== 'play') return;
+    var seen = Object.assign({}, cs.seen);
+    var fresh = !seen[id];
+    seen[id] = true;
+    var taps = cs.wrongTaps + 1;
+    var offer = cs.offer || taps >= this.limit(this.bandOf(this.props || {}));
+    this.clearLater();
+    this.put({ wrongId: id, slipName: offer ? null : id, wrongTaps: taps, seen: seen, slips: cs.slips + (fresh ? 1 : 0), offer: offer, note: '', speaking: true });
+    this.later(function () { self.put({ wrongId: null }); }, 500);
+    this.later(function () { self.put({ slipName: null, speaking: false }); }, 1500);
+  }
+  // The small burst on a puzzle solve (owner, 2026-12-11): the app's 'solve' kind (src/shared/ui/Confetti.tsx,
+  // seed 243): 12 pieces over 720 ms after up to 80 ms, from 12 px below the top edge of the card that hops, in the
+  // middle 60 % of its width; 8 still pieces on a low arc under reduced motion. Never on the level's fourth solve.
+  solveBurst() {
+    var still = this.still();
+    var a = (243 + (still ? 1000 : 0)) >>> 0;
+    var rand = function () { a = (a + 0x6d2b79f5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    var round = function (n) { return Math.round(n * 100) / 100; };
+    var pick = function (r) { return round(r[0] + rand() * (r[1] - r[0])); };
+    var pal = { red: ['#f03a3a', '#ff7a6e', '#b51f27'], yellow: ['#ffc21a', '#ffe266', '#d48a00'], green: ['#1fb53c', '#5fe06e', '#0f7a26'], blue: ['#2f8cff', '#7cc0ff', '#1557c4'], orange: ['#ff7a1a', '#ffab5e', '#c4500a'], pink: ['#ff5fb4', '#ff9fd4', '#c72f84'], teal: ['#14c8c0', '#6aeee4', '#0b8c87'] };
+    var names = Object.keys(pal);
+    var color = function () { var c = pal[names[Math.floor(rand() * names.length)]]; return '--c: ' + c[0] + '; --cl: ' + c[1] + '; --cd: ' + c[2] + ';'; };
+    var ones = still ? 2 : 4, n = still ? 8 : 12, oneAt = {}, out = [];
+    for (var k = 0; k < ones; k++) oneAt[Math.floor(((k + 0.5) * n) / ones)] = true;
+    for (var i = 0; i < n; i++) {
+      var cls = (oneAt[i] ? 'is-one' : '') + (still ? ' is-still' : '');
+      if (still) {
+        var x = round(Math.max(-1, Math.min(1, -1 + (2 * i) / (n - 1) + (rand() - 0.5) * 0.06)));
+        var c1 = color(), lift = round(16 + 36 * (1 - x * x)), tilt = pick([-30, 30]);
+        out.push({ cls: cls, style: c1 + ' --x0: ' + round(x * 50) + '%; --top: -' + lift + 'px; --r: ' + tilt + 'deg; --t: 720ms;' });
+      } else {
+        var x0 = round(-0.3 + rand() * 0.6), c2 = color(), d = Math.round(pick([0, 80])), rise = pick([56, 104]);
+        var away = x0 === 0 ? (i % 2 ? 1 : -1) : Math.sign(x0), drift = away * pick([16, 72]), fall = pick([150, 220]);
+        var turn = (rand() < 0.5 ? -1 : 1) * pick([180, 540]);
+        out.push({ cls: cls, style: c2 + ' --x0: ' + round(x0 * 100) + '%; --top: 12px; --x: ' + drift + 'px; --y: ' + -rise + 'px; --fall: ' + fall + 'px; --r: ' + turn + 'deg; --d: ' + d + 'ms; --t: 720ms;' });
+      }
+    }
+    return out;
+  }
+  // Brick confetti behind the level card (critique P1 item 3, src/shared/ui/Confetti.tsx): Level done 24 pieces over
+  // 1200 ms; game done 40 over 1600 ms; under Reduce Motion 14 or 20 still pieces on an arc above the card.
+  confetti(kind, still, top, cardW) {
+    var spec = kind === 'game'
+      ? { seed: 47, two: still ? 14 : 28, one: still ? 6 : 12, t: 1600, delay: [0, 160], rise: [150, 240], drift: [60, 220], fall: [320, 440] }
+      : { seed: 31, two: still ? 10 : 17, one: still ? 4 : 7, t: 1200, delay: [0, 120], rise: [110, 180], drift: [40, 170], fall: [280, 380] };
+    var a = spec.seed + (still ? 1000 : 0);
+    var rand = function () {
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    var pick = function (r) { return Math.round((r[0] + rand() * (r[1] - r[0])) * 10) / 10; };
+    // The --brick-* base, light and dark tones; no purple, white or black, which vanish on the scrim.
+    var pal = {
+      red: ['#f03a3a', '#ff7a6e', '#b51f27'], yellow: ['#ffc21a', '#ffe266', '#d48a00'], green: ['#1fb53c', '#5fe06e', '#0f7a26'],
+      blue: ['#2f8cff', '#7cc0ff', '#1557c4'], orange: ['#ff7a1a', '#ffab5e', '#c4500a'], pink: ['#ff5fb4', '#ff9fd4', '#c72f84'],
+      teal: ['#14c8c0', '#6aeee4', '#0b8c87']
+    };
+    var colors = Object.keys(pal);
+    var count = spec.two + spec.one;
+    var out = [];
+    for (var i = 0; i < count; i++) {
+      var c = pal[colors[Math.floor(rand() * colors.length)]];
+      var one = Math.floor(i * spec.one / count) !== Math.floor((i + 1) * spec.one / count);
+      var vars = '--c: ' + c[0] + '; --cl: ' + c[1] + '; --cd: ' + c[2] + '; --t: ' + spec.t + 'ms; ';
+      if (still) {
+        var x = -1 + 2 * i / (count - 1);
+        out.push({ cls: 'is-still' + (one ? ' is-one' : ''), style: vars + '--x0: ' + Math.round(x * (cardW / 2 + 24)) + 'px; --top: ' + Math.round(top - (24 + 72 * (1 - x * x))) + 'px; --r: ' + pick([-30, 30]) + 'deg;' });
+      } else {
+        var x0 = -0.3 + rand() * 0.6;
+        var away = x0 < 0 ? -1 : 1;
+        out.push({
+          cls: one ? 'is-one' : '',
+          style: vars + '--x0: ' + Math.round(x0 * cardW) + 'px; --top: ' + Math.round(top + 12) + 'px; --x: ' + away * pick(spec.drift) + 'px; --y: ' + -pick(spec.rise) +
+            'px; --fall: ' + pick(spec.fall) + 'px; --r: ' + (rand() < 0.5 ? -1 : 1) * pick([180, 540]) + 'deg; --d: ' + Math.round(pick(spec.delay)) + 'ms;'
+        });
+      }
+    }
+    return out;
+  }
+  renderVals() {
+    var self = this;
+    var p = this.props || {};
+    var s = this.st();
+    var A = this.animals();
+    var tablet = p.device === 'tablet';
+    var short = p.device === 'phoneShort';
+    var band = this.bandOf(p);
+    var audio = this.audioOf(p);
+    var voice = audio === 'both' || audio === 'soundsOff';
+    var sounds = audio === 'both' || audio === 'voiceOff';
+    var still = this.still();
+    var level = s.level;
+    var L = this.levels()[level];
+    var form = L.form;
+    var P = L.puzzles[s.order[s.puzzle - 1] % L.puzzles.length];
+    var m = s.moment;
+    var finished = m === 'gameDone';
+    var solvedNow = m === 'solved' || m === 'lastSolved' || m === 'levelDone' || finished;
+    var revealing = m === 'reveal';
+    var found = revealing || solvedNow;
+    var playing = m === 'play';
+    var cap = function (n) { return n.charAt(0).toUpperCase() + n.slice(1); };
+    var mother = P.baby ? P.t : (A[P.t].mother || P.t);
+    var says = A[mother].says;
+    var chapter5 = form === 'mother' || form === 'baby';
+    var baby = form === 'mother' ? P.baby : form === 'baby' ? P.t : null;
+
+    // Help line (brief 6.5). Listen with Sounds off asks with the sound word.
+    var offerLine = 'This one is tricky. Want a different puzzle?';
+    var prompt = {
+      meet: 'Tap the animal to hear it.',
+      find: 'Find the ' + P.t + '.',
+      listen: sounds ? 'Who makes this sound?' : 'Who says ' + says + '?',
+      read: 'Tap this animal’s name.',
+      mother: 'Who is the ' + P.baby + '’s mother?',
+      baby: 'Find the ' + P.t + '.'
+    }[form];
+    var solvedLine = chapter5 ? 'The ' + mother + ' is the ' + baby + '’s mother.' : 'The ' + P.t + ' says ' + says + '.';
+    var help = solvedNow ? solvedLine
+      : s.offer && playing ? offerLine
+      : s.note ? s.note
+      : s.slipName ? (form === 'read' ? 'That word is ' + s.slipName + '.' : 'That is the ' + s.slipName + '.')
+      : prompt;
+
+    // The speaker (brief 3.2 and 6.3): shown when the moment has audio for the settings, pressed while a clip plays.
+    var promptAudio = { meet: voice || sounds, find: voice || sounds, listen: voice || sounds, read: voice, mother: voice, baby: voice }[form];
+    var speakerShown = solvedNow ? (voice || sounds) : s.offer && playing ? (voice || promptAudio) : promptAudio;
+    var speakLabel = s.offer && playing ? 'Read the help line aloud' : form === 'meet' || solvedNow ? 'Hear the help line' : 'Hear the question';
+    var pressed = !!s.speaking && !finished && m !== 'levelDone';
+
+    // Sizes (brief 6.4): the photo tile per frame. Cards: 2 columns, 14 gap, 8 px padding, a 34 px name row.
+    var cardP = tablet ? 240 : short ? 148 : 156;
+    var cardW = cardP + 16;
+    var stageP = tablet ? 480 : short ? (form === 'read' && P.c.length === 4 ? 324 : 327) : 342;
+
+    // Ages 3 to 6: the right card's static ring after a second wrong tap (brief 2.8).
+    var ringOn = playing && band === '3-4' && s.wrongTaps >= 2;
+    var raised = 'inset 0 0 0 3px #5444b8, 0 5px 0 #241a63';
+    var ring = '0 0 0 4px #ffc21a, ';
+    var cardStyle = function (id) {
+      var right = found && id === P.t;
+      var wrong = s.wrongId === id;
+      var st = 'box-shadow: ' + (right || (ringOn && id === P.t) ? ring : '') + raised + ';';
+      if (right && !still) st += ' transform: translateY(-6px);';
+      if (right) st += ' z-index: 1;';
+      if (wrong) st += ' opacity: 0.5;' + (still ? '' : ' transform: translateX(-6px) rotate(-5deg);');
+      return st;
+    };
+    var hop = (m === 'solved' || m === 'lastSolved' || m === 'levelDone') ? ' is-hop' : '';
+    var talk = s.talk && !still ? ' is-talk' : '';
+    var gridForm = form === 'find' || form === 'listen' || form === 'mother' || form === 'baby';
+    var cards = !gridForm ? [] : P.c.map(function (id, i) {
+      var right = found && id === P.t;
+      var lone = P.c.length === 3 && i === 2 && form !== 'mother';
+      return {
+        id: id, name: id, label: cap(id),
+        off: found || !playing ? 'true' : 'false',
+        style: cardStyle(id) + (lone ? ' grid-column: 1 / span 2; justify-self: center;' : '') +
+          (s.talk && still && right ? ' box-shadow: ' + ring + raised + ';' : ''),
+        face: self.photo(id, 'face'), side: self.photo(id, 'side'),
+        // The reveal turns the found face into the whole animal (owner decision 15).
+        faceOp: right ? 0 : 1, sideOp: right ? 1 : 0,
+        photoCls: right ? hop + talk : '',
+        nameVis: right ? 'visible' : 'hidden',
+        nameCls: right ? 'is-in' : '',
+        nameColor: revealing && right && !s.talk ? '#ffc21a' : '#ffffff',
+        burst: m === 'solved' && right,
+        tap: function () {
+          var cs = self.st();
+          if (cs.moment !== 'play') return;
+          if (id === self.cur().P.t) self.reveal(); else self.slip(id);
+        }
+      };
+    });
+    var words = form !== 'read' ? [] : P.c.map(function (w) {
+      var right = found && w === P.t;
+      var wrong = s.wrongId === w;
+      var st = 'box-shadow: ' + (right || (ringOn && w === P.t) ? ring : '') + '0 5px 0 #241a63;';
+      if (right && !still) st += ' transform: translateY(-6px);';
+      if (wrong) st += ' opacity: 0.5;' + (still ? '' : ' transform: translateX(-6px) rotate(-5deg);');
+      return {
+        word: w, off: found || !playing ? 'true' : 'false', style: st,
+        tap: function () {
+          var cs = self.st();
+          if (cs.moment !== 'play') return;
+          if (w === self.cur().P.t) self.reveal(); else self.slip(w);
+        }
+      };
+    });
+
+    // Dots (four-puzzle brief section 8).
+    var solvedCount = s.puzzle - 1 + (solvedNow ? 1 : 0);
+    var dots = [1, 2, 3, 4].map(function (i) {
+      var isCur = i === s.puzzle;
+      var filled = i < s.puzzle || (isCur && solvedNow);
+      return { w: isCur ? 32 : 22, bg: isCur ? '#7cc0ff' : '#1d1550', ring: isCur || filled ? 'none' : 'inset 0 0 0 2px #8e85d6', fill: filled ? 1 : 0 };
+    });
+    var starsWon = finished || form === 'meet' ? 3 : s.slips <= 1 ? 3 : s.slips <= 4 ? 2 : 1;
+    var cardFact = s.slips === 0 || form === 'meet' ? '4 puzzles, no slips.' : s.slips === 1 ? '4 puzzles, 1 slip.' : '4 puzzles, ' + s.slips + ' slips.';
+    var lastOfGame = level === 14;
+    var sticker = this.stickerFor(level);
+    var showSticker = m === 'levelDone' && p.sticker === 'new' && !!sticker;
+    var H = tablet ? 853 : short ? 667 : 844;
+
+    return {
+      w: tablet ? 834 : short ? 375 : 390, h: tablet ? 1194 : H, z: tablet ? 1.4 : 1, iw: tablet ? 596 : short ? 375 : 390, ih: H,
+      hubHref: tablet ? 'HubTablet.dc.html' : 'Hub.dc.html',
+      title: finished ? 'Farm Sounds' : 'Level ' + level,
+      showDots: !finished, dots: dots,
+      dotsLabel: solvedCount === 4 ? '4 of 4 solved.' : 'Puzzle ' + s.puzzle + ' of 4. ' + solvedCount + ' solved.',
+      showSpeaker: !finished && speakerShown,
+      speakLabel: speakLabel,
+      speakPressed: pressed ? 'true' : 'false',
+      speakStyle: pressed ? 'transform: translateY(3px); box-shadow: 0 2px 0 #241a63;' : 'box-shadow: 0 5px 0 #241a63;',
+      // Boards are silent (brief 7): the speaker shows its pressed look for a moment.
+      speak: function () {
+        self.put({ speaking: true });
+        self.later(function () { self.put({ speaking: false }); }, 1200);
+      },
+      showPlayArea: !finished,
+      help: help,
+      showOffer: playing && s.offer,
+      // Ages 3 to 4 (decision 8): one chime and a 4px ring on New puzzle for the first 2 s, drawn on the stuck board.
+      cueStyle: playing && s.offer && band === '3-4' && p.moment === 'stuck' ? 'outline: 4px solid #ffc21a; outline-offset: 0;' : '',
+      swap: function () {
+        var cs = self.st();
+        if (cs.moment !== 'play') return;
+        // The current puzzle moves to the end of the queue; the dots stay where they are.
+        var order = cs.order.slice(0, cs.puzzle - 1).concat(cs.order.slice(cs.puzzle), [cs.order[cs.puzzle - 1]]);
+        self.clearLater();
+        self.put(Object.assign(self.freshPuzzle(), { order: order, note: 'Here is a different puzzle.' }));
+      },
+
+      // Meet: one stage card, the side photo and the name (brief 6.2).
+      showMeet: form === 'meet' && !finished,
+      stageLabel: 'Hear the ' + P.t,
+      stageOff: found ? 'true' : 'false',
+      stageStyle: 'box-shadow: ' + (found || (s.talk && still) ? ring : '') + raised + ';' + (found && !still ? ' transform: translateY(-6px);' : ''),
+      tapStage: function () { self.reveal(); },
+      burstStage: m === 'solved' && form === 'meet',
+      stageP: stageP,
+      stageSrc: this.photo(P.t, 'side'),
+      stagePhotoCls: hop + talk,
+      stageName: P.t,
+      stageNameColor: revealing && !s.talk ? '#ffc21a' : '#ffffff',
+      // Read: the side photo as a picture, the name tiles in the controls slot.
+      showFigure: form === 'read' && !finished,
+      figureLabel: 'Picture of a ' + P.t,
+      figureStyle: 'box-shadow: ' + raised + ';',
+      burstFigure: m === 'solved' && form === 'read',
+      // The finished state of a later visit: an empty stage behind the card.
+      showEmpty: finished,
+
+      showGrid: gridForm && !finished,
+      cardW: cardW, cardP: cardP,
+      showLead: form === 'mother',
+      leadLabel: 'Hear the ' + (P.baby || ''),
+      leadSrc: this.photo(P.baby || 'lamb', 'face'),
+      leadName: P.baby || '',
+      tapLead: function () { self.put({ speaking: true }); self.later(function () { self.put({ speaking: false }); }, 900); },
+      cards: cards,
+      burst: m === 'solved' ? this.solveBurst() : [],
+
+      // The controls slot (kit): the name tiles on Read stay in place, hidden, under Next.
+      slotMin: form === 'read' ? (P.c.length === 4 ? 134 : 64) : 58,
+      showWords: form === 'read' && !finished,
+      wordsVis: m === 'solved' || m === 'lastSolved' ? 'hidden' : 'visible',
+      wordCols: 'repeat(' + (P.c.length === 4 ? 2 : 3) + ', minmax(0, 1fr))',
+      words: words,
+      showNext: m === 'solved',
+      next: function () {
+        var cs = self.st();
+        if (cs.moment !== 'solved') return;
+        self.clearLater();
+        self.put(Object.assign(self.freshPuzzle(), { puzzle: cs.puzzle + 1 }));
+      },
+
+      cardOpen: m === 'levelDone' || finished,
+      showConfetti: m === 'levelDone',
+      confetti: m === 'levelDone' ? this.confetti(lastOfGame ? 'game' : 'level', still, H / 2 - (showSticker ? 196 : 166), 330) : [],
+      showSticker: showSticker,
+      stickerName: sticker ? sticker.name : '',
+      stickerCells: (sticker ? sticker.art.join('') : '.........................').split('').map(function (ch) { return { style: self.brickCell(ch) }; }),
+      stickerMotion: still ? 'animation: bw-fade 150ms linear;' : 'animation: bw-sticker-in 320ms ease-out;',
+      cardDescribedBy: showSticker ? 'farm-card-fact farm-card-sticker' : 'farm-card-fact',
+      cardTitle: finished || lastOfGame ? 'You finished every level!' : 'You finished Level ' + level,
+      stars: finished ? [{ fill: '#ffb21f' }] : [0, 1, 2].map(function (i) { return { fill: i < starsWon ? '#ffb21f' : 'rgba(0,0,0,0.3)' }; }),
+      starsLabel: finished ? '39 of 42 stars' : starsWon + ' of 3 stars',
+      starsgap: finished ? 6 : 4,
+      showTotal: finished,
+      totalText: '39 of 42',
+      // The every-level totals are sample data.
+      cardFact: finished || lastOfGame ? '14 levels, 39 of 42 stars.' : cardFact,
+      showRule: !finished && !lastOfGame,
+      showNote: finished,
+      showPlayNext: !finished && !lastOfGame,
+      showFinal: finished || lastOfGame,
+      playLabel: 'Play Level ' + (level + 1),
+      playNext: function () {
+        var cs = self.st();
+        if (cs.moment !== 'levelDone' || cs.level >= 14) return;
+        self.clearLater();
+        self.put(Object.assign(self.freshPuzzle(), { level: cs.level + 1, puzzle: 1, order: [0, 1, 2, 3, 4, 5], slips: 0 }));
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
