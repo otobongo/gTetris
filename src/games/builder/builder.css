@@ -145,6 +145,8 @@
   -webkit-touch-callout: none;
   transition: opacity var(--bw-base) var(--bw-ease);
 }
+/* Positioned, so the board and its squares stay above the solve burst's pieces (ui.css .bw-solveburst). */
+.pb-board { position: relative; }
 /* Locked during the first look and each Peek: the board dims; the palette stays usable. */
 .pb-board.is-looking { opacity: 0.5; }
 .pb-grid {

@@ -16,7 +16,7 @@ import {
 import { go, toHref } from '../../shared/router';
 import { sfx } from '../../shared/sound';
 import { say as speak } from '../../shared/speech';
-import { Brick, Icon, IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, SandTimer, Screen, TopBar, cx, type IconName } from '../../shared/ui';
+import { Brick, Icon, IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, SandTimer, Screen, TopBar, cx, useSolveBurst, type IconName } from '../../shared/ui';
 import { breakBefore } from '../../screens/logic/session';
 import { openedBy } from '../access';
 import { newGamesCard } from '../newGames';
@@ -197,6 +197,8 @@ export default function Play({ index }: { index: number }) {
 
   const boardRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
+  /** The small burst from the well on a solve (owner, 2026-12-11); the stage's fourth solve leaves it to the level card. */
+  const burst = useSolveBurst();
 
   const setPhase = (p: Phase) => {
     roundRef.current = { ...roundRef.current!, phase: p };
@@ -250,6 +252,7 @@ export default function Play({ index }: { index: number }) {
     const outcome = progressStore.recordPuzzle(GAME, index, result, runRules(), playerId);
     setFlash('');
     setPhase('solved');
+    if (outcome.kind !== 'finished') burst.fire(() => boardRef.current);
     if (outcome.kind === 'saved') {
       setRun(outcome.run);
       setFocusTo('slot');
@@ -328,6 +331,7 @@ export default function Play({ index }: { index: number }) {
   function startPuzzle(puzzle: number, after: { swapped: boolean; retry?: boolean }) {
     window.clearTimeout(endTimer.current);
     window.clearTimeout(flashTimer.current);
+    burst.clear();
     setFlash('');
     setOffer(false);
     setSwapped(after.swapped);
@@ -604,6 +608,7 @@ export default function Play({ index }: { index: number }) {
   return (
     <div className="drop-root">
       <Screen className={cx('drop-frame', (phase === 'solved' || !!done) && 'is-solved')}>
+        {burst.layer}
         <div className="drop-content" inert={dialogOpen}>
           <TopBar
             title={`Stage ${index + 1}`}

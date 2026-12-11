@@ -215,6 +215,7 @@ export function Play({ level }: { level: number }) {
     <PlayScreen
       run={run}
       className="num-screen"
+      burstFrom=".num-well__towers"
       speaker={{ label: SPEAKER_NAME, text: () => spokenText(p, line, solved) }}
       line={line}
       lineStyle="prompt"

@@ -365,6 +365,7 @@ export function Play({ level }: { level: number }) {
       wrong={ui.wrongLine !== null && !solved}
       className={cx('sort', `sort--rows-${rows}`, `sort--holes-${holeRows}`)}
       slotClassName={cx('sort-well', ui.pickFirst && !solved && 'is-pick-first')}
+      burstFrom=".sort-holes__grid"
       controls={tray}
     >
       <div className="sort-holes">

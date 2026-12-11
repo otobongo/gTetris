@@ -180,6 +180,7 @@ export function MixerPlay({ level }: { level: number }) {
     <PlayScreen
       run={run}
       className="mix-screen"
+      burstFrom=".mix-bowl"
       speaker={{ label: SPEAKER_NAME, text: () => speechOf(chip.text, view) }}
       line={view.help}
       lineStyle="help"
