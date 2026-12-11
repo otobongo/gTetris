@@ -495,6 +495,24 @@ describe('the store action: more edges', () => {
     expect(JSON.stringify(s1)).toBe(json1);
   });
 
+  it('reads only own entries of the stored map: an inherited Show is no Show', () => {
+    const { store, leo } = withLeo();
+    const s0 = store.getState();
+    const s: ProgressState = { ...s0, players: [{ ...s0.players[0], gameOverrides: Object.create({ drop: 'show' }) }] };
+    const next = setGameOverride(s, leo.id, 'drop', 'show', NOON + 1);
+    expect(next).not.toBe(s);
+    expect(Object.hasOwn(next.players[0].gameOverrides!, 'drop')).toBe(true);
+    expect(next.players[0].gameOverrides).toEqual({ drop: 'show' });
+  });
+
+  it('ignores an id that is not a string, even a String object holding an old key', () => {
+    const { store, leo } = withLeo();
+    const s0 = store.getState();
+    for (const id of [new String('slide'), new String('drop'), ['drop'], { toString: () => 'drop' }, null, undefined, 7]) {
+      expect(setGameOverride(s0, leo.id, id as unknown as string, 'hide', NOON + 1), String(id)).toBe(s0);
+    }
+  });
+
   it('stores a well-formed id the registry does not know, as 7.2 allows; the rule ignores it', () => {
     const { store } = withLeo();
     store.setGameOverride('chess', 'show');

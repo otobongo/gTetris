@@ -867,6 +867,15 @@ describe('only own entries count', () => {
     expect(accessFor(q).drop.state).toBe('hidden');
   });
 
+  it('isNewGame reads only the own games entry: an inherited run does not end the New pill', () => {
+    const p = at('3-4', 25);
+    const run = { set: 'mixer:1', seed: 0, queue: [0, 1, 2, 3], solved: [], updatedAt: NOON };
+    const games = Object.assign(Object.create({ mixer: { unlocked: 0, stars: {}, best: {}, runs: { 0: run } } }), p.games) as Player['games'];
+    const q: Player = { ...p, games };
+    expect(unlockPoints(q)).toBe(25);
+    expect(isNewGame(q, 'mixer')).toBe(true);
+  });
+
   it('a whole-number star only: 1.5 and 2.5 add nothing', () => {
     const p = kid('3-4', { sorter: { stars: { 0: 1.5, 1: 2.5, 2: 3 } } });
     expect(unlockPoints(p)).toBe(3);
@@ -889,6 +898,12 @@ describe('the order of the change lists', () => {
     const before = kid('7-8');
     const after = kid('7-8', {}, { sorter: 'hide', letters: 'hide', drop: 'hide', math: 'hide' });
     expect(hiddenBy(before, after)).toEqual(['drop', 'letters', 'sorter', 'math']);
+  });
+
+  it('hiddenBy after a move from 5 to 6 down to 3 to 4 lists in the new band order (rank), not the old one', () => {
+    const before = kid('5-6');
+    const after = { ...before, ageBand: '3-4' as const };
+    expect(hiddenBy(before, after)).toEqual(['mixer', 'numbers', 'builder', 'math', 'drop']);
   });
 
   it('hiddenBy at 3 to 4 lists in rank order', () => {
