@@ -1057,6 +1057,86 @@
       "h": 844,
       "title": "Letter Builder: Big jumps, hint strip (phone)",
       "is_interactive": true
+    },
+    "HubYoung.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Home, ages 3 to 4 (phone)",
+      "w": 390,
+      "x": 0,
+      "y": 23600
+    },
+    "HubYoungNew.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Home, a new game opened (phone)",
+      "w": 390,
+      "x": 470,
+      "y": 23600
+    },
+    "HubOlder.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Home, ages 9 to 10 (phone)",
+      "w": 390,
+      "x": 940,
+      "y": 23600
+    },
+    "SorterUnlock.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Level done, a new game opens (phone)",
+      "w": 390,
+      "x": 1410,
+      "y": 23600
+    },
+    "SorterUnlockShort.dc.html": {
+      "h": 667,
+      "is_interactive": true,
+      "title": "Level done, a new game opens (short phone)",
+      "w": 375,
+      "x": 1880,
+      "y": 23600
+    },
+    "GrownupsGames.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Settings, Leo's games (phone)",
+      "w": 390,
+      "x": 2350,
+      "y": 23600
+    },
+    "StickersYoung.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Sticker book, ages 3 to 4 (phone)",
+      "w": 390,
+      "x": 2820,
+      "y": 23600
+    },
+    "HubOlderTablet.dc.html": {
+      "h": 1194,
+      "is_interactive": true,
+      "title": "Home, ages 9 to 10 (tablet)",
+      "w": 834,
+      "x": 3290,
+      "y": 23600
+    },
+    "SorterUnlockTablet.dc.html": {
+      "h": 1194,
+      "is_interactive": true,
+      "title": "Level done, a new game opens (tablet)",
+      "w": 834,
+      "x": 4204,
+      "y": 23600
+    },
+    "GrownupsGamesTablet.dc.html": {
+      "h": 1194,
+      "is_interactive": true,
+      "title": "Settings, Leo's games (tablet)",
+      "w": 834,
+      "x": 5118,
+      "y": 23600
     }
   },
   "createdOnFiles": {
@@ -1256,6 +1336,14 @@
       "text": "Board note. Ages 3 to 4: one chime and this ring for the first 2 s, when the New puzzle offer appears.",
       "fill": "orange",
       "size": "m"
+    },
+    "row16": {
+      "kind": "title1",
+      "maxW": 5952,
+      "text": "16. Games by age: Home, the new game moment, Settings and the sticker book",
+      "w": 240,
+      "x": 0,
+      "y": 23300
     }
   },
   "order": [
@@ -1390,7 +1478,17 @@
     "ReviewGrownupsTablet.dc.html",
     "LettersTrain.dc.html",
     "LettersJumps.dc.html",
-    "LettersBigJumps.dc.html"
+    "LettersBigJumps.dc.html",
+    "HubYoung.dc.html",
+    "HubYoungNew.dc.html",
+    "HubOlder.dc.html",
+    "SorterUnlock.dc.html",
+    "SorterUnlockShort.dc.html",
+    "GrownupsGames.dc.html",
+    "StickersYoung.dc.html",
+    "HubOlderTablet.dc.html",
+    "SorterUnlockTablet.dc.html",
+    "GrownupsGamesTablet.dc.html"
   ],
   "pages": [],
   "title": "Brickwise Design Direction"

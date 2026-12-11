@@ -26,6 +26,9 @@
 </div>
 
 <p style="margin: 0; flex-shrink: 0; font-size: 15px; font-weight: 700; line-height: 1.35; color: #c9c2ff;">{{intro}}</p>
+<sc-if value="{{showHidden}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; flex-shrink: 0; font-size: 15px; font-weight: 700; line-height: 1.35; color: #c9c2ff;">{{hiddenLine}}</p>
+</sc-if>
 
 <div data-levels-scroll="true" style="flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0 -16px; padding: 6px 16px 16px; display: flex; flex-direction: column; gap: 24px; position: relative;">
 <sc-for list="{{chapters}}" as="c" hint-placeholder-count="3">
@@ -133,6 +136,10 @@ class Component extends DCLogic {
     };
   }
   activeKid() { return 'maya7'; }
+  // Leo (4, 29 points) has Shape Sorter, Pattern Train, Letter Builder, Brick Escape and Color Mixer on Home. The other four wait for points (age-split brief 5.5).
+  hiddenGames() { return { leo4: ['numbers', 'builder', 'math', 'drop'] }; }
+  // Sample data: Leo's 29 points are 13 from Shape Sorter and 14 from Pattern Train (stars times weight plus the chapter's 5), so a reset of either takes him under the 25 that open Color Mixer.
+  hidesAfterReset() { return { leo4: { sorter: ['Color Mixer'], pattern: ['Color Mixer'] } }; }
   // Chapters per game, from src (slide/meta.ts, drop/stages.ts, letters/levels.ts) and the six-games brief 4.1 to 4.6.
   games() {
     return {
@@ -191,10 +198,10 @@ class Component extends DCLogic {
   // puzzles solved), Drop Stage 4 (3 done, 6 stars, 1 solved), Letters Level 17 (16 done, 19 stars, 2 words built).
   // Color Mixer Level 2, Shape Sorter Level 2 and Number Line-up Level 3 (no puzzles solved yet) match Home and Settings.
   // Pattern Train, Picture Builder and Brick Calculator are at Level 1, as on Home.
-  // Leo matches the Letters board (Level 16) and Settings; Nia and Theo match Break.
+  // Leo matches Settings and Home after his first new game (age-split brief section 9): Shape Sorter Level 4, Pattern Train Level 4, Letter Builder Level 2, the rest at Level 1. Nia and Theo match Break.
   midway(game, kid) {
     var byKid = {
-      leo4: { escape: { cur: 2, stars: 2, solved: 0 }, drop: { cur: 1, stars: 0, solved: 0 }, letters: { cur: 16, stars: 30, solved: 1 }, mixer: { cur: 1, stars: 0, solved: 0 }, sorter: { cur: 1, stars: 0, solved: 0 }, numbers: { cur: 1, stars: 0, solved: 0 }, pattern: { cur: 1, stars: 0, solved: 0 }, builder: { cur: 1, stars: 0, solved: 0 }, math: { cur: 1, stars: 0, solved: 0 } },
+      leo4: { escape: { cur: 1, stars: 0, solved: 0 }, drop: { cur: 1, stars: 0, solved: 0 }, letters: { cur: 2, stars: 2, solved: 0 }, mixer: { cur: 1, stars: 0, solved: 0 }, sorter: { cur: 4, stars: 8, solved: 0 }, numbers: { cur: 1, stars: 0, solved: 0 }, pattern: { cur: 4, stars: 9, solved: 0 }, builder: { cur: 1, stars: 0, solved: 0 }, math: { cur: 1, stars: 0, solved: 0 } },
       nia6: { drop: { cur: 2, stars: 2, solved: 2 } },
       theo10: { escape: { cur: 23, stars: 50, solved: 3 } }
     };
@@ -293,6 +300,10 @@ class Component extends DCLogic {
     var early = kid.age >= 9;
     var noun = G.noun;
     var active = md.kidKey === this.activeKid();
+    // A game hidden on the child's Home: the picker still lists it for a grown-up, the footer saves the pick and never opens the game.
+    var hidden = (this.hiddenGames()[md.kidKey] || []).indexOf(md.gameKey) >= 0;
+    var loses = ((this.hidesAfterReset()[md.kidKey] || {})[md.gameKey] || []);
+    var losesLine = loses.length === 0 ? '' : loses.length === 1 ? loses[0] + ' hides again until ' + kid.name + ' earns it.' : loses.slice(0, -1).join(', ') + ' and ' + loses[loses.length - 1] + ' hide again until ' + kid.name + ' earns them.';
     var starSum = 0;
     Object.keys(md.starsByLevel).forEach(function (k) { starSum += md.starsByLevel[k]; });
 
@@ -365,24 +376,26 @@ class Component extends DCLogic {
       title: G.title,
       sub: kid.name + ' · ' + starSum + ' of ' + md.total * 3 + ' stars',
       intro: 'Pick the ' + noun.toLowerCase() + ' ' + kid.name + ' plays next. Earned stars stay.',
+      showHidden: hidden,
+      hiddenLine: G.title + ' is hidden on ' + kid.name + '’s Home. Show it under ' + kid.name + '’s games in Settings.',
       gridcols: 'repeat(' + (tablet ? 8 : 5) + ', minmax(0, 1fr))',
       chapters: chapters,
       resetHeading: 'Start ' + G.title + ' over',
-      resetHelper: kid.name + '’s ' + levelWord + ' and stars in ' + G.title + ' go back to ' + noun + ' 1 on this device. Stickers stay in the sticker book.',
+      resetHelper: kid.name + '’s ' + levelWord + ' and stars in ' + G.title + ' go back to ' + noun + ' 1 on this device. Stickers stay in the sticker book.' + (losesLine ? ' ' + losesLine : ''),
       resetLabel: 'Reset ' + G.title + ' for ' + kid.name,
       askReset: function () { self.put({ confirm: true, toast: '' }); },
       confirming: s.confirm,
       confirmTitle: 'Reset ' + G.title + ' for ' + kid.name + '?',
-      confirmBody: noun + 's and stars in ' + G.title + ' go back to ' + noun + ' 1 on this device. Stickers stay. This can’t be undone.',
+      confirmBody: noun + 's and stars in ' + G.title + ' go back to ' + noun + ' 1 on this device. Stickers stay.' + (losesLine ? ' ' + losesLine : '') + ' This can’t be undone.',
       goLabel: 'Reset ' + G.title,
       keep: function () { self.put({ confirm: false }); },
       doReset: function () { self.put({ confirm: false, reset: true, sel: null, toast: G.title + ' starts again at ' + noun + ' 1 for ' + kid.name + '.' }); },
       showStatus: !s.toast, status: status,
       showToast: !!s.toast, toast: s.toast,
       buttonLabel: active ? 'Play ' + noun + ' ' + target : 'Set ' + noun + ' ' + target + ' for ' + kid.name,
-      showPlay: !!target && active,
+      showPlay: !!target && active && !hidden,
       playHref: G.board + t + '.dc.html',
-      showSet: !!target && !active,
+      showSet: !!target && (!active || hidden),
       setLevel: function () { self.put({ toast: kid.name + ' plays ' + noun + ' ' + target + ' next in ' + G.title + '.' }); }
     };
   }
