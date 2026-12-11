@@ -28,6 +28,10 @@ export function helpFaqs(accountsActive: boolean): Faq[] {
     { q: 'How do I change the daily play limit?', a: 'In Settings, under your child’s game timer. When time is up, your child sees a break screen, where you can add time for today.' },
     { q: 'How do I reset progress?', a: 'In Settings, under Progress. A reset can’t be undone.' },
     { q: 'How does my child replay a level?', a: 'In Settings, under Progress, tap the game and pick the level. Children can’t pick levels themselves.' },
+    {
+      q: 'Why does my child see only some games?',
+      a: 'Ages 3 to 4 start with four games, and more open as your child earns stars. Ages 9 to 10 find four easier games under Extra play. In Settings, under your child’s games, you can show or hide any game.',
+    },
     accountsActive
       ? { q: 'How do I delete my account?', a: 'In Settings, tap Delete my account. This removes every child’s stars, levels and stickers on every device.' }
       : { q: 'How do I delete my account?', a: 'In Settings, tap Delete my account. This removes every child’s stars, levels and stickers from this device.' },

@@ -483,6 +483,31 @@
   color: var(--bw-text);
   text-wrap: balance;
 }
+/* The games this level opened (age-split brief, item 3): each game's Home art at 1.25 beside the line,
+   with the sticker row's values. It settles in with the sticker row: together they are the card's one moment. */
+.bw-levelcard__newgame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bw-sp-5);
+  margin: 0 0 var(--bw-sp-5);
+  text-align: start;
+  animation: bw-sticker-in 320ms ease-out;
+}
+.bw-levelcard__newgame-art { display: flex; flex: none; gap: var(--bw-sp-3); }
+/* Beside one game's art the line fits; beside two or more it wraps under them, still centred. */
+.bw-levelcard__newgame-line {
+  flex: 1 1 9em;
+  margin: 0;
+  min-width: 0;
+  max-width: max-content;
+  font-size: var(--bw-fs-panel);
+  font-weight: 800;
+  line-height: var(--bw-lh-panel);
+  color: var(--bw-text);
+  text-wrap: balance;
+}
 .bw-levelcard__actions { display: flex; flex-direction: column; gap: var(--bw-sp-4); margin-top: var(--bw-sp-6); }
 .bw-levelcard .bw-levelcard__secondary { --tone-top: var(--bw-secondary-top); --tone-bottom: var(--bw-secondary); }
 
@@ -563,6 +588,9 @@
   /* The sticker's settle becomes a fade alone: no scale. */
   .bw-levelcard__sticker { animation: bw-fade-in 150ms linear; }
   .bw-levelcard__sticker { animation-duration: 150ms !important; }
+  /* The new-game row fades in with the sticker row, with no scale (age-split 3.8). */
+  .bw-levelcard__newgame { animation: bw-fade-in 150ms linear; }
+  .bw-levelcard__newgame { animation-duration: 150ms !important; }
   /* Confetti holds still: each piece fades in over 150ms, holds, and fades out over the last 150ms. */
   .bw-confetti__piece.is-still { animation: bw-fade-in 150ms linear both, bw-fade-out 150ms linear calc(var(--t) - 150ms) forwards; }
   .bw-confetti__piece.is-still { animation-duration: 150ms, 150ms !important; }

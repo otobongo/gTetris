@@ -3,7 +3,7 @@ import { progressStore, useActivePlayer, useSettings } from '../shared/progress'
 import { toHref } from '../shared/router';
 import { say } from '../shared/speech';
 import { Icon, IconButton, PressButton, Screen, TopBar, cx, useLayout } from '../shared/ui';
-import { STICKERS, earnedCount, stickerSource, stickersDue, type Sticker, type StickerPage } from './logic/stickers';
+import { STICKERS, bookCount, bookStickers, stickerSource, stickersDue, type Sticker, type StickerPage } from './logic/stickers';
 import { Mosaic } from './parts/Art';
 import { Overlay } from './parts/Controls';
 import './screens.css';
@@ -36,7 +36,11 @@ export function stickerPageLine(page: StickerPage, total: number, gotOnPage: num
   return gotOnPage === pageSize ? 'You found every sticker on this page.' : `${gotOnPage} of ${pageSize} on this page`;
 }
 
-/** Sticker book (design/canvas/Stickers.dc.html, brief 3.3): two pages, earned stickers and outlines for the rest. */
+/**
+ * Sticker book (design/canvas/Stickers.dc.html, brief 3.3): two pages, earned stickers and outlines for the rest.
+ * It holds the child's book (age-split brief, item 6): the stickers of the games on their Home, every sticker
+ * they have earned, and the discovery stickers.
+ */
 export default function Stickers() {
   const player = useActivePlayer();
   // With Voice off the speakers would say nothing, so they are not shown (decision 20).
@@ -64,12 +68,13 @@ export default function Stickers() {
 
   const young = player.ageBand === '3-4' || player.ageBand === '5-6';
   const has = (st: Sticker) => !!player.stickers[st.id];
-  const total = earnedCount(player);
+  const book = bookStickers(player);
+  const { got: total, total: inBook } = bookCount(player);
   const isNew = (st: Sticker) => has(st) && (fresh.has(st.id) || !player.stickers[st.id].seen);
-  const onPage = STICKERS.filter((s) => s.page === tab);
+  const onPage = book.filter((s) => s.page === tab);
   const gotOnPage = onPage.filter(has).length;
   const empty = total === 0;
-  const allFound = total === STICKERS.length;
+  const allFound = total === inBook;
   const pageDone = !empty && gotOnPage === onPage.length;
   const pageLine = stickerPageLine(tab, total, gotOnPage, onPage.length);
   const open = STICKERS.find((s) => s.id === openId) ?? null;
@@ -86,12 +91,12 @@ export default function Stickers() {
     <Screen>
       <TopBar
         title="Sticker book"
-        subtitle={`${total} of ${STICKERS.length} stickers`}
+        subtitle={`${total} of ${inBook} stickers`}
         back="/"
         backLabel="Back to home"
         action={
           young && voice ? (
-            <IconButton icon="speaker" label="Read this page aloud" onClick={() => say(`Sticker book. You have ${total} of ${STICKERS.length} stickers. Tap a sticker to see it.`)} />
+            <IconButton icon="speaker" label="Read this page aloud" onClick={() => say(`Sticker book. You have ${total} of ${inBook} stickers. Tap a sticker to see it.`)} />
           ) : undefined
         }
       />

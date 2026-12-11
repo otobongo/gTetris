@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { accessFor, hiddenBy, homeOrder, nextUnlock, unlockPoints, type GameAccess } from '../games/access';
 import { GAMES, getGame, type GameId } from '../games/registry';
 import { auth } from '../shared/account';
 import {
@@ -11,6 +12,7 @@ import {
   totalStars,
   useProgressState,
   type AgeBand,
+  type GameOverride,
   type Player,
   type SettingKey,
   type TimerMode,
@@ -21,7 +23,7 @@ import { sfx } from '../shared/sound';
 import { Icon, Screen, TopBar } from '../shared/ui';
 import { familyPin, isPinShape, type PinStatus } from './logic/familyPin';
 import { pinClearedLine } from './logic/gate';
-import { settingsRowName, settingsRowSub } from './logic/levels';
+import { afterProgressReset, settingsRowName, settingsRowSub } from './logic/levels';
 import { grownUpGate, settingsReturn } from './logic/session';
 import { setScroll, takeScroll } from './logic/settingsScroll';
 import { Notice, ProviderButtons, useAuthNotice, LegalLinks } from './parts/Account';
@@ -86,6 +88,66 @@ const TOGGLES: { key: SettingKey; label: string; note: string; icon: ReactNode }
 ];
 
 type Confirm = { kind: 'one'; player: Player } | { kind: 'all' } | { kind: 'delete' } | { kind: 'remove'; player: Player };
+
+/* ---------- The child's games (age-split brief, item 5) ---------- */
+
+/** The status under a game's name in "<name>'s games", from why the game is or is not on Home (5.4). */
+export function gameStatus(access: GameAccess): string {
+  switch (access.why) {
+    case 'age':
+      return access.state === 'extra' ? 'On Home, in Extra play' : 'On Home';
+    case 'points':
+      return `On Home, opened at ${access.at} points`;
+    case 'played':
+      return 'On Home, played before';
+    case 'waiting':
+      return `Opens at ${access.at} points`;
+    case 'shown':
+      return 'On Home';
+    default:
+      return 'Hidden';
+  }
+}
+
+/** "29 points", "1 point". */
+export const pointsText = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
+
+/** The lines under "<name>'s games": how the band starts, at ages 3 to 4 how points work, then what By age does (5.4). */
+export function gamesLines(kid: Player): string[] {
+  const keep = 'Show and Hide stay until you change them.';
+  if (kid.ageBand === '3-4') {
+    const next = nextUnlock(kid);
+    const title = next ? getGame(next.id)?.title : undefined;
+    return [
+      next && title ? `Ages 3 to 4 start with four games. Next to open: ${title} at ${next.at} points.` : 'Ages 3 to 4 start with four games. No game is waiting for points.',
+      'A star earns 1, 2 or 3 points, by game. A finished chapter earns 5 times that.',
+      `By age follows ${kid.name}'s age and points. ${keep}`,
+    ];
+  }
+  return [
+    kid.ageBand === '9-10' ? 'At ages 9 to 10, four easier games sit under Extra play.' : `Every game is open at ages ${BAND_LABEL[kid.ageBand]}.`,
+    `By age follows ${kid.name}'s age. ${keep}`,
+  ];
+}
+
+/** The confirm text of "Reset <name>'s progress" and "Reset every child's progress": it says games hide again only when one would (5.6). */
+export function resetBody(players: readonly Player[]): string {
+  const hides = players.some((p) => hiddenBy(p, afterProgressReset(p)).length > 0);
+  return `Stars, levels and stickers go back to the start on this device.${hides ? ' Games opened with stars hide again.' : ''} This can't be undone.`;
+}
+
+/** The registry's built games in the child's Home order, for the Progress rows and the games panel. */
+function gamesInHomeOrder(band: AgeBand) {
+  const order: readonly string[] = homeOrder(band);
+  return GAMES.filter((g) => g.playable).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+}
+
+type Choice = 'age' | GameOverride;
+const CHOICES: { value: Choice; label: string; name: string }[] = [
+  { value: 'age', label: 'By age', name: 'By age' },
+  { value: 'show', label: 'Show', name: 'Always show' },
+  { value: 'hide', label: 'Hide', name: 'Always hide' },
+];
 
 /**
  * Settings for grown-ups (design/canvas/Grownups.dc.html), behind the grown-up sum check (App puts
@@ -191,7 +253,7 @@ export default function Settings() {
         }
       : {
           title: confirm?.kind === 'one' ? `Reset ${confirm.player.name}'s progress?` : "Reset every child's progress?",
-          body: "Stars, levels and stickers go back to the start on this device. This can't be undone.",
+          body: resetBody(confirm?.kind === 'one' ? [confirm.player] : state.players),
           keep: 'Keep it',
           go: 'Reset',
         };
@@ -263,6 +325,7 @@ export default function Settings() {
         )}
 
         {kid && <KidAge key={kid.id} kid={kid} />}
+        {kid && <KidGames kid={kid} />}
         {kid && <KidTimer kid={kid} />}
         {kid && <KidSkills kid={kid} />}
 
@@ -283,7 +346,7 @@ export default function Settings() {
               Progress
             </h2>
             <div className="sc-gamerows">
-              {GAMES.filter((g) => g.playable).map((g) => (
+              {gamesInHomeOrder(kid.ageBand).map((g) => (
                 <a
                   key={g.id}
                   className="sc-gamerow"
@@ -404,6 +467,52 @@ function KidAge({ kid }: { kid: Player }) {
         options={AGE_BANDS.map((b) => ({ value: b, label: BAND_LABEL[b], name: bandText(b) }))}
       />
       <p className="sc-sub sc-sub--small">A new age applies from the next puzzle. Solved puzzles stay solved.</p>
+    </section>
+  );
+}
+
+/**
+ * "<name>'s games" (age-split brief, item 5): every game in the child's Home order with where it stands and the
+ * three-way control. By age stores nothing; Show and Hide are the grown-up's choice and save at once. Settings
+ * is behind the grown-up check, so this panel is too. At ages 3 to 4 the head shows the child's points.
+ */
+function KidGames({ kid }: { kid: Player }) {
+  const access = accessFor(kid);
+  const points = unlockPoints(kid);
+  return (
+    <section className="sc-panel" aria-labelledby="set-games">
+      <div className="sc-panel__head">
+        <h2 id="set-games" className="sc-panel__title sc-panel__title--sm">
+          {kid.name}'s games
+        </h2>
+        {kid.ageBand === '3-4' && <span className="sc-accent-text">{pointsText(points)}</span>}
+      </div>
+      {gamesLines(kid).map((line) => (
+        <p key={line} className="sc-sub sc-sub--small">
+          {line}
+        </p>
+      ))}
+      <ul className="sc-gamesw">
+        {gamesInHomeOrder(kid.ageBand).map((g) => {
+          const choice: Choice = kid.gameOverrides?.[g.id] ?? 'age';
+          return (
+            <li key={g.id} className="sc-gamesw__row">
+              <span className="sc-gamesw__text">
+                <span className="sc-gamesw__name">{g.title}</span>
+                <span className="sc-gamesw__status">{gameStatus(access[g.id])}</span>
+              </span>
+              <div className="sc-gamesw__control">
+                <Segmented<Choice>
+                  label={`${g.title} on ${kid.name}'s Home`}
+                  value={choice}
+                  onChange={(v) => progressStore.setGameOverride(g.id, v === 'age' ? null : v, kid.id)}
+                  options={CHOICES}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

@@ -6,6 +6,9 @@ import { activePlayer, freshRun, progressStore, runOf, totalStars, useActivePlay
 import type { AgeBand, LevelRun, PuzzleResult, TimerMode } from '../../shared/progress';
 import { IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, SandTimer, Screen, Brick, TopBar, cx, useLayout } from '../../shared/ui';
 import { CLOCK_FACTOR, SAND_FACTOR } from '../clock';
+import { openedBy } from '../access';
+import { newGamesCard } from '../newGames';
+import type { GameId } from '../registry';
 import { breakBefore } from '../../screens/logic/session';
 import {
   SOLVES_PER_LEVEL,
@@ -163,6 +166,8 @@ interface Finish {
   total: number;
   /** the sticker this level just earned, taken once when it finished (decision 19) */
   sticker?: CardSticker;
+  /** the games this finish opened on the child's Home, taken with the sticker (age-split 3.2) */
+  opened?: GameId[];
 }
 
 const HOME = '/';
@@ -350,6 +355,8 @@ export default function SlideGame({ index }: { index: number }) {
         usedHint: hintRef.current,
         outOfTime: counted && tLeftRef.current <= 0,
       };
+      // the player from just before the save: the store never changes it in place, so it stays valid
+      const before = activePlayer(progressStore.getState());
       const outcome = progressStore.recordPuzzle(GAME, index, result, escapeRules(index));
       phaseRef.current = 'solved';
       setSelected(null);
@@ -359,7 +366,8 @@ export default function SlideGame({ index }: { index: number }) {
         const total = totalStars(saved, GAME);
         // once, now: after the award stickersDue no longer lists it, so the card keeps what this returns
         const sticker = levelSticker(progressStore, saved?.id);
-        setFinish({ stars: outcome.stars, results: outcome.results, next: outcome.next, total, sticker });
+        const opened = [...openedBy(before, saved)];
+        setFinish({ stars: outcome.stars, results: outcome.results, next: outcome.next, total, sticker, opened });
         setPhase('done');
         later(() => setCardOpen(true), LEVEL_CARD_DELAY_MS);
         return;
@@ -691,6 +699,8 @@ export default function SlideGame({ index }: { index: number }) {
   const solvedDots = phase === 'done' ? SOLVES_PER_LEVEL : run.solved.length;
   const dotOnScreen = phase === 'play' ? dotPosition(run) : solvedDots;
   const card = finish ? levelCard(index + 1, finish.results, finish.next, finish.total) : null;
+  // A finish that opened a game: its row, "Play <game>" and "Back to games" beside the card helpers (age-split 3.5).
+  const fresh = newGamesCard(finish?.opened ?? []);
 
   return (
     <Screen className={cx('esc', !playing && 'is-solved')}>
@@ -815,8 +825,9 @@ export default function SlideGame({ index }: { index: number }) {
           rule={card.rule}
           cap={card.cap}
           sticker={finish.sticker}
-          primary={card.home ? { label: card.primary, href: toHref(HOME) } : { label: card.primary, onClick: playNextLevel }}
-          secondary={card.home ? undefined : { label: 'Back to games', href: toHref(HOME) }}
+          newGames={fresh?.newGames}
+          primary={fresh?.primary ?? (card.home ? { label: card.primary, href: toHref(HOME) } : { label: card.primary, onClick: playNextLevel })}
+          secondary={fresh?.secondary ?? (card.home ? undefined : { label: 'Back to games', href: toHref(HOME) })}
           onClose={closeCard}
           celebrate={card.home ? 'game' : 'level'}
         />

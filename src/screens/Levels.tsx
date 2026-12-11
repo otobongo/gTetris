@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { accessFor, isShown } from '../games/access';
 import type { GameEntry } from '../games/registry';
 import { gameOf, progressStore, useProgressState } from '../shared/progress';
 import { go } from '../shared/router';
@@ -15,6 +16,8 @@ import './screens.css';
  * Any tile can be picked, locked ones too (user decision 4). The footer saves the pick: for the
  * active player it opens the game at that level, for another child it returns to Settings with a
  * toast. The panel at the end of the list resets this one game; stickers stay (user decision 5).
+ * A game hidden on the child's Home says so under the intro, and its footer only sets the level, even for
+ * the active player: the picker never opens a hidden game (age-split brief 5.7).
  */
 export default function Levels({ game, playerId }: { game: GameEntry; playerId: string }) {
   const state = useProgressState();
@@ -43,9 +46,10 @@ export default function Levels({ game, playerId }: { game: GameEntry; playerId: 
   if (!kid || !game.meta) return null; // App sends an unknown game or child back to Settings.
 
   const meta = game.meta;
-  const active = state.activePlayerId === kid.id;
+  // Play opens the game only for the active player, and only when the game is on their Home.
+  const plays = state.activePlayerId === kid.id && isShown(accessFor(kid)[game.id]);
   const plan = planLevels(meta, gameOf(kid, game.id), kid.ageBand);
-  const copy = pickerCopy(game, kid, active);
+  const copy = pickerCopy(game, kid, plays);
   const noun = game.noun;
   const target = picked ?? plan.current;
 
@@ -58,7 +62,7 @@ export default function Levels({ game, playerId }: { game: GameEntry; playerId: 
   const save = () => {
     if (target === null) return;
     progressStore.pickLevel(game.id, target, meta.levelCount, kid.id);
-    if (active) {
+    if (plays) {
       go(`/game/${game.id}/${target + 1}`);
       return;
     }
@@ -77,6 +81,7 @@ export default function Levels({ game, playerId }: { game: GameEntry; playerId: 
     <Screen>
       <TopBar title={game.title} subtitle={copy.sub} back="/settings" backLabel="Back to settings" />
       <p className="sc-sub sc-picker__intro">{copy.intro}</p>
+      {copy.hidden && <p className="sc-sub sc-picker__intro">{copy.hidden}</p>}
 
       <div ref={scroller} className="sc-scroll sc-levels">
         {plan.chapters.map((c) => (
@@ -150,7 +155,7 @@ export default function Levels({ game, playerId }: { game: GameEntry; playerId: 
           {toast || copy.status(picked)}
         </p>
         {target !== null && (
-          <PressButton variant="green" size="xl" icon={active ? 'play' : undefined} iconEnd block onClick={save}>
+          <PressButton variant="green" size="xl" icon={plays ? 'play' : undefined} iconEnd block onClick={save}>
             {copy.button(target)}
           </PressButton>
         )}

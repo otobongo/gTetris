@@ -4,9 +4,11 @@
  * without a browser. Level indexes are 0-based; the numbers people see are 1-based. Every screen
  * takes the current level from one rule, currentLevel in games/meta.ts (brief 2.6).
  */
+import { accessFor, hiddenBy, isShown, isNewGame } from '../../games/access';
 import { currentLevel, isLevelOpen, type GameMeta } from '../../games/meta';
-import type { GameEntry } from '../../games/registry';
-import { SOLVES_PER_LEVEL, emptyGame, gameOf, runOf, solvedCount, totalStars, type AgeBand, type GameProgress, type Player } from '../../shared/progress';
+import { getGame, type GameEntry, type GameId } from '../../games/registry';
+import { SOLVES_PER_LEVEL, emptyGame, emptyState, gameOf, runOf, solvedCount, totalStars, type AgeBand, type GameProgress, type Player } from '../../shared/progress';
+import { resetGame, resetPlayerProgress } from '../../shared/progress/model';
 
 export type TileState = 'done' | 'current' | 'open' | 'locked';
 
@@ -124,9 +126,13 @@ export function levelSpot(game: GameEntry, player: Player | null): LevelSpot | n
 /** "2 of 4 puzzles solved" / "2 of 4 words built". */
 const solvedPhrase = (solved: number, unit: 'puzzle' | 'word') => `${solved} of ${SOLVES_PER_LEVEL} ${unit === 'word' ? 'words built' : 'puzzles solved'}`;
 
-/** Home card accessible name: "Brick Escape. Slide bricks out their doors. Level 9, 2 of 4 puzzles solved." */
+/**
+ * Home card accessible name: "Brick Escape. Slide bricks out their doors. Level 9, 2 of 4 puzzles solved.", or for a
+ * game that just opened with points and has not been visited, "Color Mixer. Mix two colors to make a new one. New game."
+ */
 export function homeCardName(game: GameEntry, player: Player | null): string {
   const head = `${game.title}. ${game.sub}.`;
+  if (isNewGame(player, game.id)) return `${head} New game.`;
   const spot = levelSpot(game, player);
   if (!spot) return `${head} Coming soon.`;
   if (spot.level === null) return `${head} All done.`;
@@ -165,6 +171,35 @@ export interface PickerCopy {
   /** Toast after "Set Level 5 for Leo": "Leo plays Level 5 next in Brick Escape." */
   toast: (level: number) => string;
   reset: { heading: string; helper: string; button: string; title: string; body: string; go: string; toast: string };
+  /**
+   * For a game hidden on the child's Home (age-split brief 5.7): "Brick Drop is hidden on Leo’s Home. Show it under
+   * Leo’s games in Settings." Null when the game is on Home.
+   */
+  hidden: string | null;
+}
+
+/* ---------- Resets that hide games again (age-split brief 5.6) ---------- */
+
+/** The player as "Start <game> over" leaves them: the store's own rule, on a copy. */
+export function afterGameReset(player: Player, gameId: string): Player {
+  return resetGame({ ...emptyState(), players: [player] }, player.id, gameId).players[0] ?? player;
+}
+
+/** The player as "Reset <name>'s progress" leaves them: the store's own rule, on a copy. */
+export function afterProgressReset(player: Player): Player {
+  return resetPlayerProgress({ ...emptyState(), players: [player] }, player.id).players[0] ?? player;
+}
+
+/** "A, B and C": game titles joined for a sentence. */
+function titleList(ids: readonly GameId[]): string {
+  const titles = ids.map((id) => getGame(id)?.title ?? id);
+  return titles.length < 2 ? (titles[0] ?? '') : `${titles.slice(0, -1).join(', ')} and ${titles[titles.length - 1]}`;
+}
+
+/** "Color Mixer hides again until Leo earns it." / "Color Mixer and Number Line-up hide again until Leo earns them." Null for none. */
+export function hidesAgainLine(ids: readonly GameId[], name: string): string | null {
+  if (!ids.length) return null;
+  return ids.length === 1 ? `${titleList(ids)} hides again until ${name} earns it.` : `${titleList(ids)} hide again until ${name} earns them.`;
 }
 
 export function pickerCopy(game: GameEntry, player: Player, active: boolean): PickerCopy {
@@ -193,6 +228,8 @@ export function pickerCopy(game: GameEntry, player: Player, active: boolean): Pi
   };
   // Where the game starts again after "Start over": the band's start level, or Level 1 (usability decision 10).
   const restart = `${noun} ${(meta ? (currentLevel(meta, emptyGame(), player.ageBand) ?? 0) : 0) + 1}`;
+  // Points come from stars, so starting this game over can hide games it opened (age-split 5.6).
+  const hides = hidesAgainLine(hiddenBy(player, afterGameReset(player, game.id)), name);
 
   return {
     sub: `${name} · ${totalStars(player, game.id)} of ${(meta?.levelCount ?? 0) * 3} stars`,
@@ -202,12 +239,13 @@ export function pickerCopy(game: GameEntry, player: Player, active: boolean): Pi
     toast: (level) => `${name} plays ${noun} ${level + 1} next in ${game.title}.`,
     reset: {
       heading: `Start ${game.title} over`,
-      helper: `${name}’s ${lower}s and stars in ${game.title} go back to ${restart} on this device. Stickers stay in the sticker book.`,
+      helper: `${name}’s ${lower}s and stars in ${game.title} go back to ${restart} on this device. Stickers stay in the sticker book.${hides ? ` ${hides}` : ''}`,
       button: `Reset ${game.title} for ${name}`,
       title: `Reset ${game.title} for ${name}?`,
-      body: `${noun}s and stars in ${game.title} go back to ${restart} on this device. Stickers stay. This can’t be undone.`,
+      body: `${noun}s and stars in ${game.title} go back to ${restart} on this device. Stickers stay.${hides ? ` ${hides}` : ''} This can’t be undone.`,
       go: `Reset ${game.title}`,
       toast: `${game.title} starts again at ${restart} for ${name}.`,
     },
+    hidden: isShown(accessFor(player)[game.id]) ? null : `${game.title} is hidden on ${name}’s Home. Show it under ${name}’s games in Settings.`,
   };
 }

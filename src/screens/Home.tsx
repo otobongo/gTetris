@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
-import { GAMES } from '../games/registry';
-import { gameOf, progressStore, totalStars, useActivePlayer, useSettings } from '../shared/progress';
+import { discoveryGame, homeGames, isNewGame } from '../games/access';
+import { getGame, type GameEntry } from '../games/registry';
+import { gameOf, progressStore, totalStars, useActivePlayer, useSettings, type Player } from '../shared/progress';
 import { toHref } from '../shared/router';
 import { Icon, IconButton, Pill, Screen, cx, useLayout } from '../shared/ui';
 import { homeCardName, homePill } from './logic/levels';
 import { cardForLine, readLines, useReadAloud } from './logic/readAloud';
 import { backTarget, grownUpGate, settingsReturn } from './logic/session';
-import { STICKERS, earnedCount, stickersDue } from './logic/stickers';
+import { bookCount, stickersDue } from './logic/stickers';
 import { Avatar, GameArt } from './parts/Art';
 import './screens.css';
 
@@ -25,23 +26,38 @@ export function holdCardTap(fromPlayers: boolean, pointerType: string, sinceMoun
   return fromPlayers && pointerType === 'touch' && sinceMount < CARD_GUARD_MS;
 }
 
-/** Home (design/canvas/Hub.dc.html, brief 3.6 and four-puzzle brief 7.2): greeting, sticker line, Today's discovery, all nine games. */
+/** What Home's speaker reads after "Pick a game.": the title of each card on Home in screen order, the main list then Extra play. */
+export function homeTitles(player: Player | null): string[] {
+  const { main, extra } = homeGames(player);
+  return [...main, ...extra].map((g) => g.title);
+}
+
+/**
+ * Home (design/canvas/Hub.dc.html, brief 3.6 and four-puzzle brief 7.2): greeting, sticker line, Today's discovery
+ * and the child's games (age-split brief, item 4): the main list in the band's order, then Extra play at ages 9 to 10.
+ * A hidden game has no card, no gap and no discovery.
+ */
 export default function Home() {
   const player = useActivePlayer();
   const { voice } = useSettings();
   const tablet = useLayout().mode === 'tablet';
-  // The speaker by the greeting reads "Pick a game." and each game's title, ringing each card as it is read.
-  const lines = useMemo(() => readLines(GAMES.map((g) => g.title)), []);
+  const { main, extra } = homeGames(player);
+  const shown = [...main, ...extra];
+  // The speaker by the greeting reads "Pick a game." and the title of each card on Home in screen order, ringing
+  // each card as it is read. The lines change only when the cards do.
+  const titles = homeTitles(player).join('\n');
+  const lines = useMemo(() => readLines(titles ? titles.split('\n') : []), [titles]);
   const read = useReadAloud(lines, '.sc-home__speaker');
   // Voice turned off while reading (from another tab): the speaker goes, so the reading and its ring stop too.
   useEffect(() => {
     if (!voice) read.stop();
   }, [voice]);
-  const list = useRef<HTMLUListElement>(null);
+  const scroll = useRef<HTMLDivElement>(null);
   const lit = cardForLine(read.line);
   useEffect(() => {
     if (lit === null) return;
-    const card = list.current?.querySelectorAll<HTMLElement>('.sc-gamecard')[lit];
+    // The ring counts the cards of both lists, so the card is found in the whole scroll area.
+    const card = scroll.current?.querySelectorAll<HTMLElement>('.sc-gamecard')[lit];
     const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     card?.scrollIntoView?.({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
   }, [lit]);
@@ -78,7 +94,21 @@ export default function Home() {
   if (!player) return null; // App sends a missing player to Who's playing.
 
   const stars = totalStars(player);
-  const stickers = earnedCount(player);
+  const book = bookCount(player);
+  const discovery = discoveryGame(player);
+  const found = discovery ? getGame(discovery) : undefined;
+
+  /** One game card. `at` is its place among all the cards on Home, for the speaker's ring. */
+  const card = (g: GameEntry, at: number) => (
+    <li key={g.id}>
+      <a className={cx('sc-gamecard', !g.playable && 'is-soon', lit === at && 'is-reading')} href={toHref(g.route)} aria-label={homeCardName(g, player)} {...cardGuard}>
+        <GameArt art={g.art} />
+        <span className="sc-gamecard__title">{g.title}</span>
+        <span className="sc-gamecard__sub">{g.sub}</span>
+        <HomePill game={g} player={player} />
+      </a>
+    </li>
+  );
 
   return (
     <Screen padding="home" gap={14}>
@@ -98,52 +128,54 @@ export default function Home() {
           <a
             className="sc-stats"
             href={toHref('/stickers')}
-            aria-label={`${stars} ${stars === 1 ? 'star' : 'stars'} and ${stickers} of ${STICKERS.length} stickers. Open the sticker book`}
+            aria-label={`${stars} ${stars === 1 ? 'star' : 'stars'} and ${book.got} of ${book.total} stickers. Open the sticker book`}
           >
             <span className="sc-star">
               <Icon name="star" size={15} />
             </span>
             <span>
-              {stars} {stars === 1 ? 'star' : 'stars'} · {stickers}/{STICKERS.length} stickers
+              {stars} {stars === 1 ? 'star' : 'stars'} · {book.got}/{book.total} stickers
             </span>
             <Icon name="chevronRight" size={16} strokeWidth={2.8} />
           </a>
         </div>
-        {voice && <IconButton icon="speaker" label="Read the games aloud" pressed={read.reading} onClick={() => read.toggle()} className="sc-home__speaker" />}
+        {voice && shown.length > 0 && <IconButton icon="speaker" label="Read the games aloud" pressed={read.reading} onClick={() => read.toggle()} className="sc-home__speaker" />}
         <IconButton icon="gear" label="Settings for grown-ups" href={toHref('/settings')} className="sc-home__gear" />
       </header>
 
-      <div className="sc-scroll sc-home__scroll">
-        {/* Today's discovery: the board's sample question. It opens Color Mixer. */}
-        <a className="sc-discovery" href={toHref('/game/mixer')} {...cardGuard}>
-          <span className="sc-art" aria-hidden="true" style={{ width: 56, height: 44 }}>
-            <span className="sc-art__piece sc-art__disc" data-brick="red" style={{ left: 0, top: 4, width: 34, height: 34, opacity: 0.9 }} />
-            <span className="sc-art__piece sc-art__disc sc-art__blend" data-brick="blue" style={{ left: 20, top: 4, width: 34, height: 34, opacity: 0.85 }} />
-          </span>
-          <span className="sc-discovery__text">
-            <span className="sc-discovery__kicker">Today's discovery</span>
-            <span className="sc-discovery__title">Mix two colors to make a new one</span>
-          </span>
-        </a>
+      <div ref={scroll} className="sc-scroll sc-home__scroll">
+        {/* Today's discovery: one fixed game per age band, with that game's Home art. None when it is hidden. */}
+        {found && (
+          <a className="sc-discovery" href={toHref(found.route)} {...cardGuard}>
+            <GameArt art={found.art} />
+            <span className="sc-discovery__text">
+              <span className="sc-discovery__kicker">Today's discovery</span>
+              <span className="sc-discovery__title">{found.sub}</span>
+            </span>
+          </a>
+        )}
 
         <h2 className="sc-h2 sc-home__games-h">Games</h2>
-        <ul ref={list} className={cx('sc-games', tablet && 'sc-games--two')}>
-          {/* Each card opens the game at the child's current level (brief 2.1); the pill names that level. */}
-          {GAMES.map((g, i) => {
-            const pill = homePill(g.meta, gameOf(player, g.id), player.ageBand, g.noun);
-            return (
-              <li key={g.id}>
-                <a className={cx('sc-gamecard', !g.playable && 'is-soon', lit === i && 'is-reading')} href={toHref(g.route)} aria-label={homeCardName(g, player)} {...cardGuard}>
-                  <GameArt art={g.art} />
-                  <span className="sc-gamecard__title">{g.title}</span>
-                  <span className="sc-gamecard__sub">{g.sub}</span>
-                  <Pill>{pill}</Pill>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+        {shown.length === 0 && <p className="sc-sub">A grown-up can show games in Settings.</p>}
+        {main.length > 0 && (
+          <ul className={cx('sc-games', tablet && 'sc-games--two')}>
+            {/* Each card opens the game at the child's current level (brief 2.1); the pill names that level. */}
+            {main.map((g, i) => card(g, i))}
+          </ul>
+        )}
+        {extra.length > 0 && (
+          <>
+            <h2 className="sc-h2 sc-home__games-h">Extra play</h2>
+            <ul className={cx('sc-games', tablet && 'sc-games--two')}>{extra.map((g, i) => card(g, main.length + i))}</ul>
+          </>
+        )}
       </div>
     </Screen>
   );
+}
+
+/** A game card's pill: "New" in yellow for a game that just opened with points, until the first visit; else the level. */
+function HomePill({ game, player }: { game: GameEntry; player: Player }) {
+  if (isNewGame(player, game.id)) return <Pill tone="yellow">New</Pill>;
+  return <Pill>{homePill(game.meta, gameOf(player, game.id), player.ageBand, game.noun)}</Pill>;
 }
