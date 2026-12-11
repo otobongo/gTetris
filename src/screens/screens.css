@@ -519,6 +519,23 @@ button.sc-tile { cursor: pointer; }
 .sc-gamerow__sub { font-size: var(--bw-fs-helper); font-weight: 700; color: var(--bw-text-2); }
 .sc-gamerow__chev { flex-shrink: 0; display: grid; color: var(--bw-text-2); }
 
+/* ---------- Settings: the child's games (age-split brief, item 5) ----------
+   One row per game: its name and status on the left, the By age / Show / Hide control on the right, divided
+   like the Progress rows. The control is wide enough for "By age" on one line at 15/800. */
+.sc-gamesw { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.sc-gamesw__row {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: var(--bw-sp-5);
+  padding: var(--bw-sp-2) 0;
+}
+.sc-gamesw__row + .sc-gamesw__row { border-top: 2px solid var(--bw-well); }
+.sc-gamesw__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.sc-gamesw__name { font-size: var(--bw-fs-sub); font-weight: 800; color: var(--bw-text); }
+.sc-gamesw__status { font-size: var(--bw-fs-helper); font-weight: 700; color: var(--bw-text-2); }
+.sc-gamesw__control { flex: none; width: 196px; }
+
 /* ---------- Sticker book ---------- */
 .sc-tabs { display: flex; gap: var(--bw-sp-2); padding: var(--bw-sp-1); border-radius: 14px; background: var(--bw-well); }
 .sc-tab {
