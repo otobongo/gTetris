@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shape Sorter, level done, new game, short phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<dc-import name="Sorter" device="phoneShort" level="3" moment="levelDone" sticker="new" newGame="mixer" motion="{{motion}}" hint-size="375px,667px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"motion":{"editor":"enum","options":["full","reduced"],"default":"full"},"$preview":{"width":375,"height":667}}'>
+class Component extends DCLogic {
+  // The same card on a 375 x 667 phone: the tallest card (sticker, new game, two-line rule) still fits inside the scrim.
+  renderVals() { return { motion: this.props.motion ?? 'full' }; }
+}
+</script>
+</body>
+</html>
