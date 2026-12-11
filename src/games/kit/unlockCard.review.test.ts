@@ -121,17 +121,17 @@ function finishLevel<P>(h: { current: LevelRunApi<P> }, beforeLast?: () => void)
  * Each kit game at ages 3 to 4, Level 2 (no chapter finishes there): three stars give 3 x weight points. The level
  * lands exactly on the threshold of the game that opens next, or one point below it.
  */
-const CROSSINGS: [KitGame<unknown>, number, number, GameId, string][] = [
-  [SORTER as KitGame<unknown>, 1, 25, 'mixer', 'Color Mixer'],
-  [PATTERN as KitGame<unknown>, 1, 25, 'mixer', 'Color Mixer'],
-  [MIXER as KitGame<unknown>, 2, 55, 'numbers', 'Number Line-up'],
-  [NUMBERS as KitGame<unknown>, 2, 90, 'builder', 'Picture Builder'],
-  [BUILDER as KitGame<unknown>, 3, 130, 'math', 'Brick Calculator'],
-  [MATH as KitGame<unknown>, 3, 175, 'drop', 'Brick Drop'],
+const CROSSINGS: [string, KitGame<unknown>, number, number, GameId, string][] = [
+  ['Shape Sorter', SORTER as KitGame<unknown>, 1, 25, 'mixer', 'Color Mixer'],
+  ['Pattern Train', PATTERN as KitGame<unknown>, 1, 25, 'mixer', 'Color Mixer'],
+  ['Color Mixer', MIXER as KitGame<unknown>, 2, 55, 'numbers', 'Number Line-up'],
+  ['Number Line-up', NUMBERS as KitGame<unknown>, 2, 90, 'builder', 'Picture Builder'],
+  ['Picture Builder', BUILDER as KitGame<unknown>, 3, 130, 'math', 'Brick Calculator'],
+  ['Brick Calculator', MATH as KitGame<unknown>, 3, 175, 'drop', 'Brick Drop'],
 ];
 
 describe('the card exactly at a threshold and one point below it, in every kit game', () => {
-  it.each(CROSSINGS)('%s: Level 2 lands exactly on the threshold and names the game it opens', (game, weight, at, opens, title) => {
+  it.each(CROSSINGS)('%s: Level 2 lands exactly on the threshold and names the game it opens', (_name, game, weight, at, opens, title) => {
     const { store, id, points } = makeStore('3-4');
     fillTo(store, id, at - 3 * weight);
     expect(accessFor(findPlayer(store.getState(), id))[opens].state).toBe('hidden');
@@ -146,7 +146,7 @@ describe('the card exactly at a threshold and one point below it, in every kit g
     expect(art.match(/class="sc-art"/g)).toHaveLength(1);
   });
 
-  it.each(CROSSINGS)('%s: one point short of the threshold the card stays as it was', (game, weight, at, opens) => {
+  it.each(CROSSINGS)('%s: one point short of the threshold the card stays as it was', (_name, game, weight, at, opens) => {
     const { store, id, points } = makeStore('3-4');
     fillTo(store, id, at - 3 * weight - 1);
     const card = finishLevel(play(game, 1, store));

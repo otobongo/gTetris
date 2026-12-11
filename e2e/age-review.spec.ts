@@ -16,6 +16,8 @@ import {
   homeCard,
   levelCard,
   passGrownUpCheck,
+  planDropPuzzle,
+  playDropPuzzle,
   savedRun,
   savedState,
   seed,
@@ -26,6 +28,8 @@ import {
   type PlayerSeed,
 } from './app';
 import { advanceSpeech, speechLog, stubSpeech } from './speech';
+import { puzzleTargets } from '../src/games/drop/puzzles';
+import { meta as dropMeta } from '../src/games/drop/meta';
 import { meta as escapeMeta } from '../src/games/slide/meta';
 import { meta as lettersMeta } from '../src/games/letters/meta';
 
@@ -274,4 +278,51 @@ test.describe('the game-done card that opens a game', () => {
     await expect(card.getByRole('link', { name: 'Play Brick Calculator' })).toBeFocused();
     await expect(card.getByRole('link', { name: 'Back to games' })).toHaveAttribute('href', '#/');
   });
+  test('Brick Drop Stage 12 crosses 90: Picture Builder, both buttons', async ({ page }) => {
+    test.setTimeout(120_000);
+    const last = dropMeta.levelCount - 1;
+    await page.clock.install();
+    // Brick Drop 1 to 11 at 1 star (33 and two chapters, 63; a star keeps it on Home) and Shape Sorter 1, 2 and 4
+    // at 3 (9, no chapter): 72 points. Stage 12 at 1 to 3 stars adds 18 to 24 with its chapter: 90 to 96.
+    await seed(page, [{ id: 'leo', name: 'Leo', ageBand: '3-4', gameOverrides: {}, games: { drop: { stars: starsUpTo(last, 1) }, sorter: { stars: { 0: 3, 1: 3, 3: 3 } } } }]);
+    await page.goto(`/#/game/drop/${last + 1}`);
+    const run = await savedRun(page, 'drop', last);
+    await editSavedInAnotherTab(page, (state) => {
+      const saved = state.players[0].games.drop.runs![last];
+      saved.solved = run.queue.slice(0, 3).map((puzzle) => {
+        const t = puzzleTargets(last, puzzle);
+        return { puzzle, count: t.three, three: t.three, two: t.two, score: 100, usedHint: false, outOfTime: false } as never;
+      });
+      saved.queue = run.queue.slice(3);
+    });
+    await page.reload();
+    await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1_000);
+    await expect(page.locator('.drop-say')).toContainText('Press any button to start.');
+    await playDropPuzzle(page, planDropPuzzle(last, (await savedRun(page, 'drop', last)).queue[0]));
+    await page.clock.runFor(800);
+    const card = levelCard(page);
+    await expect(card.getByRole('heading')).toHaveText('You finished every stage!');
+    await expect(card.locator('.bw-levelcard__newgame-line')).toHaveText('New game: Picture Builder!');
+    await expect(card).toHaveAccessibleDescription(/New game: Picture Builder!$/);
+    await expect(card.getByRole('link', { name: 'Play Picture Builder' })).toBeFocused();
+    await expect(card.getByRole('link', { name: 'Back to games' })).toHaveAttribute('href', '#/');
+  });
+});
+
+test('Settings: every "By age", "Show" and "Hide" label sits on one line (5.3)', async ({ page }) => {
+  await seed(page, [{ ...LEO_29 }]);
+  await page.goto('/#/settings');
+  await passGrownUpCheck(page);
+  const items = page.locator('.sc-gamesw .sc-seg__item');
+  await expect(items).toHaveCount(27);
+  // One line box per label: a Range over a wrapped label gives one rect per line (the tablet's zoom leaves the count as it is).
+  const lines = await items.evaluateAll((els) =>
+    els.map((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return { text: el.textContent, lines: range.getClientRects().length };
+    }),
+  );
+  for (const l of lines) expect(l, l.text ?? '').toEqual({ text: l.text, lines: 1 });
 });
