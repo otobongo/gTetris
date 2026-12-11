@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useSettings } from '../../shared/progress';
 import { toHref } from '../../shared/router';
 import { say } from '../../shared/speech';
@@ -83,8 +83,9 @@ export function PlayScreen<P>({ run, speaker, line, lineStyle, wrong, hint, top,
 
   // The small solve burst (owner, 2026-12-11): once, as a puzzle goes from play to solved on this screen. A level's
   // fourth solve goes to done instead and leaves the moment to the level card's bigger burst 600 ms later. A
-  // screen that opens already solved never bursts. Next and a swap (a new round) take a burst still flying away.
-  useEffect(() => {
+  // screen that opens already solved never bursts. Next and a swap (a new round) take a burst still flying away,
+  // before the new puzzle is painted.
+  useLayoutEffect(() => {
     const was = seen.current;
     seen.current = { round: run.round, phase: run.phase };
     if (run.round !== was.round || (run.phase === 'play' && was.phase !== 'play')) {
