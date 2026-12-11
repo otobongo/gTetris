@@ -79,7 +79,6 @@
 <div role="img" aria-label="{{g.label}}" style="position: absolute; border-radius: 8px; display: grid; place-items: center; transition: background 0.4s, box-shadow 0.4s; {{g.style}}">
 <sc-if value="{{g.open}}" hint-placeholder-val="{{ true }}">
 <span style="display: flex; align-items: center; gap: 2px; {{g.dir}}">
-<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="display: block; flex-shrink: 0; filter: drop-shadow(0 -1px 0 rgba(255,255,255,0.35));"><path d="{{g.mark}}" fill="{{g.markFill}}" fill-rule="evenodd"></path></svg>
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{g.arrowColor}}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0; margin: {{g.arrowMargin}};"><path d="{{g.arrow}}"></path></svg>
 </span>
 </sc-if>
@@ -95,7 +94,6 @@
 </sc-for>
 <sc-for list="{{bricks}}" as="b" hint-placeholder-count="4">
 <button aria-label="{{b.label}}" aria-pressed="{{b.pressed}}" onClick="{{b.click}}" onPointerDown="{{b.down}}" onPointerMove="{{b.move}}" onPointerUp="{{b.up}}" onPointerCancel="{{b.up}}" style="position: absolute; left: 0; top: 0; border: 0; padding: 0; cursor: grab; touch-action: none; border-radius: 9px; transition: transform 0.1s ease-out, opacity 0.3s ease-in; {{b.style}}">
-<svg width="{{b.markSize}}" height="{{b.markSize}}" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 50%; top: calc(50% - 1px); transform: translate(-50%, -50%); filter: drop-shadow(0 -1px 0 rgba(255,255,255,0.35));"><path d="{{b.mark}}" fill="{{b.markFill}}" fill-rule="evenodd"></path></svg>
 <sc-if value="{{b.isFrozen}}" hint-placeholder-val="{{ false }}">
 <span style="position: absolute; inset: 0; border-radius: 9px; display: grid; place-items: center; background: linear-gradient(160deg, rgba(235,250,255,0.75), rgba(150,210,240,0.55)); box-shadow: inset 0 0 0 3px rgba(255,255,255,0.85);">
 <span style="min-width: 30px; height: 30px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; background: #e8f7ff; color: #1d5f8a; font-size: 18px; font-weight: 800; box-shadow: 0 2px 0 #7cc4ea;">{{b.frozenLeft}}</span>
