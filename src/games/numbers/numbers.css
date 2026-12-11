@@ -195,6 +195,11 @@
 @container (max-height: 85.9px) {
   .num-swapcue { display: none; }
 }
+/* A phone held sideways: the short frame lays the column out at its 667px floor and scrolls (ui.css
+   .bw-screen--short), so the well is tall again and the check above no longer sees a short tower area. The
+   phone still has no room: the arrow and the number faces it points at do not fit on screen together. The
+   two rings show the swap alone, and turning the phone upright brings the arrow back. */
+.bw-screen--short .num-swapcue { display: none; }
 .num-swapcue__head { flex: none; }
 .num-swapcue path {
   fill: var(--brick-yellow-light);
