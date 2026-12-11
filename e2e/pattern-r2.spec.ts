@@ -292,6 +292,8 @@ test.describe('with motion on, the leaving train', () => {
       test(`Level ${level}: starts from the height the train stood at, with no hop up`, { tag: '@phone-only' }, async ({ page }) => {
         await openLevel(page, level);
         await solvePatternPuzzle(page);
+        // The solved hop (P1 item 4) runs for 320 ms: read the train where it stands once the hop is over.
+        await page.locator('.pat-train').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
         const stood = await page.locator('.pat-train').evaluate((el) => el.getBoundingClientRect().top);
         const { top } = await nextWithGhost(page);
         expect(Math.abs(top - stood)).toBeLessThanOrEqual(0.25);
