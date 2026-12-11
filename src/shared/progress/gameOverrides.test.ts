@@ -7,7 +7,7 @@ import { mergeProgress, mergeSnapshot } from '../account/merge';
 import { SNAPSHOT_VERSION } from '../account/types';
 import { cleanOverrides, removePlayer, resetPlayerProgress, sanitize, setGameOverride } from './model';
 import { createProgressStore, type KeyValueStorage } from './store';
-import { MAX_GAME_OVERRIDES, SCHEMA_VERSION, STORAGE_KEY, type GameOverride, type Player, type ProgressState } from './types';
+import { LEGACY_KEY, MAX_GAME_OVERRIDES, SCHEMA_VERSION, STORAGE_KEY, type GameOverride, type Player, type ProgressState } from './types';
 
 const NOON = new Date(2026, 11, 11, 12, 0).getTime();
 
@@ -373,5 +373,173 @@ describe('sync merge (7.7)', () => {
     // capAtNow brings the remote time down to now (NOON + 100), older than the local edit.
     const merged = mergeSnapshot(local, { snapshotVersion: SNAPSHOT_VERSION, takenAt: NOON, progress: remote }, NOON + 100);
     expect(merged.players[0].gameOverrides).toEqual({ drop: 'show' });
+  });
+});
+
+/* ---------- Test review (batch 1): gaps and mutation survivors ---------- */
+
+/** 'a', 'b', ... 'z', 'ba', 'bb', ...: a distinct lowercase key for each number. */
+const letters = (i: number): string => {
+  let s = '';
+  do {
+    s = String.fromCharCode(97 + (i % 26)) + s;
+    i = Math.floor(i / 26);
+  } while (i > 0);
+  return s;
+};
+
+describe('cleanOverrides: hostile and foreign data', () => {
+  it('an array is no field, even one that carries named entries', () => {
+    const arr = Object.assign(['show'], { drop: 'show', mixer: 'hide' });
+    expect(cleanOverrides(arr)).toBeNull();
+    expect('gameOverrides' in loadPlayer(rawWith(arr))).toBe(false);
+  });
+
+  it('prototype keys that hold objects never reach Object.prototype', () => {
+    for (const json of ['{"__proto__":{"polluted":"show"}}', '{"constructor":{"prototype":{"polluted":"show"}}}', '{"prototype":{"polluted":"show"},"drop":"hide"}']) {
+      const out = cleanOverrides(JSON.parse(json));
+      expect(({} as Record<string, unknown>).polluted, json).toBeUndefined();
+      if (out) expect(Object.getPrototypeOf(out), json).toBe(Object.prototype);
+    }
+    expect(cleanOverrides(JSON.parse('{"__proto__":{"polluted":"show"}}'))).toBeNull();
+    expect(cleanOverrides(JSON.parse('{"prototype":{"polluted":"show"},"drop":"hide"}'))).toEqual({ drop: 'hide' });
+  });
+
+  it("a player whose own '__proto__' key holds gameOverrides loads with none", () => {
+    const raw = JSON.parse('{"version":4,"players":[{"id":"a","name":"Leo","ageBand":"3-4","__proto__":{"gameOverrides":{"drop":"show"}}}],"activePlayerId":"a"}');
+    const p = sanitize(raw, NOON).players[0];
+    expect(p.name).toBe('Leo');
+    expect('gameOverrides' in p).toBe(false);
+    expect(p.gameOverrides).toBeUndefined();
+  });
+
+  it('keeps entries for games this build does not know (the rule ignores them)', () => {
+    expect(cleanOverrides({ chess: 'show', slide: 'hide', drop: 'show' })).toEqual({ chess: 'show', slide: 'hide', drop: 'show' });
+  });
+
+  it('drops values that only look like show or hide', () => {
+    const raw = { drop: 'show ', mixer: ' hide', math: 'show\u0000', builder: new String('show'), numbers: 'shоw', pattern: 'hidden', letters: 'hide' };
+    expect(cleanOverrides(raw)).toEqual({ letters: 'hide' });
+  });
+
+  it('keeps the first 32 of 10,000 valid entries, in key order', () => {
+    const keys = Array.from({ length: 10_000 }, (_, i) => `k${letters(i)}`);
+    expect(new Set(keys).size).toBe(10_000);
+    const out = cleanOverrides(Object.fromEntries(keys.map((k, i) => [k, i % 2 ? 'hide' : 'show'])))!;
+    expect(Object.keys(out)).toEqual(keys.slice(0, MAX_GAME_OVERRIDES));
+    expect(out[keys[0]]).toBe('show');
+    expect(out[keys[1]]).toBe('hide');
+  });
+
+  it('a store load survives an overrides field of every JSON type, and keeps the rest of the player', () => {
+    const fields = ['"show"', 'true', '0', 'null', '[]', '[{"drop":"show"}]', '{"drop":["show"]}', '{"drop":{"0":"show"}}', '{"drop":null}', `"${'x'.repeat(100_000)}"`];
+    for (const v of fields) {
+      const json = `{"version":4,"players":[{"id":"a","name":"Leo","ageBand":"3-4","games":{"sorter":{"unlocked":1,"stars":{"0":3},"best":{}}},"gameOverrides":${v}},{"id":"b","name":"Maya","ageBand":"7-8","gameOverrides":{"drop":"hide"}}],"activePlayerId":"a"}`;
+      const { store } = setup({ [STORAGE_KEY]: json });
+      const [a, b] = store.getState().players;
+      expect(a.games.sorter.stars, v.slice(0, 20)).toEqual({ 0: 3 });
+      expect(a.gameOverrides, v.slice(0, 20)).toBeUndefined();
+      expect(b.gameOverrides, v.slice(0, 20)).toEqual({ drop: 'hide' });
+    }
+  });
+
+  it('overrides load the same whatever the version: a version 3 record that holds them keeps them', () => {
+    for (const version of [1, 2, 3, 4, 99, 'x', null]) {
+      expect(loadPlayer({ ...rawWith({ drop: 'show' }), version }).gameOverrides, String(version)).toEqual({ drop: 'show' });
+    }
+  });
+});
+
+describe('the store action: more edges', () => {
+  it('with no active child, or an unknown child id, nothing changes and nothing is written', () => {
+    const { store, mem } = setup();
+    store.setGameOverride('drop', 'show');
+    expect(mem.data.get(STORAGE_KEY)).toBeUndefined();
+    const leo = store.addPlayer({ name: 'Leo', ageBand: '3-4', color: 'orange' });
+    store.setActivePlayer(null);
+    const before = mem.data.get(STORAGE_KEY);
+    store.setGameOverride('drop', 'show');
+    store.setGameOverride('drop', 'show', 'nobody');
+    expect(mem.data.get(STORAGE_KEY)).toBe(before);
+    expect(store.getState().players.find((p) => p.id === leo.id)!.gameOverrides).toBeUndefined();
+  });
+
+  it('tells each listener once per change', () => {
+    const { store } = withLeo();
+    let calls = 0;
+    store.subscribe(() => calls++);
+    store.setGameOverride('drop', 'show');
+    store.setGameOverride('drop', 'hide');
+    store.setGameOverride('drop', null);
+    expect(calls).toBe(3);
+  });
+
+  it('a change for one child leaves every other child the same object', () => {
+    const { store, leo } = withLeo();
+    const maya = store.addPlayer({ name: 'Maya', ageBand: '7-8', color: 'blue' });
+    const mayaBefore = store.getState().players.find((p) => p.id === maya.id);
+    store.setGameOverride('drop', 'show', leo.id);
+    expect(store.getState().players.find((p) => p.id === maya.id)).toBe(mayaBefore);
+  });
+
+  it('never changes the state it was given', () => {
+    const { store, leo } = withLeo();
+    const s0 = store.getState();
+    const json0 = JSON.stringify(s0);
+    const s1 = setGameOverride(s0, leo.id, 'drop', 'show', NOON + 1);
+    expect(JSON.stringify(s0)).toBe(json0);
+    const json1 = JSON.stringify(s1);
+    setGameOverride(s1, leo.id, 'drop', null, NOON + 2);
+    setGameOverride(s1, leo.id, 'mixer', 'hide', NOON + 2);
+    setGameOverride(s1, leo.id, 'drop', 'hide', NOON + 2);
+    expect(JSON.stringify(s1)).toBe(json1);
+  });
+
+  it('stores a well-formed id the registry does not know, as 7.2 allows; the rule ignores it', () => {
+    const { store } = withLeo();
+    store.setGameOverride('chess', 'show');
+    expect(store.getState().players[0].gameOverrides).toEqual({ chess: 'show' });
+  });
+
+  it('works on a child migrated from a v1 record, and the next write is version 4', () => {
+    const v1 = JSON.stringify({ stars: { 'slide:0': 3 }, settings: { sound: true } });
+    const { store, mem } = setup({ [LEGACY_KEY]: v1 });
+    const p = store.getState().players[0];
+    expect('gameOverrides' in p).toBe(false);
+    expect(JSON.parse(mem.data.get(STORAGE_KEY)!).version).toBe(4);
+    store.setGameOverride('escape', 'hide');
+    const saved = JSON.parse(mem.data.get(STORAGE_KEY)!);
+    expect(saved.version).toBe(4);
+    expect(saved.players[0].gameOverrides).toEqual({ escape: 'hide' });
+    expect(saved.players[0].games.escape.stars).toEqual({ 0: 3 });
+  });
+});
+
+describe('removal and merge: more edges', () => {
+  it("removing one child keeps the other children's overrides", () => {
+    const { store, leo } = withLeo();
+    const maya = store.addPlayer({ name: 'Maya', ageBand: '7-8', color: 'blue' });
+    store.setGameOverride('drop', 'show', leo.id);
+    store.setGameOverride('mixer', 'hide', maya.id);
+    store.removePlayer(leo.id);
+    expect(store.getState().players.map((p) => [p.id, p.gameOverrides])).toEqual([[maya.id, { mixer: 'hide' }]]);
+  });
+
+  it('the newer side wins whole: the two sides never mix', () => {
+    const { store, leo } = withLeo();
+    const base = store.getState();
+    const older = setGameOverride(setGameOverride(base, leo.id, 'drop', 'show', NOON + 10), leo.id, 'sorter', 'hide', NOON + 11);
+    const newer = setGameOverride(base, leo.id, 'mixer', 'hide', NOON + 20);
+    expect(mergeProgress(older, newer).players[0].gameOverrides).toEqual({ mixer: 'hide' });
+    expect(mergeProgress(newer, older).players[0].gameOverrides).toEqual({ mixer: 'hide' });
+  });
+
+  it('a child only on the other device arrives with its overrides cleaned', () => {
+    const { store } = withLeo();
+    const local = store.getState();
+    const remote = JSON.parse(JSON.stringify(local));
+    remote.players.push({ ...remote.players[0], id: 'other', name: 'Ada', gameOverrides: { drop: 'show', Drop: 'hide', constructor: 'show', math: 7 } });
+    const merged = mergeSnapshot(local, { snapshotVersion: SNAPSHOT_VERSION, takenAt: NOON, progress: remote }, NOON + 100);
+    expect(merged.players.find((p) => p.id === 'other')!.gameOverrides).toEqual({ drop: 'show' });
   });
 });
