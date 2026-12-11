@@ -5,7 +5,7 @@ Surface: the web app (`src/`, React 19, Vite, TypeScript, Vitest, Playwright) an
 
 Sources: the owner's decisions `brickwise-usability-wip/farm-animals-2026-12-11/decisions.md` (1 to 15; 5 is replaced by 12 and 15); the animal photos in `farm-animals-2026-12-11/images-sample/` (18 animals, two views each); the sounds and their licences in `farm-animals-2026-12-11/sounds-raw/` (`SOURCES.md` and 12 raw files); the voice sample script `scratchpad/voice-sample/sample.mjs` and the owner's Aoede sample (`age-split-2026-12-11/voice-Aoede.wav`); the earlier decisions `brickwise-usability-wip/decisions.md` (1 to 41), `critique-2026-12-02/decisions-p1.md` (1 to 8) and `age-split-2026-12-11/decisions.md` (1 to 7), none undone here except where section 0 says so; the house briefs `six-games.md`, `four-puzzle-levels.md`, `critique-p1.md`, `age-split.md`; the code on this branch.
 
-**How this brief was checked.** The photo sizes in section 4 were converted with `cwebp` 1.6.0 and measured, and the cards of section 6 were drawn as plain HTML at 390x844, 375x667 and the tablet frame and looked at in a headless browser. The sound recipe in section 3.3 was run on the 12 raw files with ffmpeg 9.0.2, and its measured results are in the table. The existing-test edits in section 9.1 were applied to a scratch copy of the repo with the registry, access, run, sticker and copy changes of this brief: with them, `npx tsc --noEmit` passes, all 4153 unit tests pass, and the affected journey files pass in Playwright at phone and tablet size. Nothing in the repo was changed, and no API was called.
+**How this brief was checked.** The photo sizes in section 4 were converted with `cwebp` 1.6.0 and measured, and the boards of section 7 were rendered to static HTML with a stub of the canvas runtime and measured and looked at in a headless browser at 390x844, 375x667 and the tablet frame (section 6.4 holds the measured sizes). The sound recipe in section 3.3 was run on the 12 raw files with ffmpeg 9.0.2, and its measured results are in the table. The existing-test edits in section 9.1 were applied to a scratch copy of the repo with the registry, access, run, sticker and copy changes of this brief: with them, `npx tsc --noEmit` passes, all 4153 unit tests pass, and the affected journey files pass in Playwright at phone and tablet size. Nothing in the repo was changed, and no API was called.
 
 **Guide pack.** Batch C (screens and photos) and batch D (boards) load `impeccable` once, before starting: run `/Users/anita/.claude/skills/impeccable/scripts/impeccable context --target <the folder you edit>` from the repo, then read only `reference/craft-floor.md`. The context step reports no PRODUCT.md and an incumbent visual system: `src/styles/tokens.css`, the boards and this brief are the authority. Do not run init. Batches A (audio) and B (logic and data), the test agents and the security agent load nothing. No nativefit (web app). The brick world stays as it is: purple ground, studded bricks, Baloo 2, the existing tokens. The photos sit in it as cream tiles inside purple cards (section 6.4), never as a bare photo grid. No new colour token, font, radius or gradient. No emoji. No em or en dashes in copy, code comments, boards or clip texts. No design review afterwards unless the owner asks.
 
@@ -47,8 +47,8 @@ Why: the animals are photos, not bricks, so the name leaves the "Brick" family a
 
 | Part | Value |
 |---|---|
-| Source | `cow-face.webp` (the 480x480 face file of section 4.3), no extra file |
-| Crop | `object-fit: cover`, `object-position: 50% 38%`: the eyes, the white blaze and the pink muzzle fill the box; the ears are cut at the sides |
+| Source | `cow-face.webp` (the 640x640 face file of section 4.3), no extra file |
+| Crop | `object-fit: cover`, `object-position: 50% 38%`: the ears, the eyes and the muzzle fill the box |
 | Box | 56x44, radius `--bw-r-brick` (5 px, the art's own small radius), `box-shadow: var(--bw-brick-face)` so it sits like the other art's bricks |
 | Accessibility | `alt=""` and `aria-hidden`, as every game's art; the card's title names the game |
 | Registry | `ArtPiece` gains a kind `photo` (`{ kind: 'photo', src, x, y, w, h, position }`), drawn by `GameArt` as an `img` with `decoding="async"`; every existing kind and art is unchanged. At `scale` 1.25 and 3 (the new-game row and Coming soon) it scales like the other pieces. |
@@ -339,12 +339,12 @@ Why: a grown-up who turns Sounds off in a quiet place expects no moo, and one wh
 
 ### 4.1 The photo set (owner decisions 12 and 15)
 
-Each of the 18 animals has two photos, made by the owner with Gemini `gemini-3-pro-image` in one matching look: a real-looking animal on a plain cream background, lit the same way. The owner approved the look from four samples (cow, pig, sheep, duck) and approves each image. No brick animal is drawn; the tan and grey question is gone.
+Each of the 18 animals has two photos, made by the owner with Gemini `gemini-3-pro-image` in one matching look: a real-looking animal on a plain cream background, lit the same way. The owner approved the look from four samples (cow, pig, sheep, duck), then all 36 images on 2026-12-11 (the chick's side photo was made again at 23:30, on cream and larger in the frame). No brick animal is drawn; the tan and grey question is gone.
 
 | View | Source file | What it shows | Where it shows |
 |---|---|---|---|
 | Face | `<name>-face.jpg` | a head portrait looking at the camera, filling the frame | every choice card (Find, Listen, Mother, Baby), the Mother baby tile, the Home art (the cow, section 1) |
-| Side | `<name>.jpg` | the whole animal standing, facing right, with cream space around it | the Meet stage, the Read stage, the right card from the reveal on (2.6), the finished state's stage |
+| Side | `<name>.jpg` | the whole animal standing, facing right, with cream space around it | the Meet stage, the Read stage, the right card from the reveal on (2.6) |
 
 Names: cow, pig, sheep, duck, horse, hen, dog, cat, goat, donkey, rooster, turkey, calf, piglet, lamb, chick, foal, kid. Sources are 1024x1024 JPEGs in the owner's folder `farm-animals-2026-12-11/images-sample/`; they are not committed (about 0.5 MB each).
 
@@ -352,7 +352,7 @@ Names: cow, pig, sheep, duck, horse, hen, dog, cat, goat, donkey, rooster, turke
 
 ### 4.2 What the owner checks in each photo
 
-The owner approves every image on the `FarmAnimals` contact sheet (section 7). A photo passes when the animal is the only subject, the background is plain cream with no text, frame or second animal, and these features show:
+The `FarmAnimals` contact sheet (section 7) shows the approved set. A photo that is made again later passes the same check before it replaces one: the animal is the only subject, the animal is the only subject; the background is plain cream with no text, frame or second animal; these features show:
 
 | Animal | Face must show | Side must show |
 |---|---|---|
@@ -386,12 +386,12 @@ Run by hand on the developer's Mac (`npm run farm:photos -- <source folder>`), n
 
 | View | Command (the variable parts) | Output | Why this size |
 |---|---|---|---|
-| Face | `cwebp -q 80 -m 6 -resize 480 480 -metadata none` | `src/games/farm/photos/<name>-face.webp` | the card photo is at most 156 css px on the phone (468 device px at 3x) and 236 on the tablet frame (472 at 2x) |
-| Side | `cwebp -q 80 -m 6 -resize 960 960 -metadata none` | `src/games/farm/photos/<name>-side.webp` **(R)** | the Meet stage photo is at most 342 css px on the phone (1026 at 3x); the source is 1024, so a bigger file adds bytes, not detail |
+| Face | `cwebp -q 80 -m 6 -resize 640 640 -metadata none` | `src/games/farm/photos/<name>-face.webp` **(R)** | the card photo is 156 css px on the phone (468 device px at 3x) and 240 px in the tablet frame, which the app zooms by about 1.4 on an 11 inch iPad (672 device px at 2x); 640 serves both with one file |
+| Side | `cwebp -q 80 -m 6 -metadata none` (no resize) | `src/games/farm/photos/<name>-side.webp` **(R)** | the Meet stage photo is 342 css px on the phone (1026 device px at 3x) and larger on the iPad; the source is 1024, so the full size is kept |
 
 3. `-metadata none` drops EXIF and XMP, so no tool or user metadata ships. The record of origin lives in `SOURCES.md` (4.4).
 4. Writes `src/games/farm/photos/photos.json`: per file `{ source, sha256, view, w, h, bytes }`, and prints one line per photo.
-5. **Size budget:** each face at most 25 KB, each side at most 40 KB, all 36 at most 1.0 MB. Measured on the first 32 sources with the commands above: faces 9 to 17 KB, sides 13 to 25 KB, **{TOTAL}** in all (section 7 boards use the same files). A test checks the budget (9.2).
+5. **Size budget:** each face at most 48 KB, each side at most 64 KB, all 36 at most 1.1 MB. Measured on the 36 approved sources with the commands above (2026-12-11): faces 5 to 43 KB (395 KB in all), sides 14 to 62 KB (573 KB in all), **0.95 MB** for the 36. The boards of section 7 use the same files. A test checks the budget (9.2). The smaller pair, faces at 480 and sides at 960, measured 0.67 MB and looks soft on the iPad (open question 9).
 6. Output file names say the view (`-face`, `-side`) **(R)**, so code never guesses from a bare name.
 
 ### 4.4 Files, loading and accessibility
@@ -404,7 +404,7 @@ Run by hand on the developer's Mac (`npm run farm:photos -- <source folder>`), n
 | `src/games/farm/photos.ts` | `import.meta.glob('./photos/*.webp', { eager: true, query: '?url', import: 'default' })`; `photoFor(animal, view)`; `photosFor(level)` lists one level's faces (every animal in its pool) and sides (its targets; on Level 13 the mothers too) |
 
 - **Build:** Vite knows `.webp` as an asset; every file is over the 4 KB inline limit, so each gets a hashed URL in `dist/assets/`. `vite.config.ts` does not change. Nothing is fetched from another origin.
-- **Preload:** when a level opens, `preloadPhotos(photosFor(level))` creates an `Image` per URL and calls `decode()`. Puzzle 1 shows when its own photos are decoded or after 1500 ms **(R)**, whichever comes first; the prompt clip waits for the puzzle (3.7). When the level card opens, the next level's photos preload. Level 10, the largest, loads 12 faces and 6 sides: about 0.3 MB.
+- **Preload:** when a level opens, `preloadPhotos(photosFor(level))` creates an `Image` per URL and calls `decode()`. Puzzle 1 shows when its own photos are decoded or after 1500 ms **(R)**, whichever comes first; the prompt clip waits for the puzzle (3.7). When the level card opens, the next level's photos preload. Level 10, the largest, loads 12 faces and 6 sides: about 0.55 MB.
 - **Markup:** `<img src width height alt="" decoding="async" draggable="false">` inside the tile of 6.4, with its size fixed by the layout, so nothing moves when it arrives. Until then, and if a file fails, the tile shows its plain ground; the card still works by its name; one `console.warn` per URL.
 - **Accessibility unchanged (6.6):** on cards and tiles the photo is decorative (`alt=""`) because the button carries the animal's name; the Read stage keeps `role="img"` with "Picture of a {cow}". The photos hold no text.
 - **The face to side swap** (2.6) keeps both `img` elements in the tile and fades the side one in, so the swap never waits for a download: the target's side photo is in `photosFor(level)`.
@@ -488,9 +488,9 @@ Most points: 14 levels x 3 stars x 1 + 5 chapters x 5 x 1 = **67** (12 levels an
 | after Brick Drop (+3) | 33 | 12 | 45 |
 | 5 to 6, 7 to 8, 9 to 10 (Extra play counts) | 33 | 12 | **45** (was 40) |
 
-### 5.4 Without the baby chapter (open question 4)
+### 5.4 Without the baby chapter (for the record; owner decision 11 builds it)
 
-12 levels, 4 chapters, stickers f1 to f4, 52 voice clips, no baby art. Every Farm Sounds sticker count above drops by one (31 at the start of 3 to 4, 44 for 5 to 10), Farm Sounds's most points are 56 and the total 1118. The existing-test edits of 9.1 then use those numbers; nothing else changes.
+12 levels, 4 chapters, stickers f1 to f4, 52 voice clips, 24 photos (no baby photos). Every Farm Sounds sticker count above drops by one (31 at the start of 3 to 4, 44 for 5 to 10), Farm Sounds' most points are 56 and the total 1118. The existing-test edits of 9.1 then use those numbers; nothing else changes.
 
 ### 5.5 Settings, Help and Home copy
 
@@ -513,16 +513,16 @@ The FAQ no longer counts the Extra play games, so the next new game does not cha
 
 ### 6.1 Files and frame
 
-`src/games/farm/`: `animals.ts`, `lines.ts`, `copy.ts`, `levels.ts`, `puzzles.ts`, `play.ts` (pure: judging, the steps of 3.2, `revealMs`, `speakerShown`, the help line), `meta.ts`, `game.ts` (the `KitGame`), `audio.ts`, `art.ts`, `Animal.tsx` (a grid and its grass as bricks), `Card.tsx` (the card of 6.4), `FarmPlay.tsx`, `FarmApp.tsx` (`GameApp` and `Finished`, as `SorterApp`), `farm.css`. The frame is the kit's `PlayScreen`: top bar ("Level N", the dots, the speaker), help row (prompt style, 18/800, 44 characters at most), body, controls slot, level card.
+`src/games/farm/`: `animals.ts`, `lines.ts`, `copy.ts`, `levels.ts`, `puzzles.ts`, `play.ts` (pure: judging, the steps of 3.2, `revealMs`, `speakerShown`, the help line), `meta.ts`, `game.ts` (the `KitGame`), `audio.ts`, `photos.ts` (4.4), `Photo.tsx` (the photo tile of 6.4: the `img`, the face to side swap, the talk pulse), `Card.tsx` (the card of 6.4), `FarmPlay.tsx`, `FarmApp.tsx` (`GameApp` and `Finished`, as `SorterApp`), `farm.css`. The frame is the kit's `PlayScreen`: top bar ("Level N", the dots, the speaker), help row (prompt style, 18/800, 44 characters at most), body, controls slot, level card.
 
 ### 6.2 Layout per form, top to bottom
 
 | Form | Body | Controls slot |
 |---|---|---|
 | Meet | one stage card, centred | empty (58 px); Next after the solve |
-| Find, Listen, Baby | `.farm-grid`: 2 columns, gap 14 (`--bw-sp-6`); 2 cards in one row, 3 as 2 then 1 centred, 4 as 2 x 2; centred in the body | empty; Next after the solve |
-| Mother | the same 2 x 2 grid: top left is the baby (an inset well tile, its name shown), then the 3 mother choices. **Kit change, backward compatible:** `ChoiceRow` gains `lead?: ReactNode`, drawn first inside its group, which holds the baby tile, so the grid stays one group; without `lead` its markup is today's. | empty; Next |
-| Read | one stage card with no name row, centred | the name tiles, gap 14 (the kit's `.bw-choices`): 3 in one row (each about 110 px wide on the phone) or 4 as 2 x 2 (172 x 60); `--bw-slot-min` 64 or 134 |
+| Find, Listen, Baby | `.farm-grid`: 2 columns of the card width, gap 14 (`--bw-sp-6`); 2 cards in one row, 3 as 2 then 1 centred, 4 as 2 x 2; centred in the body | empty; Next after the solve |
+| Mother | the same 2 x 2 grid: top left is the baby (an inset well tile with its face photo, its name shown), then the 3 mother choices. **Kit change, backward compatible:** `ChoiceRow` gains `lead?: ReactNode`, drawn first inside its group, which holds the baby tile, so the grid stays one group; without `lead` its markup is today's. | empty; Next |
+| Read | one stage card (the side photo) with no name row, centred | the name tiles, gap 14 (the kit's `.bw-choices`): 3 in one row (each about 110 px wide on the phone) or 4 as 2 x 2 (172 x 60); `--bw-slot-min` 64 or 134 |
 
 The board's group is `role="group"`, named "Animals" (Find, Listen, Mother, Baby) or "Names" (Read).
 
@@ -532,18 +532,32 @@ The kit's `IconButton` icon `speaker`, 54x54, top bar right. Name "Hear the ques
 
 ### 6.4 Values
 
+The photo sits in the purple world as a **cream tile inside a purple card**: the card is the app's raised panel, the tile is inset 8 px with a radius that follows the card's corner, and a soft inner shadow seats the photo like a window. No photo touches the ground or the frame edge, and no photo is shown bare.
+
 | Part | Value |
 |---|---|
-| Card (choice, stage) | `--bw-panel` face; `box-shadow: inset 0 0 0 3px var(--bw-purple-top), 0 var(--bw-raise) 0 var(--bw-purple-edge)`; radius `--bw-r-lg` (20); padding 10 px 10 px 0; `overflow: hidden`; the grass runs edge to edge; a name row under it; a `button` |
+| Card (choice, stage) | a `button`; `--bw-panel` face; `box-shadow: inset 0 0 0 3px var(--bw-purple-top), 0 var(--bw-raise) 0 var(--bw-purple-edge)`; radius `--bw-r-lg` (20); padding 8 px 8 px 0 (`--bw-sp-3`); a name row under the photo |
+| Photo tile | square, inset 8 px in the card; radius `--bw-r-sm` (12: the card's 20 less the 8 px inset, so the corners run parallel); `overflow: hidden`; ground `--bw-well` (shows while the file loads and if it fails); an `::after` layer with `box-shadow: var(--bw-well-shadow)` over the photo, so it sits in the card. No new token: the cream is the photo's own ground. |
+| Photo | `img`, `object-fit: cover`, fills the tile; the face file on choice cards and the baby tile, the side file on the stages; on the reveal the side `img` fades in over the face (2.6, 4.5) |
 | Pressed | `translateY(var(--bw-press-shift))`, shadow raise `--bw-raise-pressed`, over `--bw-fast` with `--bw-ease` |
 | Right, wrong | the kit's `ChoiceRow` classes; the card keeps its edge through `--bw-choice-shadow` |
 | Target ring | `box-shadow: var(--bw-ring), inset 0 0 0 3px var(--bw-purple-top), 0 var(--bw-raise) 0 var(--bw-purple-edge)` |
-| Baby well tile (Mother) | `--bw-well`, `--bw-well-shadow`, radius 20, its name always shown |
-| Name row | choice cards 22/800 (`--bw-fs-tile`), line height 1.1, height 28 px reserved and hidden (`visibility: hidden`) until the reveal, so nothing moves; Meet stage 32/800 (`--bw-fs-display`), always shown; `--bw-text`, `--bw-accent` while the name is spoken; white on the panel 10.9:1, accent 7.8:1 |
+| Baby well tile (Mother) | a `button` on `--bw-well` with `--bw-well-shadow`, radius 20, padding 8 px 8 px 0, the baby's face photo, its name always shown: inset where the answers are raised, so it reads as the question |
+| Name row | choice cards 22/800 (`--bw-fs-tile`), line height 1.1, height 34 px reserved and hidden (`visibility: hidden`) until the reveal, so nothing moves; Meet stage 32/800 (`--bw-fs-display`) in a 46 px row, always shown; `--bw-text`, `--bw-accent` while the name is spoken; white on the panel 10.9:1, accent 7.8:1 |
 | Name tiles (Read) | the kit's `ChoiceRow` with class `farm-word`: raised purple (`linear-gradient(180deg, var(--bw-purple-top), var(--bw-purple-bottom))`, `0 var(--bw-raise) 0 var(--bw-purple-edge)`), radius `--bw-r-md`, min height 60, 24/800 (`--bw-fs-title`), white (6.3:1 on `--bw-purple-top`) |
 | Help row | the kit's prompt style |
 | Focus and hover | `outline: var(--bw-focus)` with `outline-offset: var(--bw-focus-offset)` on every card, tile and the stage (as `.bw-choice`); no hover style (touch first, as the kit's choices); a locked card keeps `aria-disabled` and `cursor: default` (kit) |
-| Touch targets | cards 164 to 275 px, tiles 60 px or more, speaker 54, Next 58: every child control is 54 pt or more |
+| Touch targets | cards 164 to 256 px wide, tiles 60 px or more, speaker 54, Next 58: every child control is 54 pt or more |
+
+**Sizes per frame**, the photo tile's side in frame px. `P` comes from the body's measured size (`ResizeObserver`), never guessed: choice cards `min(floor((W - 14) / 2) - 16, floor((H - 14 (rows - 1) - 5) / rows) - 42)`, at most 240; the stage `min(W - 16, H - 8 - 46 - 5)` (Read: `H - 16 - 5`), at most 480. These are the boards' values, measured in a headless browser (body height `H`, the whole grid or stage under it):
+
+| Frame | Body H | Choice card: tile, card | 4 cards (2 rows) | Meet stage: tile, card | Read stage with 4 tiles: body, tile |
+|---|---|---|---|---|---|
+| Phone 390x844 | 598 | 156, 172x198 | 410 | 342, 358x396 | 522, 342 |
+| Short phone 375x667 | 421 | 148, 164x190 | 394 | 327, 343x381 | 345, 324 |
+| Tablet frame 596x853 (zoom 1.4) | 607 | 240, 256x282 | 578 | 480, 496x534 | 531, 480 |
+
+Nothing scrolls in any of the three, with 5 to 40 px to spare on the short phone. A shorter screen (iPhone landscape) scrolls the body, as every game does (decision 4). No text is clipped at any of the three (checked on every board of section 7).
 
 ### 6.5 Copy
 
@@ -576,7 +590,7 @@ The longest line is 44 characters (the offer); every help line fits two lines at
 | Name tile | button "{cow}" |
 | Speaker | 6.3 |
 | Help line | the kit's `role="status"`, so the prompt, the slip line and the solved line are read |
-| Art and grass | `aria-hidden` |
+| Photos | `alt=""` inside the named button or picture (4.4) |
 
 Focus: after Next, the first card (Meet: the stage; Read: the first tile); on a solve, Next (kit). The offer never takes focus (kit).
 
@@ -585,14 +599,14 @@ Focus: after Next, the first card (Meet: the stage; Read: the first tile); on a 
 | State | What shows |
 |---|---|
 | play | the cards; the prompt plays after 300 ms; the speaker pressed while it plays; card taps wait for the first prompt (3.2) |
-| reveal | the right card ringed and lifted with its name; the name, then the sound; the others locked |
+| reveal | the right card ringed and lifted with its name; its face photo turns to the side photo; the name, then the sound; the others locked |
 | slip | the tapped card dims and comes back; "That is the pig."; the name, then the prompt |
 | target (3 to 6) | the right card's static ring after a second wrong tap |
 | solved | the small burst from the card, the hop, `sfx.win`, the solved line, Next puzzle |
 | stuck | the kit's offer and its cue at 3 to 4; the speaker plays `line-offer` |
 | levelDone | the kit's card: "You finished Level {n}", stars, "4 puzzles, no slips.", the rule line, the chapter's sticker on Levels 3, 6, 9, 12 and 14, confetti and `sfx.done` |
 | gameDone | the kit's card after Level 14: "You finished every level!", "14 levels, {n} of 42 stars." |
-| finished (a later visit) | the kit's `Finished` with an empty stage card (grass, no animal) behind the scrim |
+| finished (a later visit) | the kit's `Finished` with an empty stage card (the tile's `--bw-well` ground, no photo) behind the scrim |
 
 ---
 
@@ -600,20 +614,22 @@ Focus: after Next, the first card (Meet: the stage; Read: the first tile); on a 
 
 | Board | Props (levers) and content |
 |---|---|
-| `Farm` (new, phone) | `device` (phone, phoneShort, tablet), `level` (1, 2, 3, 5, 8, 10, 11, 12, 13, 14), `puzzle` (1 to 4), `moment` (play, prompt, reveal, slip, target, solved, stuck, levelDone, gameDone), `audio` (both, voiceOff, soundsOff, off: the speaker and the Listen line follow 3.2), `sticker` (none, new), `motion` (full, reduced), `band` (3-4, 7-8: the target ring shows at 3-4 only). The art comes from the same strings as `art.ts`. The level card's confetti as the other game boards. |
-| `FarmTablet` (new) | declares and passes every lever, `device="tablet"` |
-| `FarmAnimals` (new, 834x1194) | the contact sheet: the 18 animals in 6 columns at the choice card's size (cell 9) with their names, then the 12 adults at the stage size (cell 20) in 3 columns; under each, its distinguishing features from 4.2. The owner approves it before the game code uses the art (8.2). |
-| Thin wrappers, phone | `FarmMeet` (level 1, play), `FarmFind` (level 2, play), `FarmListen` (level 9, prompt), `FarmRead` (level 12, play), `FarmMother` (level 13, play), `FarmSlip` (level 5, slip), `FarmTarget` (level 3, target, band 3-4), `FarmSolved` (level 8, solved), `FarmStuck` (level 9, stuck), `FarmDone` (level 3, levelDone, sticker new), `FarmQuiet` (level 6, play, audio off: "Who says meow?", no speaker), `FarmShort` (level 8, play, phoneShort 375x667: four cards fit) |
-| Thin wrapper, tablet | `FarmDoneTablet` (level 3, levelDone, sticker new) |
-| `LevelsFarm` (new, phone) | the grown-up picker for Farm Sounds: 5 chapters, 14 tiles |
+| `Farm` (new, phone; built) | `device` (phone, phoneShort, tablet), `level` (1, 2, 3, 5, 6, 8, 9, 10, 11, 12, 13, 14), `puzzle` (1 to 4), `moment` (play, prompt, reveal, slip, target, solved, stuck, levelDone, gameDone), `audio` (both, voiceOff, soundsOff, off: the speaker and the Listen line follow 3.2), `sticker` (none, new), `motion` (full, reduced), `band` (3-4, 7-8: the target ring shows at 3-4 only). Sample puzzles for all 14 levels follow 2.3 and 2.4. The photos come from `design/canvas/farm-img/`. The level card's confetti and the solve burst as the other game boards. Default: Level 2, puzzle 1, play. |
+| `FarmTablet` (new; built) | declares and passes every lever, `device="tablet"` |
+| `FarmAnimals` (new, 834x1194; built) | the photo contact sheet: the 18 animals in the face view, then in the side view, 6 to a row, each in the game's card and tile; the `order` lever shows them by set (default) or in pairs: the look-alikes side by side (face view) and each mother beside her baby (side view). Its header shows the Home art crop of the cow beside the duck (section 1). The owner approved the photos on 2026-12-11; the sheet is the record of the set. |
+| Thin wrappers, phone (built) | `FarmMeet` (level 1, play), `FarmFind` (level 2, play), `FarmListen` (level 9, prompt), `FarmRead` (level 12, play), `FarmMother` (level 13, play), `FarmSlip` (level 5, slip), `FarmTarget` (level 3, target, band 3-4), `FarmSolved` (level 8, solved; `motion` lever), `FarmStuck` (level 9, stuck), `FarmDone` (level 3, levelDone, sticker new; `motion` lever), `FarmQuiet` (level 6, play, audio off: "Who says meow?", no speaker), `FarmShort` (level 8, play, phoneShort 375x667: four cards fit) |
+| Thin wrapper, tablet (built) | `FarmDoneTablet` (level 3, levelDone, sticker new; `motion` lever) |
+| `LevelsFarm` (new, phone; built) | the grown-up picker for Farm Sounds: 5 chapters, 14 tiles, levers `device`, `kid` (leo4, maya7, theo10), `progress`, `state`. Until the `Levels` lever below is approved it is a standalone copy of the `Levels` board with only Farm Sounds' data; it shows the band start (Level 1 and Level 7 open for Maya, 7 to 8). |
 | `Levels` | the `game` lever gains `farm` |
-| `Hub`, `HubTablet` | Farm Sounds's card in every `kid` value: `leo4` and `leo4new` first ("Level 1"); `maya7` gains the "Extra play" heading with Farm Sounds ("Level 7"); `theo10`'s Extra play gains Farm Sounds last; the sticker line totals of 5.3 ("16 stars · 1/32 stickers", "19 stars · 2/35 stickers", Maya and Theo "/45") |
+| `Hub`, `HubTablet` | Farm Sounds' card in every `kid` value: `leo4` and `leo4new` first ("Level 1"); `maya7` gains the "Extra play" heading with Farm Sounds ("Level 7"); `theo10`'s Extra play gains Farm Sounds last; the sticker line totals of 5.3 ("16 stars · 1/32 stickers", "19 stars · 2/35 stickers", Maya and Theo "/45"); the card's art is the cow face crop of section 1 (open question 8) |
 | `Stickers` | the five stickers on the Games page; Leo "2 of 35 stickers", the others 45 |
 | `Grownups`, `GrownupsTablet` | the games panel with ten rows and the 5.5 lines; the toggles' new notes |
 | `Help` | the FAQ of 5.5 |
-| `canvas.json` | note `row17` at x 0, y 24900, kind `title1`, `maxW` 9242: "17. Farm Sounds: meet, find, listen, read and the baby animals". Boards at y 25200: `Farm` 0, `FarmMeet` 470, `FarmFind` 940, `FarmListen` 1410, `FarmRead` 1880, `FarmMother` 2350, `FarmSlip` 2820, `FarmTarget` 3290, `FarmSolved` 3760, `FarmStuck` 4230, `FarmDone` 4700, `FarmQuiet` 5170, `FarmShort` 5640 (375x667), `LevelsFarm` 6110, then `FarmTablet` 6580, `FarmDoneTablet` 7494, `FarmAnimals` 8408. Appended to `order`, all `is_interactive: true`. No existing board moves. |
+| `canvas.json` (built) | note `row17` at x 0, y 24900, kind `title1`, `maxW` 9242: "17. Farm Sounds: meet, find, listen, read and the baby animals". Boards at y 25200: `Farm` 0, `FarmMeet` 470, `FarmFind` 940, `FarmListen` 1410, `FarmRead` 1880, `FarmMother` 2350, `FarmSlip` 2820, `FarmTarget` 3290, `FarmSolved` 3760, `FarmStuck` 4230, `FarmDone` 4700, `FarmQuiet` 5170, `FarmShort` 5640 (375x667), `LevelsFarm` 6110, then `FarmTablet` 6580, `FarmDoneTablet` 7494, `FarmAnimals` 8408. Appended to `order`, all `is_interactive: true`. No existing board moves. |
 
-Boards are silent: the sound review is the reel (3.6). Titles follow the house: "Farm Sounds: puzzle solved (phone)".
+Boards are silent: the sound review is the reel (3.6); the speaker only shows its pressed look. Titles follow the house: "Farm Sounds: puzzle solved (phone)". The boards built on `farm/boards` are marked "built"; `Levels`, `Hub`, `HubTablet`, `Stickers`, `Grownups`, `GrownupsTablet` and `Help` wait for the brief's approval.
+
+**The photos on the canvas.** The boards load `farm-img/<name>-face.webp` and `farm-img/<name>-side.webp`, a path relative to the board. In the repo that is `design/canvas/farm-img/`; in the published canvas, where boards live at `project/<Name>.dc.html`, it is `project/farm-img/`, so the folder must be published with the boards. The files are the same as the app's (4.3): 36 files, 0.95 MB.
 
 ---
 
@@ -627,18 +643,18 @@ No file is in two batches. Each builder works in its own worktree, commits and p
 |---|---|---|---|
 | A, audio | 3 | Opus 5.5, high | `scripts/farm-audio.ts`, `scripts/farm-sounds.ts`, `scripts/farm-voice.ts`, `scripts/farm-sounds.json` (all new); `src/games/farm/audio/` (the 88 `.m4a`, `clips.json`, `SOURCES.md`); `.gitignore`; `package.json` (the two scripts). Tests: `scripts/farm-audio.test.ts` (new). |
 | B, logic and data | 2, 5, and 3.7's player | Opus 5.5, high | `src/games/farm/animals.ts`, `lines.ts`, `copy.ts`, `levels.ts`, `puzzles.ts`, `play.ts`, `meta.ts`, `game.ts`, `audio.ts` (new); `src/shared/clips.ts` (new); `src/shared/sound.ts`; `src/main.tsx`; `src/games/run.ts`; `src/games/access.ts`; `src/games/registry.ts`; `src/screens/logic/stickers.ts`; `src/screens/Settings.tsx`; `src/screens/logic/help.ts`; `src/screens/Home.tsx` (comment only). Tests: the 14 files of 9.1, and the new `src/games/farm/puzzles.test.ts`, `play.test.ts`, `copy.test.ts`, `meta.test.ts`, `access.test.ts`, `audio.test.ts`, `src/shared/clips.test.ts`, `src/shared/unlockAudio.test.ts`. |
-| C, screens and art | 4, 6 | Opus 5.5, high | `src/games/farm/art.ts`, `Animal.tsx`, `Card.tsx`, `FarmPlay.tsx`, `FarmApp.tsx`, `farm.css` (new); `src/games/kit/PlayScreen.tsx`, `src/games/kit/ChoiceRow.tsx` (the two optional props of 6.2 and 6.3); `src/App.tsx`. Tests: `src/games/farm/art.test.ts`, `screens.test.ts` (new). |
-| D, boards | 7 | Sonnet 5.5, high | every board in section 7 and `canvas.json`. |
+| C, screens and photos | 1 (Home art), 4, 6 | Opus 5.5, high | `scripts/farm-photos.ts`, `scripts/farm-photos.json` (new); `src/games/farm/photos/` (the 36 `.webp`, `photos.json`, `SOURCES.md`); `src/games/farm/photos.ts`, `Photo.tsx`, `Card.tsx`, `FarmPlay.tsx`, `FarmApp.tsx`, `farm.css` (new); `src/screens/parts/Art.tsx` and the `ArtPiece` type (the `photo` kind of section 1); `src/games/kit/PlayScreen.tsx`, `src/games/kit/ChoiceRow.tsx` (the two optional props of 6.2 and 6.3); `src/App.tsx`; `package.json` (the `farm:photos` script, in its own commit after A's). Tests: `src/games/farm/photos.test.ts`, `screens.test.ts`, `scripts/farm-photos.test.ts` (new). |
+| D, boards | 7 | Sonnet 5.5, high | every board in section 7, `design/canvas/farm-img/` and `canvas.json`. The play boards, `FarmAnimals`, `LevelsFarm`, the photos and row 17 are built on `farm/boards`; after approval D adds the `Levels` lever and the Hub, Stickers, Grownups and Help changes. |
 | T, journeys | 9.3, 9.4 | Opus 5.5, xhigh | `e2e/audio.ts` (new stub), `e2e/farm.spec.ts`, `e2e/farm-audio.spec.ts` (new), `e2e/app.ts` (the farm helpers), and the existing journeys of 9.1's e2e table. |
 
 **One commit, one change.** Batch B passes `'farm'` into the registry, `access.ts`, `run.ts` and `stickers.ts` in the same commit as the 9.1 unit-test edits, because those tests fail between the two (the six-games commit rule).
 
 ### 8.2 Order and gates
 
-1. **Day one, in parallel:** D draws `FarmAnimals` from section 4.2. A builds `farm-sounds.ts` and runs it (no key needed). B's first commit lands `animals.ts`, `lines.ts`, the `FarmPuzzle` type and the `clips.ts` API, typed and documented, within its first hour; A and C branch from it.
+1. **Day one, in parallel:** C runs `farm-photos.ts` on the approved sources (the boards already use the same files). A builds `farm-sounds.ts` and runs it (no key needed). B's first commit lands `animals.ts`, `lines.ts`, the `FarmPuzzle` type and the `clips.ts` API, typed and documented, within its first hour; A and C branch from it.
 2. A's first commit adds an empty `clips.json` (`{}`), so B's `audio.ts` builds before any clip exists. A then runs `farm-voice.ts` (the API calls this brief approves), checks every clip, and writes the review reel. The manifest tests of 9.2 land after A's clips.
-3. **Gate:** the owner approves the `FarmAnimals` sheet and listens to the reel. A rejected animal or clip is fixed by its owner (C for art in `art.ts`, D redraws the sheet; A for a clip) before the gate closes.
-4. C builds the screens on B's logic; D builds the play boards; T writes the journeys; a test agent per code batch (Opus 5.5 xhigh) writes and reviews the new unit tests of 9.2 in that batch's files only.
+3. **Gate:** the owner listens to the reel (the photos are approved). A rejected clip is fixed by A before the gate closes. A photo the owner later wants made again goes through 4.2, then C re-runs `farm-photos.ts` and D re-runs the same command into `farm-img/`.
+4. C builds the screens on B's logic; D brings the play boards in line with any change the owner asks for; T writes the journeys; a test agent per code batch (Opus 5.5 xhigh) writes and reviews the new unit tests of 9.2 in that batch's files only.
 5. **Security:** the focused review of section 10 before the PR is marked ready.
 6. Merge order into `fix/usability-pass`: B, then A, then C, then D, then T.
 
@@ -648,8 +664,8 @@ No file is in two batches. Each builder works in its own worktree, commits and p
 |---|---|---|
 | A audio | 2 to 3 hours | 0.8M to 1.5M |
 | B logic and data, with the 9.1 edits | 3 to 4 hours | 1.5M to 2.5M |
-| C screens and art | 3 to 4 hours | 1.5M to 2.5M |
-| D boards | 2 to 3 hours | 1M to 2M |
+| C screens and photos | 3 to 4 hours | 1.5M to 2.5M |
+| D boards (the rest of section 7) | 1 to 2 hours | 0.5M to 1M |
 | T journeys and the test agents | 3 to 4 hours | 2M to 3M |
 | Security | about 1 hour | 0.5M to 1M |
 | **Total** | **about 10 to 14 hours over one or two days** | **about 7M to 12M** |
@@ -658,10 +674,11 @@ No file is in two batches. Each builder works in its own worktree, commits and p
 
 1. **iOS audio after the Home tap.** The unlock in 3.7 covers it; the first real-device check (12) proves it.
 2. **A cut-off or odd TTS clip.** The end check and the reel catch it; one line can be recorded again alone.
-3. **Recognisable art at 160 px.** Checked in renders; the owner's gate on `FarmAnimals` decides.
+3. **Photo weight and memory.** 0.95 MB for 36 files, at most 0.55 MB a level; decoded, a level holds about 12 faces (1.6 MB each at 640x640) and 6 sides (4.2 MB each): about 45 MB on Level 10. The real-device check (12) watches Level 10 on an iPhone; if it drops frames or reloads on Level 10, the smaller pair of open question 9 is the fix.
 4. **AAC in CI's Linux Chromium.** Checked only on this Mac. If `farm-audio.spec.ts` fails there, the clips still work for children (Safari); the fix is the Opus rendition of 3.5, decided with the owner.
-5. **gitleaks on binary audio.** If it flags an `.m4a`, stop and ask (section 10).
-6. **The auto-play rule.** If the owner answers no to open question 2, Find and Listen need the speaker first: the prompt step of 3.2 moves to the speaker and the "ignore taps during the first prompt" rule goes.
+5. **gitleaks on binary files.** If it flags an `.m4a` or a `.webp`, stop and ask (section 10). The 36 board photos passed the commit gate on `farm/boards`.
+7. **The first photo files in the app.** Vite serves them as hashed assets like the clips; the PWA cache rules (if any) and `public/manifest.webmanifest` need no change, which C confirms in `npm run build`.
+6. **The auto-play rule** is approved (owner decision 9). If a real device shows a problem, Find and Listen fall back to the speaker first: the prompt step of 3.2 moves to the speaker and the "ignore taps during the first prompt" rule goes.
 
 ---
 
@@ -780,7 +797,7 @@ Checked and left unchanged on purpose: `e2e/start-level.spec.ts` (its game list 
 
 Test work runs on its own agent per code batch (Opus 5.5 at xhigh), separate from the agents that write the code, and a second Opus xhigh agent reviews the tests of batch B (the content generator and the player are large-tier). Behaviour, not internals; the only fakes are the outside edges (`fetch`, `security`, `AudioContext`, the clock).
 
-**Item 1, name and registry** (`src/games/farm/meta.test.ts`): the entry's id, title, sub, noun, route; the art pieces inside 56x44; 14 levels split exactly into chapters 3, 3, 3, 3, 2 with their titles and notes; `bandStart` 6 for 7 to 8 and 9 to 10 and none below.
+**Item 1, name and registry** (`src/games/farm/meta.test.ts`): the entry's id, title ("Farm Sounds"), sub, noun, route; the Home art is one `photo` piece inside 56x44 whose `src` is the cow's face URL; 14 levels split exactly into chapters 3, 3, 3, 3, 2 with their titles and notes; `bandStart` 6 for 7 to 8 and 9 to 10 and none below.
 
 **Item 2, the play loop** (`puzzles.test.ts`, `play.test.ts`, `copy.test.ts`):
 - Every level over 200 seeds: 6 puzzles; the form and choice count of 2.3; targets from the pool and distractors from their column, all different; every pool animal a target at least once (4-animal pools: two twice); no neighbouring twins, first and last included; positions spread (2.4); Level 10 holds each target's look-alike; Level 11 has no same-first-letter word; Level 12 has one when the alphabet allows; Level 13 holds the mother and her look-alike (chick: duck); same seed, same puzzles; Meet levels in the table's order whatever the seed.
@@ -798,11 +815,15 @@ Test work runs on its own agent per code batch (Opus 5.5 at xhigh), separate fro
 - Unlock: resumes on `pointerup`, `touchend` and `keydown`, removes its listeners once running, does nothing with both settings off.
 - Scripts, with a fake fetch and a fake key reader: the request goes only to the interactions URL with the key only in `x-goog-api-key`; the key is never in a logged string, the argv of a child process or its environment; 429 and 5xx retry with the next seed, other errors stop without echoing the request; a recording whose last 50 ms are loud is retried; the cache name changes with text, style, voice or model; the recipe has 12 entries, each file's hash, lengths that give 0.9 to 2.5 s, and copies of at least 1; the gain is target minus measured, and a clip the gate cannot read uses its loudest 400 ms.
 
-**Item 4, the art** (`src/games/farm/art.test.ts`): 18 grids of 12 rows x 16 characters, legend characters only; no two grids equal; every distinguishing feature of 4.2 present by colour and place (for example the cow's pink muzzle cells in its head, the pig's two black nostrils at its front edge, the donkey's two grey columns at least 3 tall above its head, the turkey's blue head and its fan of orange, red and yellow); each baby has fewer filled cells than its mother; brick runs of 4 or less with the odd-row offset; black is under 30% of every animal's filled cells (the lamb has the most, 28%).
+**Item 4, the photos** (`src/games/farm/photos.test.ts`, `scripts/farm-photos.test.ts`):
+- Manifest: every one of the 18 animals has a `-face` and a `-side` file and an entry in `photos.json`; no other file is in the folder; each file starts with `RIFF....WEBP`; faces are 640x640 and sides 1024x1024 (read from the VP8 or VP8L header); each face is at most 48 KB, each side at most 64 KB, all 36 at most 1.1 MB.
+- `photosFor(level)` holds the faces of the level's pool and the sides of its targets (on Level 13 the mothers too), and nothing else; every URL comes from `import.meta.glob`.
+- Script, with a fake runner: `cwebp` gets an argument array (never a shell string) with `-metadata none` and the size of 4.3; a source whose SHA-256 differs from the recipe stops the run before any write; the recipe has 36 entries.
+- `GameArt` draws a `photo` piece as an `img` with `alt=""` at its box, and every existing art renders exactly today's markup.
 
-**Item 5, age and access** (`src/games/farm/access.test.ts`): Farm Sounds's access per band (open, open, extra, extra; why `age`), rank 1 and weight 1; never waiting, never in `openedBy`, never New; Home at 7 to 8 shows one Extra play card and its speaker reads it last; the five farm stickers map to the five chapters and award on Levels 3, 6, 9, 12 and 14; the book totals of 5.3 for each band; with Hide, Farm Sounds's route goes Home and its unearned stickers leave the book.
+**Item 5, age and access** (`src/games/farm/access.test.ts`): Farm Sounds' access per band (open, open, extra, extra; why `age`), rank 1 and weight 1; never waiting, never in `openedBy`, never New; Home at 7 to 8 shows one Extra play card and its speaker reads it last; the five farm stickers map to the five chapters and award on Levels 3, 6, 9, 12 and 14; the book totals of 5.3 for each band; with Hide, Farm Sounds' route goes Home and its unearned stickers leave the book.
 
-**Item 6, the screens** (`src/games/farm/screens.test.ts`, server-rendered with a test store): every form's markup and group name; the card and tile names of 6.6; the name row hidden in play and shown after the reveal; the speaker's name, `pressed` while a sequence plays, and its absence by 3.2; Meet holds the time; the controls slot heights for Read; the finished state's empty stage; `PlayScreen` without the new `speaker` fields, and `ChoiceRow` without `lead`, render exactly today's markup.
+**Item 6, the screens** (`src/games/farm/screens.test.ts`, server-rendered with a test store): every form's markup and group name; the card and tile names of 6.6; choice cards hold the face `img` and, from the reveal on, the right card's side `img` on top; every photo `img` has `alt=""`, a width and a height; the name row hidden in play and shown after the reveal; the speaker's name, `pressed` while a sequence plays, and its absence by 3.2; Meet holds the time; the controls slot heights for Read; the finished state's empty stage; `PlayScreen` without the new `speaker` fields, and `ChoiceRow` without `lead`, render exactly today's markup.
 
 ### 9.3 New journeys (Playwright)
 
@@ -841,51 +862,51 @@ Test work runs on its own agent per code batch (Opus 5.5 at xhigh), separate fro
 
 ## 10. Security and privacy
 
-The app stays local: no new storage key, no schema change (Farm Sounds's runs are a new game id under `games`, which `sanitize` already keys by string), no runtime call to any other origin (the clips are the app's own hashed assets). The new risk is the build-time key. A focused review runs before the PR is marked ready: a separate Opus 5.5 agent at xhigh, `/security-review` on the branch plus these checks, with critical and high findings fixed first.
+The app stays local: no new storage key, no schema change (Farm Sounds' runs are a new game id under `games`, which `sanitize` already keys by string), no runtime call to any other origin (the clips and photos are the app's own hashed assets). The photos are static files made and approved by the owner: no user uploads anything, and no image is fetched or built from input at runtime. The new risk is the build-time key. A focused review runs before the PR is marked ready: a separate Opus 5.5 agent at xhigh, `/security-review` on the branch plus these checks, with critical and high findings fixed first.
 
 1. **The key:** read only through `execFile` with no shell from the Keychain item `gemini-api-key`; held in memory; never logged, printed, cached, written, in a URL, in argv or in a child's environment; sent only in the `x-goog-api-key` header over HTTPS to `generativelanguage.googleapis.com`; error output never shows request headers.
-2. **The repo:** `scripts/.voice-cache` and `scripts/.farm-review` are git-ignored; no key or token in `clips.json`, `SOURCES.md` or the scripts; gitleaks passes on every new file. If gitleaks flags a binary `.m4a`, the builder stops and asks the owner; no allow rule is added without the owner.
-3. **Inputs:** the scripts read only the owner's raw files (hash-checked) and the API's audio; ffmpeg runs with argument arrays, never a shell string.
-4. **The app:** `clips.ts` fetches only urls from `import.meta.glob`; it never builds a url from input; decoded audio is never put into the DOM.
+2. **The repo:** `scripts/.voice-cache` and `scripts/.farm-review` are git-ignored; no key or token in `clips.json`, `photos.json`, either `SOURCES.md` or the scripts; gitleaks passes on every new file. If gitleaks flags a binary `.m4a` or `.webp`, the builder stops and asks the owner; no allow rule is added without the owner.
+3. **Inputs:** the scripts read only the owner's raw files and approved photos (hash-checked) and the API's audio; ffmpeg and `cwebp` run with argument arrays, never a shell string. `-metadata none` strips EXIF and XMP, so no location, device or account data ships in a photo.
+4. **The app:** `clips.ts` and `photos.ts` use only urls from `import.meta.glob`; they never build a url from input; decoded audio is never put into the DOM; photos go only into `img` `src`.
 5. **OWASP Top 10 for web:** A02 cryptographic failures and secrets (item 1), A05 security misconfiguration (items 2 and 4), A08 software and data integrity (the raw-file hashes and the text hashes).
 
 ---
 
 ## 11. Open questions for the owner (recommended answer first)
 
-1. **The name.**
-   - **Farm Sounds (recommended):** two words, one of the "Brick" family, and the art is a farm of bricks.
-   - Farm Sounds: says the hearing half only.
-   - Farm Friends: warmer, less concrete.
-2. **Prompts that play by themselves** (section 0).
-   - **Yes, in Farm Sounds only (recommended):** the prompt plays 300 ms after each puzzle appears, which always follows the child's own tap. A child who cannot read needs to hear the question.
-   - No: the child taps the speaker first. Most children of 3 will not find it, and Find and Listen then become guessing.
-3. **The Find and Listen levels, beyond your words.**
-   - **Approve them (recommended):** Meet stays the start of every set, and Find and Listen give the levels a right answer, stars, stickers and points.
-   - Meet only: three short levels with no wrong answer; the game teaches no recall and every level gives 3 stars.
-4. **The baby chapter.**
-   - **Build it now as chapter 5, Levels 13 and 14 (recommended):** it gives children of 5 to 10, who start at Level 7, new words to learn. 6 brick babies, 24 voice clips, 1 sticker.
-   - Later: it goes after Level 12 whenever it is built, so no saved level moves.
-   - Never: 12 levels, 4 chapters (5.4).
-5. **Brown and grey animals.**
-   - **Use the existing dark tones as faces, tan and grey (recommended):** a tan horse, dog ear and turkey, a grey cat and donkey; no new colour value or token (4.1).
-   - Strict 10 brick colours: the horse orange like the dog, the dog's ear and the turkey's body orange, the donkey and the cat white; they look less like themselves, and two animals of set 2 share a colour.
-6. **Farm Sounds's place on Home at ages 3 to 4.**
-   - **First, as the easiest game (recommended):** new children meet the gentlest game first; existing children see every card move down one place, once.
-   - Fifth, after the four games they know: no known card moves, but the rank no longer means "easiest first".
-7. **Stickers.**
-   - **Five Farm Sounds stickers, one per chapter (recommended):** the book becomes 45 (32 at the start of 3 to 4); 22 of the 69 unit-test edits exist only for the sticker totals.
-   - No stickers: the book stays at 40 and 27 and those 22 edits go, but a child finishing a Farm Sounds chapter gets nothing on the card.
+**Answered on 2026-12-11** (owner decisions 8 to 15):
 
----
+| # | Question | The owner's answer |
+|---|---|---|
+| 1 | The name | **Farm Sounds** (decision 8), not Brick Farm, because the animals are not bricks |
+| 2 | Prompts that play by themselves | **Yes, in Farm Sounds only**, 300 ms after each puzzle appears (decision 9) |
+| 3 | The Find and Listen levels | **Approved** (decision 10) |
+| 4 | The baby chapter | **Build it now** as chapter 5, Levels 13 and 14 (decision 11) |
+| 5 | Brown and grey brick animals | **Dropped**: the animals are photos (decisions 12 and 15) |
+| 6 | Farm Sounds' place on Home at ages 3 to 4 | **First** (decision 13) |
+| 7 | Stickers | **Five, one per chapter** (decision 14), in the app's brick sticker style |
+
+**Open:**
+
+8. **The Home card art** (section 1).
+   - **A crop of the cow's face photo (recommended):** it shows a child the same animals they meet inside, and the black and white face reads at 56 px.
+   - A simple brick duck drawn in code, for Home only: it matches the other games' art, but it is the only brick animal left and does not look like the game.
+   - A crop of the duck's face photo: the bill reads, but the white head almost disappears into the cream ground at 56 px (see the sheet's header).
+9. **Photo sizes** (section 4.3).
+   - **Faces at 640, sides at 1024, 0.95 MB for 36 (recommended):** sharp on an 11 inch iPad, where the app zooms the frame by about 1.4.
+   - Faces at 480, sides at 960, 0.67 MB: about 0.3 MB less to download, a little soft on the iPad.
+10. **Say that the photos are made with AI** **(R)**.
+    - **Yes, one line in Help for grown-ups (recommended):** "The animal photos in Farm Sounds are made with AI." Parents can trust what they were told, and the photos look real.
+    - No line: the photos look like real animals and nothing in the app says how they were made.
+11. **Where the photo files live in the published canvas.** The boards read `farm-img/<file>.webp` beside them. **Publish the `farm-img` folder with the boards (recommended)**, so the boards show the photos on claude.ai; without it, every tile shows its empty well.
 
 ## 12. Done when
 
-- Farm Sounds is on Home: first at 3 to 4, last at 5 to 6, under Extra play at 7 to 10, with its duck art; its route plays the current level, and the finished state shows after the last level.
+- Farm Sounds is on Home: first at 3 to 4, last at 5 to 6, under Extra play at 7 to 10, with the Home art of open question 8 (the cow's face, recommended); its route plays the current level, and the finished state shows after the last level.
 - All 14 levels (12 without chapter 5) play as section 2: Meet, Find, Listen, Read, Mother and Baby, with the reveal, the gentle slip, the target ring at 3 to 6, the stuck offer, stars, the chapter stickers, the small burst, the hop, the level card and the game-done card.
 - The 88 clips (64 without chapter 5) are in `src/games/farm/audio/` with `clips.json` and `SOURCES.md`, made by the two scripts from the recipe, the hashes and `VOICE_LINES`; the owner has approved the reel; every clip meets 3.3 and 3.4; the total is under 1.1 MB.
 - Sounds and Voice behave as the 3.2 table on iPhone and iPad Safari; the first prompt plays after the Home card tap on iOS.
-- The 18 animals (12 without chapter 5) match the approved `FarmAnimals` sheet; every child control is 54 pt or more; reduced motion follows 4.4.
+- The 36 photos are in `src/games/farm/photos/` with `photos.json` and `SOURCES.md`, made by `farm-photos.ts` from the approved, hash-checked sources; they match the `FarmAnimals` sheet; each file meets the 4.3 budget. Choice cards show the face, the stages and the reveal show the side, in the tile of 6.4, at the sizes of 6.4. Every child control is 54 pt or more; reduced motion follows 4.5.
 - `access.ts` holds the 5.1 table; the sticker book, Home, Settings and Help show the 5.3 and 5.5 numbers and copy.
 - The boards of section 7 render at 390x844, 375x667 (`FarmShort`) and 834x1194 with no clipped text, and the app matches them.
 - No new colour token, font, radius or gradient; no emoji; no em or en dash in copy, clip texts, code or boards.
