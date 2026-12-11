@@ -1137,6 +1137,142 @@
       "w": 834,
       "x": 5118,
       "y": 23600
+    },
+    "Farm.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Farm Sounds (phone)",
+      "w": 390,
+      "x": 0,
+      "y": 25200
+    },
+    "FarmMeet.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Farm Sounds: meet an animal (phone)",
+      "w": 390,
+      "x": 470,
+      "y": 25200
+    },
+    "FarmFind.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Farm Sounds: find by name (phone)",
+      "w": 390,
+      "x": 940,
+      "y": 25200
+    },
+    "FarmListen.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Farm Sounds: listen, the prompt plays (phone)",
+      "w": 390,
+      "x": 1410,
+      "y": 25200
+    },
+    "FarmRead.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Farm Sounds: read the name (phone)",
+      "w": 390,
+      "x": 1880,
+      "y": 25200
+    },
+    "FarmMother.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Farm Sounds: the baby and its mother (phone)",
+      "w": 390,
+      "x": 2350,
+      "y": 25200
+    },
+    "FarmSlip.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Farm Sounds: a slip (phone)",
+      "w": 390,
+      "x": 2820,
+      "y": 25200
+    },
+    "FarmTarget.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Farm Sounds: the target ring, ages 3 to 6 (phone)",
+      "w": 390,
+      "x": 3290,
+      "y": 25200
+    },
+    "FarmSolved.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Farm Sounds: puzzle solved (phone)",
+      "w": 390,
+      "x": 3760,
+      "y": 25200
+    },
+    "FarmStuck.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Farm Sounds: stuck (phone)",
+      "w": 390,
+      "x": 4230,
+      "y": 25200
+    },
+    "FarmDone.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Farm Sounds: level done (phone)",
+      "w": 390,
+      "x": 4700,
+      "y": 25200
+    },
+    "FarmQuiet.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Farm Sounds: Sounds and Voice off (phone)",
+      "w": 390,
+      "x": 5170,
+      "y": 25200
+    },
+    "FarmShort.dc.html": {
+      "h": 667,
+      "is_interactive": true,
+      "title": "Farm Sounds: four cards on a short phone",
+      "w": 375,
+      "x": 5640,
+      "y": 25200
+    },
+    "LevelsFarm.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Level picker for grown-ups: Farm Sounds (phone)",
+      "w": 390,
+      "x": 6110,
+      "y": 25200
+    },
+    "FarmTablet.dc.html": {
+      "h": 1194,
+      "is_interactive": true,
+      "title": "Farm Sounds (tablet)",
+      "w": 834,
+      "x": 6580,
+      "y": 25200
+    },
+    "FarmDoneTablet.dc.html": {
+      "h": 1194,
+      "is_interactive": true,
+      "title": "Farm Sounds: level done (tablet)",
+      "w": 834,
+      "x": 7494,
+      "y": 25200
+    },
+    "FarmAnimals.dc.html": {
+      "h": 1194,
+      "is_interactive": true,
+      "title": "Farm Sounds: the 18 animal photos",
+      "w": 834,
+      "x": 8408,
+      "y": 25200
     }
   },
   "createdOnFiles": {
@@ -1344,6 +1480,14 @@
       "w": 240,
       "x": 0,
       "y": 23300
+    },
+    "row17": {
+      "kind": "title1",
+      "maxW": 9242,
+      "text": "17. Farm Sounds: meet, find, listen, read and the baby animals",
+      "w": 240,
+      "x": 0,
+      "y": 24900
     }
   },
   "order": [
@@ -1488,7 +1632,24 @@
     "StickersYoung.dc.html",
     "HubOlderTablet.dc.html",
     "SorterUnlockTablet.dc.html",
-    "GrownupsGamesTablet.dc.html"
+    "GrownupsGamesTablet.dc.html",
+    "Farm.dc.html",
+    "FarmMeet.dc.html",
+    "FarmFind.dc.html",
+    "FarmListen.dc.html",
+    "FarmRead.dc.html",
+    "FarmMother.dc.html",
+    "FarmSlip.dc.html",
+    "FarmTarget.dc.html",
+    "FarmSolved.dc.html",
+    "FarmStuck.dc.html",
+    "FarmDone.dc.html",
+    "FarmQuiet.dc.html",
+    "FarmShort.dc.html",
+    "LevelsFarm.dc.html",
+    "FarmTablet.dc.html",
+    "FarmDoneTablet.dc.html",
+    "FarmAnimals.dc.html"
   ],
   "pages": [],
   "title": "Brickwise Design Direction"
