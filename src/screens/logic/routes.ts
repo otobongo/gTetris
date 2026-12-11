@@ -7,10 +7,12 @@
  *   (brief 2.6), or stay on '#/game/<id>' (the finished state) when every level is done. A grown-up
  *   pick stores the current level first, so the level it opens passes this rule;
  * - the level picker needs a playable game and a player that exists, else it goes to Settings;
- * - unknown paths and games go Home;
+ * - unknown paths and games go Home, and so does a game hidden for the active child (age-split brief 8.1),
+ *   so its screen never mounts;
  * - a used-up daily limit then sends a play route to Break, with the resolved path to resume;
  * - Break itself, opened while the child still has time, goes Home.
  */
+import { accessFor, isShown } from '../../games/access';
 import { currentLevel } from '../../games/meta';
 import { getGame } from '../../games/registry';
 import { activePlayer, findPlayer, gameOf, isBreakTime, type Player, type ProgressState } from '../../shared/progress';
@@ -45,6 +47,9 @@ function settle(segments: string[], state: ProgressState): Route {
     case 'game': {
       const game = getGame(route.id);
       if (!game) return { name: 'home' };
+      // A game hidden for the active child goes Home in the same replace. With nobody playing, nothing is hidden.
+      const player = activePlayer(state);
+      if (player && !isShown(accessFor(player)[game.id])) return { name: 'home' };
       if (!game.playable) return { name: 'game', id: game.id, level: null };
       return parseRoute(splitPath(gamePath(game.id, activePlayer(state))));
     }
