@@ -23,6 +23,8 @@ Sources: the plan `design/briefs/critique-p1-plan.md`; the owner's decisions `br
 | Break "Switch player (to Main)" | missing-screens 3.4 | Asks for the grown-up check first. | Owner decision 7 |
 | Support email `[PLACEHOLDER]` | missing-screens 3.5 | `support@centrapps.com`. | Owner decision 8 |
 
+**Owner change, 2026-12-11: confetti on every puzzle solve.** The owner replaced "Never on a puzzle solve" in the first row. Every solved puzzle in all nine games now gets a small burst from the board: 12 brick pieces over about 0.8 s (`CONFETTI.solve` in `Confetti.tsx`, drawn by `useSolveBurst` in `SolveBurst.tsx`), behind every control, with the still-piece fade under reduced motion. No new sound: each game keeps its own solve sound, and `sfx.done` stays with the level card. The level-done and game-done bursts are unchanged. The level's fourth solve gets no small burst, because the card opens 600 ms later with its bigger burst. So the hop and the card's confetti still never run at the same time (second row), and the small burst never runs on the finished state of a later visit.
+
 Kept as they are: decisions 1 to 41 of `decisions.md`. In particular decision 8 (the stuck offer's one chime and 2 s ring, no speech, no focus move), 17 (Escape's speaker in its tools row), 20 (no speaker with Voice off), 21 (Letters' tappable help line), D4 ("Choo choo!" and "You found them!" after the child's tap), D6 (the finished state shows the game's star total).
 
 ---
