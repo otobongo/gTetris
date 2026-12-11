@@ -15,6 +15,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { activePlayer, emptyState, progressStore, runOf, type AgeBand } from '../shared/progress';
 import { sfx } from '../shared/sound';
+import { confettiLifeMs } from '../shared/ui/Confetti';
 import { LEVEL_CARD_DELAY_MS } from '../shared/ui/LevelCard';
 import { GAP_LINE } from './letters/copy';
 import { letterColor } from './letters/data';
@@ -1363,5 +1364,97 @@ describe('Shape Sorter: an empty hole is a dark recess with a rim in its colourâ
     expect(said()).toEqual([`${color} ${shape}`]);
     const filled = byRole('img', `Filled ${color} ${shape} hole`, holesGroup());
     expect(filled.querySelector('.sort-shape')!.getAttribute('data-color')).toBe(color);
+  });
+});
+
+/* ---------- The small solve burst (owner, 2026-12-11) ---------- */
+
+describe('Letter Builder: the small solve burst (owner, 2026-12-11)', () => {
+  const solveBurst = () => q('.bw-solveburst');
+  const frame = () => q('.bw-screen__frame')!;
+  const LIFE = confettiLifeMs('solve', false);
+
+  /** The burst right after a solve: the frame's first child, hidden from readers, 12 flying pieces. */
+  function expectOneBurst() {
+    const layer = solveBurst();
+    expect(layer).not.toBeNull();
+    expect(doc.body.querySelectorAll('.bw-solveburst')).toHaveLength(1);
+    expect(frame().children[0]).toBe(layer);
+    expect(layer!.getAttribute('aria-hidden')).toBe('true');
+    expect(layer!.children).toHaveLength(12);
+    return layer!;
+  }
+
+  it.each([
+    ['a plain train', 1],
+    ['Jumps', 24],
+  ])('%s: each of the first three solves bursts once, Next takes it away, and the fourth leaves it to the level card', (_, level) => {
+    openLetters(level, '5-6');
+    expect(solveBurst()).toBeNull();
+    for (let n = 0; n < 3; n++) {
+      type(answer(level));
+      const layer = expectOneBurst();
+      // the view's own good sound and "Choo choo!" follow at 650 ms; the burst is still the same one
+      wait(700);
+      expect(solveBurst()).toBe(layer);
+      // a fast Next, before the burst ends: the pieces go with the solved puzzle
+      nextPuzzle();
+      expect(solveBurst()).toBeNull();
+      wait(LIFE);
+      expect(solveBurst()).toBeNull();
+    }
+    type(answer(level));
+    expect(solveBurst()).toBeNull();
+    wait(LEVEL_CARD_DELAY_MS);
+    const dialog = card()!;
+    expect(confetti(dialog)!.children).toHaveLength(24);
+    expect(solveBurst()).toBeNull();
+    wait(2000);
+    expect(solveBurst()).toBeNull();
+    // no new sound: no chime but the card's one
+    expect(count(sounds, 'done')).toBe(1);
+  });
+
+  it('a burst left to run out leaves 900 ms after the solve and never comes back', () => {
+    openLetters(1, '5-6');
+    type(answer(1));
+    const layer = expectOneBurst();
+    wait(LIFE - 1);
+    expect(solveBurst()).toBe(layer);
+    wait(1);
+    expect(solveBurst()).toBeNull();
+    wait(3000);
+    expect(solveBurst()).toBeNull();
+  });
+
+  it('reduced motion: the solve shows 8 still pieces', () => {
+    window.matchMedia = ((query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)', addEventListener() {}, removeEventListener() {} })) as never;
+    openLetters(1, '5-6');
+    type(answer(1));
+    const layer = solveBurst()!;
+    expect(layer.children).toHaveLength(8);
+    expect(layer.children.every((p) => p.className.includes('is-still'))).toBe(true);
+    wait(confettiLifeMs('solve', true));
+    expect(solveBurst()).toBeNull();
+  });
+
+  it('leaving the screen mid-burst takes the pieces away with it', () => {
+    const app = openLetters(1, '5-6');
+    type(answer(1));
+    expectOneBurst();
+    wait(200);
+    app.unmount();
+    expect(solveBurst()).toBeNull();
+    wait(2000);
+    expect(solveBurst()).toBeNull();
+  });
+
+  it('the finished state on a later visit never bursts', () => {
+    child('5-6');
+    starUpTo('letters', LEVELS.length);
+    mount(createElement(LettersApp, { params: [] }));
+    expect(card()).not.toBeNull();
+    wait(2000);
+    expect(solveBurst()).toBeNull();
   });
 });
