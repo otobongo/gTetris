@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home, Leo (age 4)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<dc-import name="Hub" kid="leo4" read="{{read}}" voice="{{voice}}" hint-size="390px,844px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"read":{"editor":"enum","options":["off","on"],"default":"off"},"voice":{"editor":"enum","options":["on","off"],"default":"on"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  // Leo, age 4: the four start games, easiest first. Sample data.
+  renderVals() { return { read: this.props.read ?? 'off', voice: this.props.voice ?? 'on' }; }
+}
+</script>
+</body>
+</html>

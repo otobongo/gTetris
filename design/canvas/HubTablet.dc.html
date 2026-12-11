@@ -11,11 +11,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>body{margin:0}</style>
 </helmet>
-<dc-import name="Hub" device="tablet" read="{{read}}" voice="{{voice}}" hint-size="834px,1194px"></dc-import>
+<dc-import name="Hub" device="tablet" kid="{{kid}}" read="{{read}}" voice="{{voice}}" hint-size="834px,1194px"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"read":{"editor":"enum","options":["off","on"],"default":"off"},"voice":{"editor":"enum","options":["on","off"],"default":"on"},"$preview":{"width":834,"height":1194}}'>
+<script type="text/x-dc" data-dc-script data-props='{"kid":{"editor":"enum","options":["maya7","leo4","leo4new","theo10"],"default":"maya7"},"read":{"editor":"enum","options":["off","on"],"default":"off"},"voice":{"editor":"enum","options":["on","off"],"default":"on"},"$preview":{"width":834,"height":1194}}'>
 class Component extends DCLogic {
-  renderVals() { return { read: this.props.read ?? 'off', voice: this.props.voice ?? 'on' }; }
+  renderVals() { return { kid: this.props.kid ?? 'maya7', read: this.props.read ?? 'off', voice: this.props.voice ?? 'on' }; }
 }
 </script>
 </body>

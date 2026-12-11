@@ -97,7 +97,7 @@ Hold to clear the PIN
 </sc-if>
 
 <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
-<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px;">
+<div data-gu-scroll="true" style="flex: 1; min-height: 0; overflow-y: auto; position: relative; display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px;">
 
 <!-- account guest (the default) is the app while accounts are off: Apple, Google and Facebook answer here with the coming-soon note; nothing signs in. -->
 <sc-if value="{{guest}}" hint-placeholder-val="{{ true }}">
@@ -208,6 +208,35 @@ Add a child
 </div>
 <span style="font-size: 13px; font-weight: 700; color: #c9c2ff;">A new age applies from the next puzzle. Solved puzzles stay solved.</span>
 </div>
+
+<section data-gu-games="true" aria-labelledby="set-games" style="flex-shrink: 0; padding: 12px 14px; border-radius: 20px; background: #30257a; display: flex; flex-direction: column; gap: 6px;">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
+<h2 id="set-games" style="margin: 0; font-size: 16px; font-weight: 800; line-height: 1.15;">{{kidName}}'s games</h2>
+<sc-if value="{{gamesPointsOn}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 14px; font-weight: 800; color: #ffc21a;">{{gamesPoints}}</span>
+</sc-if>
+</div>
+<p style="margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; color: #c9c2ff;">{{gamesLine1}}</p>
+<sc-if value="{{gamesLine2On}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; color: #c9c2ff;">A star earns 1, 2 or 3 points, by game. A finished chapter earns 5 times that.</p>
+</sc-if>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column;">
+<sc-for list="{{gameSwitch}}" as="g" hint-placeholder-count="9">
+<li style="display: flex; align-items: center; gap: 12px; min-height: 60px; box-sizing: border-box; padding: 6px 0; {{g.divider}}">
+<span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.15;">
+<span style="font-size: 15px; font-weight: 800; color: #ffffff;">{{g.name}}</span>
+<span style="font-size: 13px; font-weight: 700; color: #c9c2ff;">{{g.status}}</span>
+</span>
+<div role="group" aria-label="{{g.group}}" style="flex: none; width: 196px; box-sizing: border-box; display: flex; gap: 4px; padding: 3px; border-radius: 14px; background: #1d1550;">
+<sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3">
+<button onClick="{{o.pick}}" aria-pressed="{{o.on}}" aria-label="{{o.aria}}" style="flex: 1 1 0; min-width: 0; min-height: 44px; border: 0; cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 800; line-height: 1.1; padding: 6px 2px; border-radius: 11px; white-space: nowrap; {{o.style}}">{{o.label}}</button>
+</sc-for>
+</div>
+</li>
+</sc-for>
+</ul>
+<p style="margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; color: #c9c2ff;">{{gamesLast}}</p>
+</section>
 
 <div style="padding: 12px 14px; border-radius: 20px; background: #30257a; display: flex; flex-direction: column; gap: 8px;">
 <div style="font-size: 16px; font-weight: 800;">{{kidName}}'s game timer</div>
@@ -376,12 +405,12 @@ Delete my account
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","tablet"],"default":"phone"},"account":{"editor":"enum","options":["guest","signedIn"],"default":"guest"},"gate":{"editor":"enum","options":["sum","open","pin","pinLocked","forgot","clearHold"],"default":"sum"},"pin":{"editor":"enum","options":["off","form","on","cleared","noCrypto"],"default":"off"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"device":{"editor":"enum","options":["phone","tablet"],"default":"phone"},"account":{"editor":"enum","options":["guest","signedIn"],"default":"guest"},"gate":{"editor":"enum","options":["sum","open","pin","pinLocked","forgot","clearHold"],"default":"sum"},"pin":{"editor":"enum","options":["off","form","on","cleared","noCrypto"],"default":"off"},"kid":{"editor":"enum","options":["maya","leo"],"default":"maya"},"scroll":{"editor":"enum","options":["top","games"],"default":"top"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = {
-      unlocked: false, kid: 0, adding: false, newName: '', newAge: 6,
+      unlocked: false, kid: 0, kidProp: null, adding: false, newName: '', newAge: 6,
       confirm: null, toast: '', syncing: false, syncedAgo: '2 min ago',
       // acctNotice: the coming-soon note in the guest card after a provider tap (the app's useAuthNotice).
       acct: null, acctProp: null, acctNotice: false,
@@ -394,10 +423,23 @@ class Component extends DCLogic {
       sound: { sounds: true, music: true, voice: true, alerts: false },
       kids: [
         // games: sample current level per game and puzzles solved in it (brief 2.6), matching Home, Break and the level picker.
-        { name: 'Maya', age: 7, color: '#2f8cff', mode: 'auto', limit: 30, stars: 42, skills: [72, 55, 80, 40, 35], games: { escape: [9, 2], drop: [4, 1], letters: [17, 2], mixer: [2, 0], sorter: [2, 0], pattern: [1, 0], numbers: [3, 0], builder: [1, 0], math: [1, 0] } },
-        { name: 'Leo', age: 4, color: '#ff7a1a', mode: 'relaxed', limit: 20, stars: 18, skills: [20, 10, 45, 60, 30], games: { escape: [2, 0], drop: [1, 0], letters: [16, 1], mixer: [1, 0], sorter: [1, 0], pattern: [1, 0], numbers: [1, 0], builder: [1, 0], math: [1, 0] } }
+        // points, played and overrides feed the games panel (age-split brief): unlock points from the saved stars, the games with a star in them, and the grown-up's Show or Hide per game.
+        // Leo is 4 after his first new game: Pattern Train Levels 1 to 3 (3, 3, 3 stars), Shape Sorter Levels 1 to 3 (3, 2, 3) and Letter Builder Level 1 (2) make 19 stars and 29 points, so Color Mixer is open.
+        { name: 'Maya', age: 7, color: '#2f8cff', mode: 'auto', limit: 30, stars: 42, points: 126, played: ['escape', 'drop', 'letters', 'mixer', 'sorter', 'numbers'], overrides: {}, skills: [72, 55, 80, 40, 35], games: { escape: [9, 2], drop: [4, 1], letters: [17, 2], mixer: [2, 0], sorter: [2, 0], pattern: [1, 0], numbers: [3, 0], builder: [1, 0], math: [1, 0] } },
+        { name: 'Leo', age: 4, color: '#ff7a1a', mode: 'relaxed', limit: 20, stars: 19, points: 29, played: ['sorter', 'pattern', 'letters'], overrides: {}, skills: [5, 0, 20, 45, 0], games: { escape: [1, 0], drop: [1, 0], letters: [2, 0], mixer: [1, 0], sorter: [4, 0], pattern: [4, 0], numbers: [1, 0], builder: [1, 0], math: [1, 0] } }
       ]
     };
+  }
+  componentDidMount() {
+    // With the scroll lever on games, the list starts with the games panel at its top (as Levels does for the current chapter).
+    if (this.props.scroll !== 'games') return;
+    setTimeout(function () {
+      try {
+        var sc = document.querySelector('[data-gu-scroll]');
+        var panel = document.querySelector('[data-gu-games]');
+        if (sc && panel) sc.scrollTop = Math.max(0, panel.offsetTop - 4);
+      } catch (e) {}
+    }, 0);
   }
   componentWillUnmount() { clearTimeout(this.toastT); clearTimeout(this.syncT); clearInterval(this.lockT); clearInterval(this.clearT); clearTimeout(this.passT); }
   reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
@@ -432,13 +474,53 @@ class Component extends DCLogic {
   }
   // Sample sums for the sum check and Forgot the PIN: the first is 23 + 19; a wrong answer moves on.
   sums() { return [[23, 19], [31, 14], [17, 26]]; }
+  propKid() { return this.props.kid === 'leo' ? 1 : 0; }
+  // The child shown: the board's pick, until the kid lever changes.
+  kidIdx() { var st = this.state; return st.kidProp === this.propKid() && st.kid < st.kids.length ? st.kid : Math.min(this.propKid(), st.kids.length - 1); }
   // The app keeps an age band, never an exact age.
   bandLabel(age) { return age <= 4 ? '3 to 4' : age <= 6 ? '5 to 6' : age <= 8 ? '7 to 8' : '9 to 10'; }
   // the clock by age (P1 item 6, src/games/clock.ts): ages 3 to 6 get the sand timer (factor 0)
   factor(age) { return age <= 6 ? 0 : age <= 8 ? 1.5 : 1; }
   fmt(sec) { var m = Math.floor(sec / 60), s = Math.round(sec % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
+  // Which games a child sees (age-split brief 1, src/games/access.ts): a pure rule of age band, unlock points, a star already in the game and the grown-up's choice.
+  gameTitles() { return { escape: 'Brick Escape', drop: 'Brick Drop', letters: 'Letter Builder', mixer: 'Color Mixer', sorter: 'Shape Sorter', pattern: 'Pattern Train', numbers: 'Number Line-up', builder: 'Picture Builder', math: 'Brick Calculator' }; }
+  // Difficulty rank, easiest first: Home's order at ages 3 to 4. Ages 5 to 10 keep the registry order.
+  rank() { return ['sorter', 'pattern', 'letters', 'escape', 'mixer', 'numbers', 'builder', 'math', 'drop']; }
+  registry() { return ['escape', 'drop', 'letters', 'mixer', 'sorter', 'pattern', 'numbers', 'builder', 'math']; }
+  bandKey(age) { return age <= 4 ? '3-4' : age <= 6 ? '5-6' : age <= 8 ? '7-8' : '9-10'; }
+  homeOrder(age) { return this.bandKey(age) === '3-4' ? this.rank() : this.registry(); }
+  // How a band starts each game: open, extra (ages 9 to 10, below the main games), or the points that open it.
+  bandRule(band, id) {
+    if (band === '3-4') return { sorter: 'open', pattern: 'open', letters: 'open', escape: 'open', mixer: 25, numbers: 55, builder: 90, math: 130, drop: 175 }[id];
+    if (band === '9-10') return { sorter: 'extra', pattern: 'extra', mixer: 'extra', numbers: 'extra' }[id] || 'open';
+    return 'open';
+  }
+  // First match wins: Hide, Show, the band's open or extra, points reached, a star already in the game, else waiting.
+  gameAccess(id, band, points, played, override) {
+    var rule = this.bandRule(band, id);
+    var at = typeof rule === 'number' ? rule : null;
+    if (override === 'hide') return { state: 'hidden', why: 'hidden', at: at };
+    if (override === 'show') return { state: 'open', why: 'shown', at: at };
+    if (rule === 'open' || rule === 'extra') return { state: rule, why: 'age', at: at };
+    if (points >= rule) return { state: 'open', why: 'points', at: at };
+    if (played) return { state: 'open', why: 'played', at: at };
+    return { state: 'hidden', why: 'waiting', at: at };
+  }
+  accessOf(k) {
+    var self = this;
+    var band = this.bandKey(k.age);
+    var out = {};
+    this.registry().forEach(function (id) { out[id] = self.gameAccess(id, band, k.points || 0, (k.played || []).indexOf(id) >= 0, (k.overrides || {})[id]); });
+    return out;
+  }
+  // The games a child sees now that go back to hidden after a reset (points and stars start again, the choices stay).
+  lostByReset(k) {
+    var before = this.accessOf(k);
+    var after = this.accessOf(Object.assign({}, k, { points: 0, played: [] }));
+    return this.registry().filter(function (id) { return before[id].state !== 'hidden' && after[id].state === 'hidden'; });
+  }
   freshGames() { return { escape: [1, 0], drop: [1, 0], letters: [1, 0], mixer: [1, 0], sorter: [1, 0], pattern: [1, 0], numbers: [1, 0], builder: [1, 0], math: [1, 0] }; }
-  // One row per playable game, in Home order (brief 7.3 and section 9; six-games brief 3.4). Letter Builder levels 16 to 24 are spelling levels, which count words.
+  // One row per playable game, in the child's Home order (brief 7.3 and section 9; six-games brief 3.4; age-split brief 5). Letter Builder levels 16 to 24 are spelling levels, which count words.
   gameRows(k, tablet) {
     var g = k.games || this.freshGames();
     var rows = [
@@ -452,6 +534,9 @@ class Component extends DCLogic {
       { key: 'builder', title: 'Picture Builder', noun: 'Level', href: 'LevelsBuilder.dc.html' },
       { key: 'math', title: 'Brick Calculator', noun: 'Level', href: 'LevelsMath.dc.html' }
     ];
+    var byKey = {};
+    rows.forEach(function (r) { byKey[r.key] = r; });
+    rows = this.homeOrder(k.age).map(function (id) { return byKey[id]; });
     return rows.map(function (r, i) {
       var cur = g[r.key][0], solved = g[r.key][1];
       var unit = r.key === 'letters' && cur >= 16 ? 'words' : 'puzzles';
@@ -464,7 +549,8 @@ class Component extends DCLogic {
   }
   updateKid(patch) {
     var kids = this.state.kids.slice();
-    kids[this.state.kid] = Object.assign({}, kids[this.state.kid], patch);
+    var at = this.kidIdx();
+    kids[at] = Object.assign({}, kids[at], patch);
     this.setState({ kids: kids });
   }
   showToast(text) {
@@ -477,8 +563,29 @@ class Component extends DCLogic {
     var self = this;
     var s = this.state;
     var tablet = this.props.device === 'tablet';
-    var k = s.kids[s.kid];
+    var kidAt = this.kidIdx();
+    var k = s.kids[kidAt];
     var f = this.factor(k.age);
+    // The games panel (age-split brief 5): the child's access table, the line above the list and the status under each name.
+    var band = this.bandKey(k.age);
+    var acc = this.accessOf(k);
+    var order = this.homeOrder(k.age);
+    var titles = this.gameTitles();
+    var waiting = null;
+    this.rank().forEach(function (id) { if (!waiting && acc[id].why === 'waiting') waiting = id; });
+    var gamesLine1 = band === '3-4'
+      ? 'Ages 3 to 4 start with four games. ' + (waiting ? 'Next to open: ' + titles[waiting] + ' at ' + acc[waiting].at + ' points.' : 'No game is waiting for points.')
+      : band === '9-10' ? 'At ages 9 to 10, four easier games sit under Extra play.' : 'Every game is open at ages ' + this.bandLabel(k.age) + '.';
+    var statusOf = function (a) {
+      if (a.why === 'hidden') return 'Hidden';
+      if (a.why === 'waiting') return 'Opens at ' + a.at + ' points';
+      if (a.why === 'points') return 'On Home, opened at ' + a.at + ' points';
+      if (a.why === 'played') return 'On Home, played before';
+      return a.state === 'extra' ? 'On Home, in Extra play' : 'On Home';
+    };
+    // A reset can hide games that stars opened. The confirm says so only when it is true (brief 5.6).
+    var hides = s.confirm === 'all' ? s.kids.some(function (c) { return self.lostByReset(c).length > 0; }) : s.confirm === 'one' ? self.lostByReset(k).length > 0 : false;
+    var hideLine = hides ? ' Games opened with stars hide again.' : '';
     var levels = [{ level: 'Easy level', base: 30 }, { level: 'Middle level', base: 60 }, { level: 'Hard level', base: 90 }];
     var modeText = k.mode === 'off'
       ? 'No timer at all. Stars come from moves and mistakes only.'
@@ -666,9 +773,9 @@ class Component extends DCLogic {
       devices: [{ name: 'Family iPad (this device)' }, { name: "Sam's phone" }],
       kids: s.kids.map(function (c, i) {
         return {
-          name: c.name, age: c.age, band: self.bandLabel(c.age), color: c.color, initial: c.name.charAt(0), on: i === s.kid,
-          style: i === s.kid ? 'background: linear-gradient(180deg, #5444b8, #3a2d8f); box-shadow: 0 0 0 3px #ffc21a;' : 'background: #30257a;',
-          pick: function () { self.setState({ kid: i, adding: false, draft: null }); }
+          name: c.name, age: c.age, band: self.bandLabel(c.age), color: c.color, initial: c.name.charAt(0), on: i === kidAt,
+          style: i === kidAt ? 'background: linear-gradient(180deg, #5444b8, #3a2d8f); box-shadow: 0 0 0 3px #ffc21a;' : 'background: #30257a;',
+          pick: function () { self.setState({ kid: i, kidProp: self.propKid(), adding: false, draft: null }); }
         };
       }),
       adding: s.adding,
@@ -683,9 +790,9 @@ class Component extends DCLogic {
       saveKid: function () {
         var typed = (s.newName || '').trim();
         var name = typed || 'Player ' + (s.kids.length + 1);
-        var kid = { name: name, age: s.newAge, color: swatch[s.kids.length % swatch.length], mode: s.newAge <= 4 ? 'relaxed' : 'auto', limit: 20, stars: 0, skills: [0, 0, 0, 0, 0], games: self.freshGames() };
+        var kid = { name: name, age: s.newAge, color: swatch[s.kids.length % swatch.length], mode: s.newAge <= 4 ? 'relaxed' : 'auto', limit: 20, stars: 0, points: 0, played: [], overrides: {}, skills: [0, 0, 0, 0, 0], games: self.freshGames() };
         var kids = s.kids.concat([kid]);
-        self.setState({ kids: kids, kid: kids.length - 1, adding: false });
+        self.setState({ kids: kids, kid: kids.length - 1, kidProp: self.propKid(), adding: false });
         self.showToast(typed ? name + (guest ? " was added. They can now pick their brick on Who's playing." : ' was added. They can now pick their brick on any of your devices.') : name + ' was added. You can change the name under Name.');
       },
       kidName: k.name,
@@ -695,6 +802,34 @@ class Component extends DCLogic {
         return { label: self.bandLabel(n), on: on, style: on ? 'background: #ffc21a; color: #5a3500;' : 'background: #1d1550; color: #c9c2ff;', pick: function () { self.updateKid({ age: n }); } };
       }),
       gameRows: this.gameRows(k, tablet),
+      gamesPointsOn: band === '3-4',
+      gamesPoints: (k.points || 0) + ((k.points || 0) === 1 ? ' point' : ' points'),
+      gamesLine1: gamesLine1,
+      gamesLine2On: band === '3-4',
+      gamesLast: band === '3-4'
+        ? 'By age follows ' + k.name + "'s age and points. Show and Hide stay until you change them."
+        : 'By age follows ' + k.name + "'s age. Show and Hide stay until you change them.",
+      // One row per game in the child's Home order, hidden games in their place. A tap saves at once: no toast.
+      gameSwitch: order.map(function (id, i) {
+        var a = acc[id];
+        var chosen = (k.overrides || {})[id] || '';
+        return {
+          name: titles[id], status: statusOf(a), divider: i > 0 ? 'border-top: 2px solid #1d1550;' : '',
+          group: titles[id] + ' on ' + k.name + "'s Home",
+          opts: [['', 'By age', 'By age'], ['show', 'Show', 'Always show'], ['hide', 'Hide', 'Always hide']].map(function (o) {
+            var on = chosen === o[0];
+            return {
+              label: o[1], aria: o[2], on: on,
+              style: on ? 'background: #ffc21a; color: #5a3500;' : 'background: transparent; color: #c9c2ff;',
+              pick: function () {
+                var next = Object.assign({}, k.overrides || {});
+                if (o[0]) next[id] = o[0]; else delete next[id];
+                self.updateKid({ overrides: next });
+              }
+            };
+          })
+        };
+      }),
       modes: [['auto', 'Auto by age'], ['relaxed', 'Relaxed'], ['off', 'Off']].map(function (m) {
         var on = k.mode === m[0];
         return { label: m[1], on: on, style: on ? 'background: #ffc21a; color: #5a3500;' : 'background: transparent; color: #c9c2ff;', pick: function () { self.updateKid({ mode: m[0] }); } };
@@ -726,17 +861,17 @@ class Component extends DCLogic {
         : s.confirm === 'delete'
         ? "This deletes your family account and every child's stars, levels and stickers on every device. It can't be undone."
         : guest
-          ? "Stars, levels and stickers go back to the start on this device. This can't be undone."
-          : "Stars, levels and stickers go back to the start on every synced device. This can't be undone.",
+          ? 'Stars, levels and stickers go back to the start on this device.' + hideLine + " This can't be undone."
+          : 'Stars, levels and stickers go back to the start on every synced device.' + hideLine + " This can't be undone.",
       keepLabel: s.confirm === 'remove' ? 'Keep ' + k.name : s.confirm === 'delete' && !guest ? 'Keep my account' : 'Keep it',
       goLabel: s.confirm === 'remove' ? 'Remove' : s.confirm === 'pinOff' ? 'Turn off' : s.confirm === 'delete' ? (guest ? 'Delete' : 'Delete account') : 'Reset',
       cancelReset: function () { self.setState({ confirm: null }); },
       doConfirm: function () {
         if (s.confirm === 'remove') {
-          var left = s.kids.filter(function (c, i) { return i !== s.kid; });
+          var left = s.kids.filter(function (c, i) { return i !== kidAt; });
           // Removing the last child goes to the first-run form, as Delete does.
           if (!left.length) { self.setState({ confirm: null }); try { window.location.href = tablet ? 'MainTablet.dc.html' : 'Main.dc.html'; } catch (e) {} return; }
-          self.setState({ kids: left, kid: 0, confirm: null, draft: null });
+          self.setState({ kids: left, kid: 0, kidProp: self.propKid(), confirm: null, draft: null });
           self.showToast(k.name + ' was removed from this device.');
           return;
         }
@@ -747,13 +882,13 @@ class Component extends DCLogic {
         // Accounts off: Delete clears this device and opens the first-run form (the app goes to /players).
         if (s.confirm === 'delete' && guest) { self.setState({ confirm: null }); try { window.location.href = tablet ? 'MainTablet.dc.html' : 'Main.dc.html'; } catch (e) {} return; }
         if (s.confirm === 'delete') {
-          var cleared = s.kids.map(function (c) { return Object.assign({}, c, { stars: 0, skills: [0, 0, 0, 0, 0], games: self.freshGames() }); });
+          var cleared = s.kids.map(function (c) { return Object.assign({}, c, { stars: 0, points: 0, played: [], skills: [0, 0, 0, 0, 0], games: self.freshGames() }); });
           self.setState({ kids: cleared, confirm: null, acct: 'guest', acctProp: propAcct });
           self.showToast('Family account deleted.');
           return;
         }
         var all = s.confirm === 'all';
-        var kids = s.kids.map(function (c, i) { return all || i === s.kid ? Object.assign({}, c, { stars: 0, skills: [0, 0, 0, 0, 0], games: self.freshGames() }) : c; });
+        var kids = s.kids.map(function (c, i) { return all || i === kidAt ? Object.assign({}, c, { stars: 0, points: 0, played: [], skills: [0, 0, 0, 0, 0], games: self.freshGames() }) : c; });
         self.setState({ kids: kids, confirm: null });
         if (guest) self.showToast(all ? 'Everyone starts fresh on this device.' : k.name + "'s progress was reset on this device.");
         else self.showToast(all ? 'Everyone starts fresh. Synced to all devices.' : k.name + "'s progress was reset on all devices.");
