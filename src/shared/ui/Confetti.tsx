@@ -7,6 +7,12 @@ import type { BrickColor } from './palette';
 export type CelebrateKind = 'level' | 'game';
 
 /**
+ * Every burst: the two cards' (decision 3), and the small one from the board on a puzzle solve (owner,
+ * 2026-12-11). Only the cards take `celebrate`; the solve burst comes from useSolveBurst (SolveBurst.tsx).
+ */
+export type ConfettiKind = CelebrateKind | 'solve';
+
+/**
  * The brick colours a piece can take. Purple, white and black are left out: they vanish on the
  * purple scrim or read as holes.
  */
@@ -14,11 +20,17 @@ export const CONFETTI_COLORS = ['red', 'yellow', 'green', 'blue', 'orange', 'pin
 
 type Range = readonly [number, number];
 
-/** Every value of the burst (brief item 3), so the tests and the canvas read the same numbers. */
+/**
+ * Every value of the burst (brief item 3), so the tests and the canvas read the same numbers. The solve burst
+ * is half the level card's in pieces (12) and two thirds in time (720 ms, the last piece done by 800 ms), with
+ * shorter flights, so the level card's burst still reads as the bigger moment. Its still pieces sit on a lower
+ * arc that stays over the board (lift, overhang).
+ */
 export const CONFETTI = {
   level: { seed: 31, two: 17, one: 7, duration: 1200, delay: [0, 120], rise: [110, 180], drift: [40, 170], fall: [280, 380], stillTwo: 10, stillOne: 4 },
   game: { seed: 47, two: 28, one: 12, duration: 1600, delay: [0, 160], rise: [150, 240], drift: [60, 220], fall: [320, 440], stillTwo: 14, stillOne: 6 },
-} as const satisfies Record<CelebrateKind, {
+  solve: { seed: 243, two: 8, one: 4, duration: 720, delay: [0, 80], rise: [56, 104], drift: [16, 72], fall: [150, 220], stillTwo: 6, stillOne: 2, lift: [16, 52], overhang: 0 },
+} as const satisfies Record<ConfettiKind, {
   seed: number;
   two: number;
   one: number;
@@ -29,6 +41,9 @@ export const CONFETTI = {
   fall: Range;
   stillTwo: number;
   stillOne: number;
+  /** The still arc's height and overhang, when the kind has its own (else CONFETTI_SHAPE's). */
+  lift?: Range;
+  overhang?: number;
 }>;
 
 /** Shared by both kinds: where a piece starts, how far it turns, and the still arc under reduced motion. */
@@ -45,6 +60,15 @@ export const CONFETTI_SHAPE = {
   /** The layer leaves the DOM this long after the last piece can end. */
   linger: 100,
 } as const;
+
+/** The still arc of a kind: its own lift and overhang, or the cards' shared ones. */
+const arcOf = (kind: ConfettiKind) => {
+  const spec = CONFETTI[kind];
+  return {
+    lift: 'lift' in spec ? spec.lift : CONFETTI_SHAPE.lift,
+    overhang: 'overhang' in spec ? spec.overhang : CONFETTI_SHAPE.overhang,
+  };
+};
 
 /** A piece in flight. Lengths are frame px; `x0` is a share of the card's width from its centre line. */
 export interface FlyingPiece {
@@ -80,11 +104,14 @@ export type ConfettiPiece = FlyingPiece | StillPiece;
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
+/** Reduced motion, read when a burst starts. No matchMedia in the page means full motion. */
+export const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
 /**
  * The pieces of one burst, from a fixed seed, so every card of a kind draws the same burst and the counts
  * and ranges can be tested. `still` gives the reduced-motion arc instead.
  */
-export function confettiPieces(kind: CelebrateKind, still: boolean): ConfettiPiece[] {
+export function confettiPieces(kind: ConfettiKind, still: boolean): ConfettiPiece[] {
   const spec = CONFETTI[kind];
   const rand = rng(spec.seed + (still ? 1000 : 0));
   const pick = ([lo, hi]: Range) => round(lo + rand() * (hi - lo));
@@ -101,7 +128,7 @@ export function confettiPieces(kind: CelebrateKind, still: boolean): ConfettiPie
     return Array.from({ length: count }, (_, i): StillPiece => {
       // evenly across the arc with a small wobble, never past either end
       const x = round(Math.max(-1, Math.min(1, -1 + (2 * i) / (count - 1) + (rand() - 0.5) * 0.06)));
-      const [lo, hi] = CONFETTI_SHAPE.lift;
+      const [lo, hi] = arcOf(kind).lift;
       return {
         still: true,
         color: color(),
@@ -135,18 +162,23 @@ export function confettiPieces(kind: CelebrateKind, still: boolean): ConfettiPie
 }
 
 /** How long the layer stays, from the card opening: the longest delay, one flight and a little more. */
-export function confettiLifeMs(kind: CelebrateKind, still: boolean): number {
+export function confettiLifeMs(kind: ConfettiKind, still: boolean): number {
   const spec = CONFETTI[kind];
   return (still ? 0 : spec.delay[1]) + spec.duration + CONFETTI_SHAPE.linger;
 }
 
 export interface ConfettiProps {
-  kind: CelebrateKind;
+  kind: ConfettiKind;
   /** Reduced motion: still pieces that fade in and out. */
   still: boolean;
-  /** The card's top edge and width, in px within the scrim. */
+  /** The card's (or the board's) top edge and width, in px within the layer. */
   top: number;
   width: number;
+  /**
+   * The board's centre line, in px from the layer's left edge (the solve burst). Leave it out for a card,
+   * which is always centred in its scrim.
+   */
+  center?: number;
 }
 
 type Vars = CSSProperties & Record<`--${string}`, string>;
@@ -154,16 +186,22 @@ type Vars = CSSProperties & Record<`--${string}`, string>;
 /**
  * Brick confetti behind the level card (decision 3). The scrim's first child: it never takes a tap and
  * screen readers never meet it. Pieces start hidden behind the card's top edge and fly out past its sides.
+ *
+ * The solve burst (kind 'solve') is the same pieces in a `bw-solveburst` layer behind the whole play frame:
+ * they start hidden behind the board's top edge, centred on `center`, and pop out above it.
  */
-export function Confetti({ kind, still, top, width }: ConfettiProps) {
+export function Confetti({ kind, still, top, width, center }: ConfettiProps) {
   const pieces = confettiPieces(kind, still);
   const half = width / 2;
+  const { overhang } = arcOf(kind);
+  const solve = kind === 'solve';
+  const layer: Vars | undefined = solve ? { '--cx': `${round(center ?? half)}px` } : undefined;
   return (
-    <div className="bw-confetti" aria-hidden="true">
+    <div className={solve ? 'bw-solveburst' : 'bw-confetti'} style={layer} aria-hidden="true">
       {pieces.map((p, i) => {
         const style: Vars = p.still
           ? {
-              '--x0': `${round(p.x * (half + CONFETTI_SHAPE.overhang))}px`,
+              '--x0': `${round(p.x * (half + overhang))}px`,
               '--top': `${round(top - p.lift)}px`,
               '--r': `${p.tilt}deg`,
               '--t': `${p.duration}ms`,

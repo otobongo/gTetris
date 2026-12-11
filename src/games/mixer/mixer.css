@@ -87,6 +87,8 @@
     transform var(--bw-base) var(--bw-ease),
     opacity var(--bw-base) var(--bw-ease);
 }
+/* Positioned, so a paint slot stays above the solve burst's pieces (ui.css .bw-solveburst). */
+.mix-slot { position: relative; }
 .mix-slot.is-empty { border: 3px dashed var(--bw-purple-top); }
 .mix-slot.is-filled {
   background: var(--mix-paint);

@@ -4,7 +4,7 @@ import { sfx } from '../../shared/sound';
 import { say } from '../../shared/speech';
 import { activePlayer, freshRun, progressStore, runOf, totalStars, useActivePlayer, useSettings } from '../../shared/progress';
 import type { AgeBand, LevelRun, PuzzleResult, TimerMode } from '../../shared/progress';
-import { IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, SandTimer, Screen, Brick, TopBar, cx, useLayout } from '../../shared/ui';
+import { IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, SandTimer, Screen, Brick, TopBar, cx, useLayout, useSolveBurst } from '../../shared/ui';
 import { CLOCK_FACTOR, SAND_FACTOR } from '../clock';
 import { openedBy } from '../access';
 import { newGamesCard } from '../newGames';
@@ -257,6 +257,8 @@ export default function SlideGame({ index }: { index: number }) {
   /** keyboard: consecutive arrow presses on the same brick count as one move */
   const keySession = useRef<number | null>(null);
   const timers = useRef<number[]>([]);
+  /** The small burst from the board on a solve (owner, 2026-12-11); the fourth solve leaves it to the level card. */
+  const burst = useSolveBurst();
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms));
@@ -311,6 +313,7 @@ export default function SlideGame({ index }: { index: number }) {
     stuckEvent({ type: why });
     setNote(why === 'swap' ? SWAPPED_LINE : '');
     setPhase('play');
+    burst.clear();
   };
 
   /**
@@ -386,6 +389,7 @@ export default function SlideGame({ index }: { index: number }) {
       runRef.current = next;
       setRun(next);
       setPhase('solved');
+      burst.fire(() => document.querySelector('.esc .esc-board'));
       // the controls it replaces are gone, so focus moves to Next puzzle (brief 10)
       focusLater('.esc-next');
     },
@@ -704,6 +708,7 @@ export default function SlideGame({ index }: { index: number }) {
 
   return (
     <Screen className={cx('esc', !playing && 'is-solved')}>
+      {burst.layer}
       <TopBar
         title={`Level ${index + 1}`}
         backLabel="Back to home"

@@ -1,8 +1,8 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useSettings } from '../../shared/progress';
 import { toHref } from '../../shared/router';
 import { say } from '../../shared/speech';
-import { IconButton, LevelCard, PressButton, PuzzleDots, Screen, TopBar, cx } from '../../shared/ui';
+import { BURST_FRAME, IconButton, LevelCard, PressButton, PuzzleDots, Screen, TopBar, cx, useSolveBurst } from '../../shared/ui';
 import { BACK_TO_GAMES, BACK_TO_HOME, NEXT_PUZZLE, OFFER_LINE, OFFER_NAME, READ_HELP_ALOUD, SWAPPED_LINE, levelName, playLabel } from './copy';
 import { HelpRow, type HelpLineStyle } from './HelpRow';
 import type { LevelRunApi } from './levelRun';
@@ -46,6 +46,11 @@ export interface PlayScreenProps<P> {
   slotClassName?: string;
   /** Classes on the screen frame. */
   className?: string;
+  /**
+   * The game's board, as a selector inside the frame: the element its solved bricks hop on (Mixer's bowl,
+   * Sorter's holes). The small solve burst starts from its top edge (owner, 2026-12-11). Without it, the body's.
+   */
+  burstFrom?: string;
 }
 
 /**
@@ -67,12 +72,31 @@ export interface PlayScreenProps<P> {
  * its one chime and 2 s ring when it appears (decision 8, `cue`). The dots show the capped-star mark once
  * a counted hint caps the level (decision 25, `capped`).
  */
-export function PlayScreen<P>({ run, speaker, line, lineStyle, wrong, hint, top, children, controls, slotClassName, className }: PlayScreenProps<P>) {
+export function PlayScreen<P>({ run, speaker, line, lineStyle, wrong, hint, top, children, controls, slotClassName, className, burstFrom = '.bw-play__body' }: PlayScreenProps<P>) {
   const topRef = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const last = useRef({ round: run.round, phase: run.phase, offer: run.offer, slot: run.slot });
   const { voice } = useSettings();
+  const burst = useSolveBurst();
+  const seen = useRef({ round: run.round, phase: run.phase });
+
+  // The small solve burst (owner, 2026-12-11): once, as a puzzle goes from play to solved on this screen. A level's
+  // fourth solve goes to done instead and leaves the moment to the level card's bigger burst 600 ms later. A
+  // screen that opens already solved never bursts. Next and a swap (a new round) take a burst still flying away,
+  // before the new puzzle is painted.
+  useLayoutEffect(() => {
+    const was = seen.current;
+    seen.current = { round: run.round, phase: run.phase };
+    if (run.round !== was.round || (run.phase === 'play' && was.phase !== 'play')) {
+      burst.clear();
+      return;
+    }
+    if (was.phase === 'play' && run.phase === 'solved') {
+      const frame = slot.current?.closest(BURST_FRAME);
+      burst.fire(frame?.querySelector(burstFrom));
+    }
+  }, [run.round, run.phase, burst.fire, burst.clear, burstFrom]);
 
   useEffect(() => {
     const was = last.current;
@@ -120,6 +144,7 @@ export function PlayScreen<P>({ run, speaker, line, lineStyle, wrong, hint, top,
   // is-solved (item 4) comes last, so the frame keeps `bw-play <game>` while playing; each game's CSS hops its bricks
   return (
     <Screen className={cx('bw-play', className, run.phase !== 'play' && 'is-solved')} gap={14}>
+      {burst.layer}
       <TopBar
         title={levelName(run.level + 1)}
         backLabel={BACK_TO_HOME}

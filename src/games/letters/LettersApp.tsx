@@ -20,7 +20,7 @@ import {
 import { isBandMove } from '../../shared/progress/model';
 import { go, replace, toHref } from '../../shared/router';
 import { letterName, say } from '../../shared/speech';
-import { Brick, IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, Screen, TopBar, useLayout, type BrickColor } from '../../shared/ui';
+import { Brick, IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, Screen, TopBar, useLayout, useSolveBurst, type BrickColor } from '../../shared/ui';
 import { breakBefore } from '../../screens/logic/session';
 import { STICKERS, stickerCells, stickersDue } from '../../screens/logic/stickers';
 import { openedBy } from '../access';
@@ -189,6 +189,8 @@ function Play({ level, player }: { level: number; player: Player | null }) {
   const hintRef = useRef<(() => boolean) | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
+  /** The small burst from the board on a solve (owner, 2026-12-11); the level's fourth solve leaves it to the card. */
+  const burst = useSolveBurst();
   /** Where focus goes after the next render: the tray's first tile (after Next or a swap) or the slot's button. */
   const focusNext = useRef<'tray' | 'slot' | null>(null);
   const timer = useRef<number>(0);
@@ -281,6 +283,7 @@ function Play({ level, player }: { level: number; player: Player | null }) {
     setNonce((x) => x + 1);
     setMoment('play');
     focusNext.current = 'tray';
+    burst.clear();
   };
 
   const rules: PuzzleRules = { set, seed: run.seed, hintsLeft: HINTS_PER_RUN, keepSolved: true, levelCount, stars: lettersLevelStars };
@@ -306,6 +309,7 @@ function Play({ level, player }: { level: number; player: Player | null }) {
       setMoment('solved');
       showSlot();
       focusNext.current = 'slot';
+      burst.fire(() => boardOf(bodyRef.current));
       return;
     }
     if (outcome.kind !== 'finished') return;
@@ -468,6 +472,7 @@ function Play({ level, player }: { level: number; player: Player | null }) {
 
   return (
     <Screen className="lb-screen" gap={14}>
+      {burst.layer}
       <TopBar
         title={`Level ${level + 1}`}
         backLabel="Back to home"
@@ -500,6 +505,13 @@ function Play({ level, player }: { level: number; player: Player | null }) {
     </Screen>
   );
 }
+
+/**
+ * Where the solve burst starts: the view's top block (the picture or train card over the answer row, or the
+ * picture over the word), whose positioned card hides each piece until it rises past it. The pairs view has no
+ * top block: its upper tray, the row that hops.
+ */
+const boardOf = (body: HTMLElement | null) => body?.querySelector('.lb-top') ?? body?.querySelector('.lb-tray') ?? null;
 
 /**
  * The finished state (brief 2.5): every level has stars. The top bar names the game, the empty tray

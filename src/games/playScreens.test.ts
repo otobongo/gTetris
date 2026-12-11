@@ -14,7 +14,7 @@
  * The stand-in lives in this file because the batch's rule lets the test agent touch only test files;
  * it is the one place every interactive Play-screen suite shares.
  */
-import { act, createElement, type ReactElement } from 'react';
+import { StrictMode, act, createElement, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { activePlayer, emptyState, progressStore, runOf, type AgeBand, type LevelRun } from '../shared/progress';
@@ -52,6 +52,13 @@ import { puzzle as mathPuzzle } from './math/puzzles';
 import SorterApp from './sorter/SorterApp';
 import { puzzle as sorterPuzzle, type SorterPiece } from './sorter/puzzles';
 import { SHAPE_BADGE, SHAPE_FACT } from './sorter/shapes';
+import { CONFETTI, confettiLifeMs } from '../shared/ui/Confetti';
+import { meta as builderMeta } from './builder/meta';
+import { meta as mathMeta } from './math/meta';
+import { meta as mixerMeta } from './mixer/meta';
+import { meta as numbersMeta } from './numbers/meta';
+import { meta as patternMeta } from './pattern/meta';
+import { meta as sorterMeta } from './sorter/meta';
 
 /* =====================================================================================================
  * A stand-in page
@@ -4153,5 +4160,213 @@ describe('Picture Builder: big pictures, the level’s end and the finished stat
     mount(createElement(BuilderApp, { params: ['1'] }));
     expect(dots()).toBe('Puzzle 1 of 4. 0 solved.');
     expect(storedRun('builder', 0)).toMatchObject({ set: 'builder:1', seed: 0, queue: [0, 1, 2, 3, 4, 5], solved: [] });
+  });
+});
+
+/* =====================================================================================================
+ * The small solve burst (owner, 2026-12-11)
+ * ===================================================================================================== */
+
+/** The solve burst's layer on the page, or null. */
+const solveBurst = () => doc.body.querySelector('.bw-solveburst');
+/** The screen frame: the burst is its first child, before the top bar. */
+const frame = () => doc.body.querySelector('.bw-screen__frame')!;
+const SOLVE_LIFE = confettiLifeMs('solve', false);
+const reduceMotion = () => {
+  (window as unknown as { matchMedia: unknown }).matchMedia = (query: string) => ({
+    matches: query === '(prefers-reduced-motion: reduce)',
+    addEventListener() {},
+    removeEventListener() {},
+  });
+};
+
+/** The burst on screen right after a solve: the frame's first child, hidden from readers, 12 flying pieces. */
+function expectOneBurst() {
+  const layer = solveBurst();
+  expect(layer).not.toBeNull();
+  expect(doc.body.querySelectorAll('.bw-solveburst')).toHaveLength(1);
+  expect(frame().children[0]).toBe(layer);
+  expect(layer!.getAttribute('aria-hidden')).toBe('true');
+  expect(layer!.children).toHaveLength(12);
+  expect(layer!.children.every((p) => /^bw-confetti__piece( is-one)?$/.test(p.className))).toBe(true);
+  return layer!;
+}
+
+/** A bare PlayScreen in its own root, optionally under StrictMode, drawn again with each run state. */
+function barePlayScreen(strict = false) {
+  const container = doc.createElement('div');
+  doc.body.appendChild(container);
+  const root = createRoot(container as unknown as Element);
+  let on = true;
+  const unmount = () => {
+    if (on) act(() => root.unmount());
+    on = false;
+  };
+  roots.push(unmount);
+  const draw = (over: Partial<LevelRunApi<null>>) => {
+    const screen = createElement(PlayScreen<null>, {
+      run: runApi(over, []),
+      speaker: { label: 'Hear the question', text: 'Can you make green?' },
+      line: 'Tap the paint that makes green.',
+      lineStyle: 'help',
+      children: createElement('div', { className: 'game-body' }),
+    });
+    act(() => root.render(strict ? createElement(StrictMode, null, screen) : screen));
+  };
+  return { draw, unmount };
+}
+
+describe('PlayScreen: the small solve burst (owner, 2026-12-11)', () => {
+  it('bursts once as the puzzle goes from play to solved, and the layer leaves 900 ms later with no timer left', () => {
+    const { show } = playScreen();
+    show();
+    expect(solveBurst()).toBeNull();
+    show({ phase: 'solved', slot: 'next', dots: { solved: 2, at: 2 } });
+    const layer = expectOneBurst();
+    // drawn again while solved (a new speaker text, a re-render): the same burst, never a second one
+    show({ phase: 'solved', slot: 'next', dots: { solved: 2, at: 2 } }, 'You made green.');
+    expect(solveBurst()).toBe(layer);
+    wait(SOLVE_LIFE - 1);
+    expect(solveBurst()).toBe(layer);
+    wait(1);
+    expect(solveBurst()).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+    show({ phase: 'solved', slot: 'next', dots: { solved: 2, at: 2 } });
+    wait(2000);
+    expect(solveBurst()).toBeNull();
+  });
+
+  it('a fast Next (a new round) takes the burst and its timer away at once', () => {
+    const { show } = playScreen();
+    show();
+    show({ phase: 'solved', slot: 'next' });
+    expectOneBurst();
+    wait(200);
+    show({ phase: 'play', slot: 'controls', round: 1 });
+    expect(solveBurst()).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+    // the next solve bursts again, once
+    show({ phase: 'solved', slot: 'next', round: 1 });
+    expectOneBurst();
+  });
+
+  it('the level’s fourth solve goes to done and leaves the moment to the level card: no small burst', () => {
+    const { show } = playScreen();
+    show();
+    show({ phase: 'done', slot: 'empty', dots: { solved: 4, at: 4 } });
+    expect(solveBurst()).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each(['solved', 'done'] as const)('a screen that opens already %s (a later visit) never bursts', (phase) => {
+    const { show } = playScreen();
+    show({ phase, slot: phase === 'solved' ? 'next' : 'play' });
+    expect(solveBurst()).toBeNull();
+    show({ phase, slot: phase === 'solved' ? 'next' : 'play' });
+    wait(2000);
+    expect(solveBurst()).toBeNull();
+  });
+
+  it('under React’s double mount the solve still bursts once', () => {
+    const { draw } = barePlayScreen(true);
+    draw({});
+    expect(solveBurst()).toBeNull();
+    draw({ phase: 'solved', slot: 'next' });
+    expectOneBurst();
+    wait(SOLVE_LIFE);
+    expect(solveBurst()).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('reduced motion: 8 still pieces that fade, gone after 820 ms', () => {
+    reduceMotion();
+    const { show } = playScreen();
+    show();
+    show({ phase: 'solved', slot: 'next' });
+    const layer = solveBurst()!;
+    expect(layer.children).toHaveLength(CONFETTI.solve.stillTwo + CONFETTI.solve.stillOne);
+    expect(layer.children.every((p) => p.className.includes('is-still'))).toBe(true);
+    wait(confettiLifeMs('solve', true) - 1);
+    expect(solveBurst()).not.toBeNull();
+    wait(1);
+    expect(solveBurst()).toBeNull();
+  });
+
+  it('a screen left mid-burst leaves no timer behind', () => {
+    const { draw, unmount } = barePlayScreen();
+    draw({});
+    draw({ phase: 'solved', slot: 'next' });
+    expectOneBurst();
+    wait(300);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+/** Each kit game, played through its real screen: how to open Level 1, solve the puzzle on screen, and its app. */
+const BURST_GAMES = [
+  { name: 'Color Mixer', id: 'mixer', app: MixerApp, levels: mixerMeta.levelCount, open: () => (child(), openMixer(0)), solve: solveMixer },
+  { name: 'Shape Sorter', id: 'sorter', app: SorterApp, levels: sorterMeta.levelCount, open: () => openSorter(0), solve: sortAll },
+  { name: 'Number Line-up', id: 'numbers', app: NumbersApp, levels: numbersMeta.levelCount, open: () => openNumbers(0), solve: solveNumbers },
+  { name: 'Pattern Train', id: 'pattern', app: PatternApp, levels: patternMeta.levelCount, open: () => openPattern(0), solve: solvePattern },
+  { name: 'Brick Calculator', id: 'math', app: MathApp, levels: mathMeta.levelCount, open: () => openMath(0), solve: solveMath },
+  { name: 'Picture Builder', id: 'builder', app: BuilderApp, levels: builderMeta.levelCount, open: () => openBuilder(0), solve: () => paintPicture(builderPicture().cells) },
+];
+
+describe.each(BURST_GAMES)('$name: the small solve burst (owner, 2026-12-11)', ({ id, app, levels, open, solve }) => {
+  it('each of the first three solves bursts once from the board, Next takes it away, and the fourth leaves it to the level card', () => {
+    open();
+    expect(solveBurst()).toBeNull();
+    for (let n = 0; n < 3; n++) {
+      solve();
+      expect(dots()).toBe(`Puzzle ${n + 1} of 4. ${n + 1} solved.`);
+      const layer = expectOneBurst();
+      expect((layer.style.getPropertyValue as (name: string) => string)('--cx')).toMatch(/px$/);
+      wait(300);
+      // a fast Next: the pieces go with the solved puzzle
+      click(button('Next puzzle'));
+      expect(solveBurst()).toBeNull();
+      wait(SOLVE_LIFE);
+      expect(solveBurst()).toBeNull();
+    }
+    solve();
+    expect(dots()).toBe('4 of 4 solved.');
+    expect(solveBurst()).toBeNull();
+    const dialog = openCard();
+    expect(solveBurst()).toBeNull();
+    // the level card's own burst runs alone
+    expect(dialog.parentElement!.children.filter((c) => c.className === 'bw-confetti')).toHaveLength(1);
+    wait(2000);
+    expect(solveBurst()).toBeNull();
+  });
+
+  it('a solve that is left to run out bursts once: the layer leaves 900 ms later and never comes back', () => {
+    open();
+    solve();
+    const layer = expectOneBurst();
+    wait(SOLVE_LIFE - 1);
+    expect(solveBurst()).toBe(layer);
+    wait(1);
+    expect(solveBurst()).toBeNull();
+    wait(3000);
+    expect(solveBurst()).toBeNull();
+  });
+
+  it('reduced motion: the solve shows 8 still pieces', () => {
+    reduceMotion();
+    open();
+    solve();
+    const layer = solveBurst()!;
+    expect(layer.children).toHaveLength(8);
+    expect(layer.children.every((p) => p.className.includes('is-still'))).toBe(true);
+  });
+
+  it('the finished state on a later visit never bursts', () => {
+    child();
+    starUpTo(id, levels);
+    mount(createElement(app, { params: [] }));
+    expect(card()).not.toBeNull();
+    wait(2000);
+    expect(solveBurst()).toBeNull();
   });
 });

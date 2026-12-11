@@ -89,6 +89,7 @@ export function PatternPlay({ level }: { level: number }) {
     <PlayScreen
       run={run}
       className="pat"
+      burstFrom=".pat-rail-wrap"
       speaker={{ label: SPEAKER_NAME, text: () => spokenFor(p, solved) }}
       line={helpLine(p, { solved, wrong: wrongRound === run.round })}
       lineStyle="help"

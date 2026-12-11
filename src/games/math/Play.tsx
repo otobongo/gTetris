@@ -133,6 +133,7 @@ export function Play({ level }: { level: number }) {
     <PlayScreen
       run={run}
       className="calc-screen"
+      burstFrom=".calc-frames"
       slotClassName="calc-controls"
       speaker={{ label: SPEAKER_NAME, text: () => spokenHelp(p, solved, shown.help) }}
       line={line}

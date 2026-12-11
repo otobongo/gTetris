@@ -445,6 +445,7 @@ export function Play({ level }: { level: number }) {
     <PlayScreen
       run={run}
       className="pb-screen"
+      burstFrom=".pb-board"
       speaker={{ label: SPEAKER_NAME, text: () => speechOf(title, help) }}
       line={help}
       lineStyle="help"
