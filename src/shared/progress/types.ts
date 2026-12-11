@@ -2,8 +2,12 @@
 
 export const STORAGE_KEY = 'brickwise:v2';
 export const LEGACY_KEY = 'brickwise:v1';
-/** 3 marks the four-puzzle levels shape (current and runs). Records written as 2 load through sanitize unchanged. */
-export const SCHEMA_VERSION = 3;
+/**
+ * 4 marks a player that may hold `gameOverrides` (age-split brief 7.4); 3 marked the four-puzzle levels
+ * shape (current and runs). Records written as 2 or 3, or with any other version value, load through
+ * sanitize unchanged, and the next write saves 4.
+ */
+export const SCHEMA_VERSION = 4;
 
 export const AGE_BANDS = ['3-4', '5-6', '7-8', '9-10'] as const;
 export type AgeBand = (typeof AGE_BANDS)[number];
@@ -133,6 +137,11 @@ export interface PlayToday {
   extraMinutes: number;
 }
 
+/** A grown-up's choice for one game on one child's Home (Settings, the child's games). No entry: follow age. */
+export type GameOverride = 'show' | 'hide';
+/** Most overrides kept per child; more are dropped on load. */
+export const MAX_GAME_OVERRIDES = 32;
+
 export interface Player {
   id: string;
   /** First name only. */
@@ -146,12 +155,14 @@ export interface Player {
       A grown-up should name it in Settings. */
   unnamed: boolean;
   createdAt: number;
-  /** Last change to name, age band, colour, limit or timer (used by the sync merge). */
+  /** Last change to name, age band, colour, limit, timer or game overrides (used by the sync merge). */
   updatedAt: number;
   /** Keyed by registry game id ('escape', 'drop', 'letters', ...). */
   games: Record<string, GameProgress>;
   stickers: Record<string, StickerRecord>;
   today: PlayToday;
+  /** Games a grown-up set to always show or always hide, by registry game id. Absent or no entry: by age. */
+  gameOverrides?: Record<string, GameOverride>;
 }
 
 export interface Settings {

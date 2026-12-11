@@ -10,6 +10,7 @@ import {
   LIMIT_DEFAULT,
   LIMIT_MAX,
   LIMIT_MIN,
+  MAX_GAME_OVERRIDES,
   MAX_LEVEL_INDEX,
   MAX_SET_LENGTH,
   PUZZLES_PER_LEVEL,
@@ -18,6 +19,7 @@ import {
   TIMER_MODES,
   type AgeBand,
   type AvatarColor,
+  type GameOverride,
   type GameProgress,
   type LevelRun,
   type NewPlayer,
@@ -234,12 +236,40 @@ function cleanToday(raw: unknown, now: number): PlayToday {
   return { day: raw.day, minutes: n(raw.minutes), extraMinutes: n(raw.extraMinutes) };
 }
 
+/** A game id a grown-up's override may be stored under: 1 to 20 lowercase letters, as every registry id is. */
+const OVERRIDE_KEY = /^[a-z]{1,20}$/;
+/** True for a key `gameOverrides` may hold: a safe key of 1 to 20 lowercase letters. */
+export const isOverrideKey = (k: unknown): k is string => typeof k === 'string' && isSafeKey(k) && OVERRIDE_KEY.test(k);
+/** True for a value `gameOverrides` may hold: exactly 'show' or 'hide'. */
+export const isOverrideValue = (v: unknown): v is GameOverride => v === 'show' || v === 'hide';
+
+/**
+ * A player's stored game overrides (age-split brief 7.2), or null when none are valid, so the field is
+ * left out. Not an object, or an array: none. An entry stays only when its key passes isOverrideKey and
+ * its value is 'show' or 'hide'. At most MAX_GAME_OVERRIDES entries, the first ones in key order.
+ * It never throws, and never reads the value of a key it drops.
+ */
+export function cleanOverrides(raw: unknown): Record<string, GameOverride> | null {
+  if (!isObj(raw)) return null;
+  const out: Record<string, GameOverride> = {};
+  let kept = 0;
+  for (const k of Object.keys(raw)) {
+    if (kept >= MAX_GAME_OVERRIDES) break;
+    if (!isOverrideKey(k)) continue;
+    const v = raw[k];
+    if (!isOverrideValue(v)) continue;
+    out[k] = v;
+    kept++;
+  }
+  return kept > 0 ? out : null;
+}
+
 function cleanPlayer(raw: unknown, now: number): Player | null {
   if (!isObj(raw) || typeof raw.id !== 'string' || !raw.id) return null;
   const ageBand = oneOf(AGE_BANDS, raw.ageBand, '5-6');
   const games: Record<string, GameProgress> = {};
   if (isObj(raw.games)) for (const [g, v] of Object.entries(raw.games)) if (isSafeKey(g)) games[g] = cleanGame(v);
-  return {
+  const player: Player = {
     id: raw.id,
     name: cleanName(raw.name) || DEFAULT_PLAYER_NAME,
     ageBand,
@@ -253,6 +283,9 @@ function cleanPlayer(raw: unknown, now: number): Player | null {
     stickers: cleanStickers(raw.stickers),
     today: cleanToday(raw.today, now),
   };
+  const overrides = cleanOverrides(raw.gameOverrides);
+  if (overrides) player.gameOverrides = overrides;
+  return player;
 }
 
 function cleanSettings(raw: unknown): Settings {
@@ -682,6 +715,35 @@ export function pickLevel(state: ProgressState, playerId: string, gameId: string
   );
 }
 
+/**
+ * A grown-up sets one game to always show or always hide on a child's Home, or back to by age (`null`),
+ * in Settings (age-split brief 7.3). The id must pass isOverrideKey (an old key such as 'slide' is read
+ * as its registry id first) and the value must be 'show', 'hide' or null; anything else changes nothing.
+ * The field is left out when it is empty. A change sets `updatedAt`, so the sync merge keeps the newer
+ * choice; a call that changes nothing returns the same state, so nothing is written. A new entry past
+ * MAX_GAME_OVERRIDES is ignored.
+ */
+export function setGameOverride(state: ProgressState, playerId: string, gameId: string, value: GameOverride | null, now: number): ProgressState {
+  if (typeof gameId !== 'string') return state;
+  const id = toGameId(gameId);
+  if (!isOverrideKey(id) || (value !== null && !isOverrideValue(value))) return state;
+  return withPlayer(state, playerId, (p) => {
+    const had = p.gameOverrides ?? {};
+    const current = Object.hasOwn(had, id) ? had[id] : null;
+    if (current === value) return null;
+    const overrides: Record<string, GameOverride> = { ...had };
+    if (value === null) delete overrides[id];
+    else {
+      if (current === null && Object.keys(had).length >= MAX_GAME_OVERRIDES) return null;
+      overrides[id] = value;
+    }
+    const next: Player = { ...p, updatedAt: now };
+    if (Object.keys(overrides).length > 0) next.gameOverrides = overrides;
+    else delete next.gameOverrides;
+    return next;
+  });
+}
+
 /** Settings "Start <game> over": that game's levels, stars, scores, current level and runs go. Other games and stickers stay. */
 export function resetGame(state: ProgressState, playerId: string, gameId: string): ProgressState {
   const id = toGameId(gameId);
@@ -693,7 +755,10 @@ export function resetGame(state: ProgressState, playerId: string, gameId: string
   });
 }
 
-/** Settings "Reset progress": stars, levels, scores and stickers go back to the start. The player stays. */
+/**
+ * Settings "Reset progress": stars, levels, scores and stickers go back to the start. The player stays,
+ * with the profile and the grown-up's game overrides (settings, not progress: age-split brief 7.6).
+ */
 export function resetPlayerProgress(state: ProgressState, playerId: string): ProgressState {
   return withPlayer(state, playerId, (p) => ({ ...p, games: {}, stickers: {} }));
 }

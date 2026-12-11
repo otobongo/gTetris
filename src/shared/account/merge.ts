@@ -1,6 +1,6 @@
 /**
  * Merge rule for syncing progress between devices. It never loses an earned result:
- * - players: union by id; name, age band, colour, limit and timer come from the newer edit (updatedAt)
+ * - players: union by id; name, age band, colour, limit, timer and game overrides come from the newer edit (updatedAt)
  * - per game and level: the higher stars and the higher best score; unlocked is the further one
  * - stickers: union (earliest earn time; seen if seen on either device)
  * - today's play time: the later day wins; on the same day the larger counts win

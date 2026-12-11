@@ -170,11 +170,11 @@ describe('migration from a v2 record (6.3)', () => {
     activePlayerId: 'a',
   };
 
-  it('keeps stars, best and unlocked, adds no runs or current, and marks the record version 3', () => {
+  it('keeps stars, best and unlocked, adds no runs or current, and marks the record version 4', () => {
     const { store } = setup({ [STORAGE_KEY]: JSON.stringify(v2) });
     const state = store.getState();
-    expect(state.version).toBe(3);
-    expect(SCHEMA_VERSION).toBe(3);
+    expect(state.version).toBe(4);
+    expect(SCHEMA_VERSION).toBe(4);
     const p = state.players[0];
     expect(p.games.escape).toEqual({ unlocked: 5, stars: { 0: 3, 1: 2, 2: 1, 3: 3, 4: 2 }, best: {} });
     expect(p.games.drop).toEqual({ unlocked: 2, stars: { 0: 2, 1: 3 }, best: { 0: 1200, 1: 900 } });
@@ -190,12 +190,12 @@ describe('migration from a v2 record (6.3)', () => {
     expect(currentLevel(meta, gameOf(store.getState().players[0], 'drop'))).toBeNull();
   });
 
-  it('the next write saves version 3 with the runs, and a reload reads them back', () => {
+  it('the next write saves version 4 with the runs, and a reload reads them back', () => {
     const { store, mem } = setup({ [STORAGE_KEY]: JSON.stringify(v2) });
     store.startRun('escape', 5, ESC());
     store.recordPuzzle('escape', 5, res(0), ESC());
     const saved = JSON.parse(mem.data.get(STORAGE_KEY)!);
-    expect(saved.version).toBe(3);
+    expect(saved.version).toBe(4);
     expect(saved.players[0].games.escape.runs['5'].solved).toHaveLength(1);
     store.reload();
     expect(solvedCount(store.getState().players[0], 'escape', 5)).toBe(1);
