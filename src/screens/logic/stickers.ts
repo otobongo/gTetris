@@ -5,6 +5,7 @@
  * Art is a 5 x 5 brick mosaic: r red, y yellow, g green, b blue, p purple, o orange, k pink,
  * t teal, '.' empty.
  */
+import { accessFor, isShown } from '../../games/access';
 import { GAMES, getGame, type GameId } from '../../games/registry';
 import { gameOf, type Player } from '../../shared/progress';
 import type { BrickColor } from '../../shared/ui';
@@ -114,4 +115,21 @@ export function stickersDue(player: Player | null): string[] {
 export function earnedCount(player: Player | null): number {
   if (!player) return 0;
   return STICKERS.filter((s) => player.stickers[s.id]).length;
+}
+
+/**
+ * The stickers in a child's book (age-split brief, item 6), in STICKERS order: every discovery sticker, every
+ * sticker the child has earned, and the stickers of the games on the child's Home (open or Extra play). A
+ * missing sticker of a hidden game is not in the book; an earned one stays. No player: all 40.
+ */
+export function bookStickers(player: Player | null): Sticker[] {
+  if (!player) return [...STICKERS];
+  const access = accessFor(player);
+  return STICKERS.filter((s) => s.page === 'discoveries' || !!player.stickers[s.id] || !s.game || isShown(access[s.game]));
+}
+
+/** The book's numbers: the stickers the child has, and the stickers in the child's book. */
+export function bookCount(player: Player | null): { got: number; total: number } {
+  const book = bookStickers(player);
+  return { got: player ? book.filter((s) => player.stickers[s.id]).length : 0, total: book.length };
 }
