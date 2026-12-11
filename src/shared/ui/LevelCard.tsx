@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { sfx } from '../sound';
 import { Brick } from './Brick';
-import { Confetti, confettiLifeMs, type CelebrateKind } from './Confetti';
+import { Confetti, confettiLifeMs, prefersReducedMotion, type CelebrateKind } from './Confetti';
 import { Icon } from './Icon';
 import type { BrickColor } from './palette';
 import { PressButton } from './PressButton';
@@ -199,9 +199,6 @@ export function LevelCard({ title, stars, total, fact, rule, cap, note, sticker,
     </div>
   );
 }
-
-/** Reduced motion, read when the card opens. No matchMedia in the page means full motion. */
-const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
 function CardButton({ action, primary }: { action: LevelCardAction; primary?: boolean }) {
   const common = {

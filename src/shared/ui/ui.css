@@ -560,6 +560,27 @@
    reduced-motion block at the end of this file. */
 .bw-confetti__piece.is-still { transform: rotate(var(--r)); animation: none; }
 
+/* ---------- The small burst on a puzzle solve (owner, 2026-12-11; SolveBurst.tsx) ----------
+   The same studded pieces, 12 of them over about 0.8 s, from the board's top edge. The play frames are
+   positioned and isolated, and the layer is the frame's first child at z-index 0: it passes over plain text
+   and panels, so the pieces can be seen on busy screens, and under every positioned element after it. Every
+   control is positioned (PressButton, IconButton, the games' bricks, towers and pots; Mixer's paint slots and
+   Builder's board in their own CSS), so no piece covers a button, and none takes a tap. Positioned boards
+   (Escape, Drop, Mixer's bowl, Builder) hide each piece until it rises past their top edge. The layer never
+   makes the screen scroll. Each piece starts at the board's centre line (--cx). */
+.bw-screen__frame:is(.bw-play, .esc, .drop-frame, .lb-screen) {
+  position: relative;
+  isolation: isolate;
+}
+.bw-solveburst {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bw-solveburst .bw-confetti__piece { left: calc(var(--cx) + var(--x0)); }
+
 /* ---------- The solved hop (brief item 4) ----------
    One rise and settle of a game's solved bricks, with no overshoot. It moves `translate`, which adds to
    any transform the element already has. Each game names its hopping element in its own CSS, at 320 ms,
