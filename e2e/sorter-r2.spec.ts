@@ -307,6 +307,8 @@ test('the count is per piece: one slip each with two pieces rings nothing', asyn
 
 for (const ageBand of ['7-8', '9-10'] as Band[]) {
   test(`ages ${ageBand}: never a ring, however many slips`, { tag: '@phone-only' }, async ({ page }) => {
+    // Usability decision 10: a new 7-8 or 9-10 child starts at their band's level, so a grown-up's pick holds them on Level 1.
+    await seed(page, [{ id: 'maya', name: 'Maya', ageBand, games: { sorter: { current: 0 } } }]);
     const { a, b } = await level1(page, ageBand);
     for (let i = 0; i < 2; i++) await slip(page, a, b);
     await sorterPiece(page, a).click();

@@ -239,6 +239,8 @@ test('the cue never shows on Level 2 at ages 3 to 4', { tag: '@phone-only' }, as
 
 for (const band of ['5-6', '7-8', '9-10'] as const) {
   test(`the cue never shows at ages ${band}, even on Level 1 puzzle 1`, { tag: '@phone-only' }, async ({ page }) => {
+    // Usability decision 10: a new 9-10 child starts at their band's level, so a grown-up's pick holds every band on Level 1.
+    await seed(page, [{ id: 'maya', name: 'Maya', ageBand: band, games: { numbers: { current: 0 } } }]);
     await openLevel(page, band);
     await expect(dots(page)).toHaveAttribute('aria-label', 'Puzzle 1 of 4. 0 solved.');
     await expect(help(page)).toHaveText(START);
