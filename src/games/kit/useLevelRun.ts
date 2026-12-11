@@ -11,6 +11,9 @@
  * Round 2: a level that finishes a chapter awards this game's sticker and shows it on the card
  * (earnedSticker.ts), and a game with `keepDraft` keeps the slips of the puzzle on screen for the
  * session (draft.ts).
+ *
+ * Age split (item 3): a level whose finish opens a game on the child's Home names it on the card, with
+ * "Play <game>" and "Back to games" (newGames.tsx).
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
@@ -27,6 +30,9 @@ import { go as routerGo, toHref } from '../../shared/router';
 import { sfx } from '../../shared/sound';
 import { LEVEL_CARD_DELAY_MS, type LevelCardProps } from '../../shared/ui/LevelCard';
 import { breakBefore } from '../../screens/logic/session';
+import { openedBy } from '../access';
+import type { GameId } from '../registry';
+import { newGamesCard } from '../newGames';
 import { levelStars, levelTotals } from '../run';
 import {
   BACK_TO_GAMES,
@@ -106,6 +112,8 @@ export function useLevelRun<P>(game: KitGame<P>, level: number, options: UseLeve
   const pid = useRef<string | null>(null);
   /** The sticker this level earned, taken when its last puzzle was saved (after the award it is no longer due). */
   const sticker = useRef<LevelSticker | undefined>(undefined);
+  /** The games this level's finish opened on the child's Home, taken with the sticker (age-split 3.2). */
+  const opened = useRef<GameId[]>([]);
 
   // One set of actions for the life of the level: they read `ref`, never a stale render.
   const actions = useMemo(() => {
@@ -184,11 +192,16 @@ export function useLevelRun<P>(game: KitGame<P>, level: number, options: UseLeve
         if (!playing()) return;
         const s = ref.current;
         const rules: PuzzleRules = { ...runInit(s.cfg, s.band, s.run.seed), levelCount: s.cfg.levelCount, stars: (r) => levelStars(s.cfg.game, r) };
+        // The player from just before the save: the store never changes it in place, so it stays valid.
+        const before = findPlayer(store.getState(), playerId());
         const outcome = store.recordPuzzle(game.id, level, solveResult(s), rules, playerId());
         const key = draftOf(s);
         if (key) clearDraft(drafts, key);
         // The level is saved: a chapter it finished gives this game's sticker now, shown on the card.
-        if (outcome.kind === 'finished' && hasPlayer()) sticker.current = claimLevelSticker(store, playerId(), game.id);
+        if (outcome.kind === 'finished' && hasPlayer()) {
+          sticker.current = claimLevelSticker(store, playerId(), game.id);
+          opened.current = [...openedBy(before, findPlayer(store.getState(), playerId()))];
+        }
         sfx.win();
         dispatch({ type: 'solve', outcome, round: s.round });
       },
@@ -270,14 +283,19 @@ export function useLevelRun<P>(game: KitGame<P>, level: number, options: UseLeve
   const card = useMemo((): LevelCardProps | null => {
     const finish = state.finish;
     if (state.card !== 'open' || !finish) return null;
+    // A finish that opened a game: its row, "Play <game>" and "Back to games" (age-split 3.5).
+    const fresh = newGamesCard(opened.current);
+    const moment = fresh ? { newGames: fresh.newGames } : {};
     if (finish.next === null) {
       return {
         title: GAME_DONE_TITLE,
         stars: finish.stars,
         fact: gameDoneFact(cfg.levelCount, actions.total()),
-        primary: { label: BACK_TO_GAMES, href: toHref(HOME) },
+        primary: fresh?.primary ?? { label: BACK_TO_GAMES, href: toHref(HOME) },
+        ...(fresh ? { secondary: fresh.secondary } : {}),
         onClose: actions.closeCard,
         sticker: sticker.current,
+        ...moment,
         celebrate: 'game',
       };
     }
@@ -288,10 +306,11 @@ export function useLevelRun<P>(game: KitGame<P>, level: number, options: UseLeve
       fact: slipFact(totals.count),
       rule: LEVEL_RULE,
       cap: cfg.hints && totals.usedHint ? HINT_CAP : undefined,
-      primary: { label: playLabel(finish.next + 1), onClick: actions.next },
-      secondary: { label: BACK_TO_GAMES, href: toHref(HOME) },
+      primary: fresh?.primary ?? { label: playLabel(finish.next + 1), onClick: actions.next },
+      secondary: fresh?.secondary ?? { label: BACK_TO_GAMES, href: toHref(HOME) },
       onClose: actions.closeCard,
       sticker: sticker.current,
+      ...moment,
       celebrate: 'level',
     };
     // progress: the star total is read from the store when the card opens

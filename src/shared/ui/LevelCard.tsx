@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { sfx } from '../sound';
 import { Brick } from './Brick';
 import { Confetti, confettiLifeMs, type CelebrateKind } from './Confetti';
@@ -39,6 +39,11 @@ export interface LevelCardProps {
    * stickerCells() gives them. Drawn under the stars, and read with the fact line.
    */
   sticker?: LevelCardSticker;
+  /**
+   * Games this level opened on the child's Home (age-split brief, item 3). Drawn under the sticker (or the
+   * stars), read with the fact line after the sticker. Without it the card is exactly as before.
+   */
+  newGames?: LevelCardNewGames;
   /** The green button: "Play Level 10", or "Back to games" on the finished card. Focus starts here. */
   primary: LevelCardAction;
   /** The secondary button under it: "Back to games". */
@@ -60,6 +65,14 @@ export interface LevelCardSticker {
   cells: (BrickColor | null)[];
 }
 
+/** The new-game row: its one line and each new game's Home art, which is decorative. */
+export interface LevelCardNewGames {
+  /** "New game: Color Mixer!" */
+  line: string;
+  /** Each new game's Home art, in a row. */
+  art: ReactNode;
+}
+
 const FOCUSABLE = 'a[href], button:not([disabled])';
 /** The mosaic's cell, in px: 5 cells and 4 one-pixel gaps make it 69px square. */
 const STICKER_CELL = 13;
@@ -70,7 +83,7 @@ const STICKER_CELL = 13;
  * labelled by its title, described by its fact line, focus starts on the primary button and stays
  * inside. It does not hand focus back on close; the game places it (brief 10).
  */
-export function LevelCard({ title, stars, total, fact, rule, cap, note, sticker, primary, secondary, onClose, celebrate }: LevelCardProps) {
+export function LevelCard({ title, stars, total, fact, rule, cap, note, sticker, newGames, primary, secondary, onClose, celebrate }: LevelCardProps) {
   const id = useId();
   const card = useRef<HTMLDivElement>(null);
   const chimed = useRef(false);
@@ -124,11 +137,13 @@ export function LevelCard({ title, stars, total, fact, rule, cap, note, sticker,
 
   const shown = stars === undefined || total ? null : Math.min(3, Math.max(0, Math.round(Number.isFinite(stars) ? stars : 0)));
   const whole = (n: number) => Math.max(0, Math.round(Number.isFinite(n) ? n : 0));
+  // VoiceOver reads the fact, then the sticker line, then the new-game line (age-split 3.7).
+  const describedBy = [`${id}-fact`, sticker && `${id}-sticker`, newGames && `${id}-newgame`].filter(Boolean).join(' ');
 
   return (
     <div className="bw-levelcard-scrim" onClick={onScrim} onKeyDown={onKeyDown}>
       {celebrate && burst && <Confetti kind={celebrate} still={burst.still} top={burst.top} width={burst.width} />}
-      <div ref={card} className="bw-levelcard" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={sticker ? `${id}-fact ${id}-sticker` : `${id}-fact`}>
+      <div ref={card} className="bw-levelcard" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={describedBy}>
         <h2 id={`${id}-title`} className="bw-levelcard__title">
           {title}
         </h2>
@@ -160,6 +175,14 @@ export function LevelCard({ title, stars, total, fact, rule, cap, note, sticker,
               })}
             </span>
             <p className="bw-levelcard__sticker-name">{`New sticker: ${sticker.name}.`}</p>
+          </div>
+        )}
+        {newGames && (
+          <div className="bw-levelcard__newgame" id={`${id}-newgame`}>
+            <span className="bw-levelcard__newgame-art" aria-hidden="true">
+              {newGames.art}
+            </span>
+            <p className="bw-levelcard__newgame-line">{newGames.line}</p>
           </div>
         )}
         <p id={`${id}-fact`} className="bw-levelcard__fact">

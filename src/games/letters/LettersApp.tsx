@@ -23,7 +23,10 @@ import { letterName, say } from '../../shared/speech';
 import { Brick, IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, Screen, TopBar, useLayout, type BrickColor } from '../../shared/ui';
 import { breakBefore } from '../../screens/logic/session';
 import { STICKERS, stickerCells, stickersDue } from '../../screens/logic/stickers';
+import { openedBy } from '../access';
 import { currentLevel } from '../meta';
+import { newGamesCard } from '../newGames';
+import type { GameId } from '../registry';
 import { STUCK, STUCK_START, lettersLevelStars, lettersSet, levelTotals, puzzleOnScreen, rotateQueue, stuckStep, type StuckEvent } from '../run';
 import { capRule } from '../stars';
 import {
@@ -178,6 +181,8 @@ function Play({ level, player }: { level: number; player: Player | null }) {
   const [hintOnScreen, setHintOnScreen] = useState(false);
   /** The sticker this level earned, taken when its fourth puzzle was saved (after the award it is no longer due). */
   const [sticker, setSticker] = useState<NewSticker | undefined>(undefined);
+  /** The games this level's finish opened on the child's Home, taken with the sticker (age-split 3.2). */
+  const [opened, setOpened] = useState<GameId[]>([]);
   const [stuck, setStuck] = useState(STUCK_START);
   const slipsRef = useRef(0);
   const usedHintRef = useRef(false);
@@ -285,6 +290,8 @@ function Play({ level, player }: { level: number; player: Player | null }) {
   const solved = () => {
     const result: PuzzleResult = { puzzle, count: slipsRef.current, usedHint: usedHintRef.current, outOfTime: false };
     if (prompt.kind === 'spell' && prompt.word) result.word = prompt.word.word;
+    // The player from just before the save: the store never changes it in place, so it stays valid.
+    const before = findPlayer(progressStore.getState(), playerId());
     let outcome = progressStore.recordPuzzle(GAME, level, result, rules, playerId());
     if (outcome.kind === 'ignored') {
       // The store refused the result (never expected): keep playing on this screen, so a solve is never lost to the child.
@@ -307,6 +314,7 @@ function Play({ level, player }: { level: number; player: Player | null }) {
       const due = levelSticker(findPlayer(progressStore.getState(), player.id));
       for (const id of due.ids) progressStore.awardSticker(id, player.id);
       setSticker(due.sticker);
+      setOpened([...openedBy(before, findPlayer(progressStore.getState(), player.id))]);
     }
     setFinish(outcome);
     setMoment('levelDone');
@@ -422,6 +430,8 @@ function Play({ level, player }: { level: number; player: Player | null }) {
 
   const card = (() => {
     if (!cardOpen || !finish) return null;
+    // A finish that opened a game: its row, "Play <game>" and "Back to games" (age-split 3.5).
+    const fresh = newGamesCard(opened);
     if (finish.next === null) {
       const total = totalStars(findPlayer(progressStore.getState(), player?.id ?? progressStore.getState().activePlayerId ?? ''), GAME);
       return (
@@ -430,7 +440,9 @@ function Play({ level, player }: { level: number; player: Player | null }) {
           stars={finish.stars}
           fact={gameDoneFact(levelCount, total)}
           sticker={sticker}
-          primary={{ label: BACK_TO_GAMES, href: toHref(HOME) }}
+          newGames={fresh?.newGames}
+          primary={fresh?.primary ?? { label: BACK_TO_GAMES, href: toHref(HOME) }}
+          secondary={fresh?.secondary}
           onClose={closeCard}
           celebrate="game"
         />
@@ -445,8 +457,9 @@ function Play({ level, player }: { level: number; player: Player | null }) {
         rule={LEVEL_RULE}
         cap={totals.usedHint ? capRule({ hint: true }) : undefined}
         sticker={sticker}
-        primary={{ label: playLabel(finish.next + 1), onClick: () => playNextLevel(finish.next!) }}
-        secondary={{ label: BACK_TO_GAMES, href: toHref(HOME) }}
+        newGames={fresh?.newGames}
+        primary={fresh?.primary ?? { label: playLabel(finish.next + 1), onClick: () => playNextLevel(finish.next!) }}
+        secondary={fresh?.secondary ?? { label: BACK_TO_GAMES, href: toHref(HOME) }}
         onClose={closeCard}
         celebrate="level"
       />

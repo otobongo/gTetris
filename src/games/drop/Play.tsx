@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type ComponentProps, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import {
   activePlayer,
+  findPlayer,
   freshRun,
   progressStore,
   runOf,
@@ -17,6 +18,9 @@ import { sfx } from '../../shared/sound';
 import { say as speak } from '../../shared/speech';
 import { Brick, Icon, IconButton, LEVEL_CARD_DELAY_MS, LevelCard, PressButton, PuzzleDots, SandTimer, Screen, TopBar, cx, type IconName } from '../../shared/ui';
 import { breakBefore } from '../../screens/logic/session';
+import { openedBy } from '../access';
+import { newGamesCard } from '../newGames';
+import type { GameId } from '../registry';
 import { STUCK, STUCK_START, puzzleOnScreen, stuckStep, type StuckState } from '../run';
 import { PAD, REPEAT, dragMoves, dragStep, gestureAxis, introControlsLine, keyAction, keyCommand, releaseAction, type Action } from './controls';
 import { activeCells, ghostY, type GameEvent, type GameState } from './engine';
@@ -176,6 +180,8 @@ export default function Play({ index }: { index: number }) {
   const [done, setDone] = useState<Finished | null>(null);
   // The sticker this stage's finish gave, taken once when it was given (decision 19).
   const [sticker, setSticker] = useState<CardSticker | undefined>(undefined);
+  // The games this stage's finish opened on the child's Home, taken with the sticker (age-split 3.2).
+  const [opened, setOpened] = useState<GameId[]>([]);
   const [cardOpen, setCardOpen] = useState(false);
   const [cardClosed, setCardClosed] = useState(false);
   const [focusTo, setFocusTo] = useState<'' | 'board' | 'slot'>('');
@@ -239,6 +245,8 @@ export default function Play({ index }: { index: number }) {
     const outOfTime = ranOut(planRef.current, r.elapsedMs / 1000);
     const result = puzzleResult(index, r.puzzle, r.game, outOfTime);
     const playerId = progressStore.ensureActivePlayer();
+    // the player from just before the save: the store never changes it in place, so it stays valid
+    const before = findPlayer(progressStore.getState(), playerId);
     const outcome = progressStore.recordPuzzle(GAME, index, result, runRules(), playerId);
     setFlash('');
     setPhase('solved');
@@ -249,6 +257,7 @@ export default function Play({ index }: { index: number }) {
       setDone(outcome);
       // the stage's stars are saved now, so a chapter it completes gives its sticker, once
       setSticker(stageSticker(progressStore, playerId));
+      setOpened([...openedBy(before, findPlayer(progressStore.getState(), playerId))]);
       window.clearTimeout(cardTimer.current);
       cardTimer.current = window.setTimeout(() => setCardOpen(true), LEVEL_CARD_DELAY_MS);
     } else setFocusTo('slot');
@@ -565,6 +574,8 @@ export default function Play({ index }: { index: number }) {
   const clock = formatClock(left);
 
   const card = done ? (done.next === null ? gameDoneCard(totalStars(activePlayer(progressStore.getState()), GAME)) : stageCard(index, done.results)) : null;
+  // A finish that opened a game: its row, "Play <game>" and "Back to games" (age-split 3.5).
+  const fresh = done ? newGamesCard(opened) : null;
   const playLabel = done && done.next !== null ? `Play Stage ${done.next + 1}` : '';
 
   let slot: ReactNode;
@@ -732,8 +743,9 @@ export default function Play({ index }: { index: number }) {
             rule={card.rule}
             cap={card.cap}
             sticker={sticker}
-            primary={done.next === null ? { label: 'Back to games', href: HOME } : { label: playLabel, onClick: () => playStage(done.next!) }}
-            secondary={done.next === null ? undefined : { label: 'Back to games', href: HOME }}
+            newGames={fresh?.newGames}
+            primary={fresh?.primary ?? (done.next === null ? { label: 'Back to games', href: HOME } : { label: playLabel, onClick: () => playStage(done.next!) })}
+            secondary={fresh?.secondary ?? (done.next === null ? undefined : { label: 'Back to games', href: HOME })}
             celebrate={done.next === null ? 'game' : 'level'}
             onClose={() => {
               if (done.next === null) {
